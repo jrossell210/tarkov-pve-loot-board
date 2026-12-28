@@ -16,11 +16,13 @@ let choice=readPref('panels',['Electronics','Medical']), pinned=[], ranked={}, n
 const colors=['#a77470','#c18c70','#d3a36f','#d2b775','#bfc68a','#99c691','#83c6ac'];
 const sightTypes=new Set(['Assault scopes','Collimators','Compact collimators','Iron sights','Optics','Special purpose sights']);
 const muzzleTypes=new Set(['Flashhiders & brakes','Suppressors','Muzzle adapters']);
+const omittedLootTypes=new Set(['Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags']);
 function indexCatalog(){
-  names=new Map();groups=new Map();
+  names=new Map();groups=new Map([['All',[]]]);
   for(const item of state.items){
     names.set(item.id,item);
     if(!item.value || item.slug==='t-7-thermal-goggles-with-a-night-vision-mount')continue;
+    if(!item.caliber && !item.groups.some(g=>omittedLootTypes.has(g)))groups.get('All').push(item);
     for(const g of item.groups){if(!groups.has(g))groups.set(g,[]);groups.get(g).push(item);}
   }
   for(const g of ['Ammunition'])groups.get(g)?.sort((a,b)=>b.value-a.value || a.name.localeCompare(b.name));
@@ -102,8 +104,9 @@ function render(){
   board.replaceChildren();$('loot').setAttribute('aria-pressed',String(mode==='loot'));$('ammo').setAttribute('aria-pressed',String(mode==='ammo'));
   const label=lastCheck?'No top-10 changes':'First snapshot';
   if(mode==='loot'){
-    const hiddenLootGroups=new Set([...sightTypes,...muzzleTypes,'Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags','Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
-    const options=[...groups.keys()].filter(name=>!hiddenLootGroups.has(name)).sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)));
+    const hiddenLootGroups=new Set([...sightTypes,...muzzleTypes,...omittedLootTypes,'Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
+    const categories=[...groups.keys()].filter(name=>name!=='All' && !hiddenLootGroups.has(name));
+    const options=['All',...categories.sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)))];
     choice=choice.map(name=>sightTypes.has(name)?'Sights':muzzleTypes.has(name)?'Muzzle devices':name);
     choice=choice.map((name,i)=>options.includes(name)?name:
       [i?'Medical':'Electronics',i?'Electronics':'Medical','Valuables',...options].find(g=>options.includes(g) && g!==choice[1-i]));
