@@ -109,10 +109,10 @@ function render(){
   board.replaceChildren();$('loot').setAttribute('aria-pressed',String(mode==='loot'));$('ammo').setAttribute('aria-pressed',String(mode==='ammo'));
   const label=lastCheck?'No top-10 changes':'First snapshot';
   if(mode==='loot'){
-    const hiddenLootGroups=new Set([...keyMapFilters,...sightTypes,...muzzleTypes,...medicalTypes,...omittedLootTypes,'Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
+    const hiddenLootGroups=new Set(['Weapon Parts',...keyMapFilters,...sightTypes,...muzzleTypes,...medicalTypes,...omittedLootTypes,'Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
     const categories=[...groups.keys()].filter(name=>name!=='All' && !hiddenLootGroups.has(name));
     const options=['All',...categories.sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)))];
-    choice=choice.map(name=>keyMapFilters.has(name)?'Keys':sightTypes.has(name)?'Sights':muzzleTypes.has(name)?'Muzzle devices':medicalTypes.has(name)?'Medical':name);
+    choice=choice.map(name=>name==='Weapon Parts'?'Weapon parts & mods':keyMapFilters.has(name)?'Keys':sightTypes.has(name)?'Sights':muzzleTypes.has(name)?'Muzzle devices':medicalTypes.has(name)?'Medical':name);
     choice=choice.map((name,i)=>options.includes(name)?name:
       [i?'Medical':'Electronics',i?'Electronics':'Medical','Valuables',...options].find(g=>options.includes(g) && g!==choice[1-i]));
     if(choice[0]===choice[1])choice[1]=options.find(g=>g!==choice[0]);
