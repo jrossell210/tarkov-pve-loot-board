@@ -121,8 +121,7 @@ function render(){
   if(showingQuests){
     $('loot').setAttribute('aria-pressed','false');
     $('ammo').setAttribute('aria-pressed','false');
-    const frame=$('quest-frame')                     ;
-    if(!frame.getAttribute('src'))frame.src='http://127.0.0.1:46178/';
+    loadQuestCatalog();
     return;
   }
   const label=lastCheck?'No top-10 changes':'First snapshot';
