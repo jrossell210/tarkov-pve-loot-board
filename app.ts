@@ -18,7 +18,7 @@ function indexCatalog(){
   names=new Map();groups=new Map();
   for(const item of state.items){
     names.set(item.id,item);
-    if(!item.value)continue;
+    if(!item.value || item.slug==='t-7-thermal-goggles-with-a-night-vision-mount')continue;
     for(const g of item.groups){if(!groups.has(g))groups.set(g,[]);groups.get(g).push(item);}
   }
   for(const g of ['Ammunition'])groups.get(g)?.sort((a,b)=>b.value-a.value || a.name.localeCompare(b.name));
