@@ -82,13 +82,14 @@ function ticker(list, fallback){
   wrap.onmouseenter=wrap.onfocus=start;wrap.onmouseleave=()=>{if(document.activeElement!==wrap)stop();};wrap.onblur=stop;
   return wrap;
 }
+function categoryLabel(group){return group==='Others'?'Posters':group;}
 function panel(title,options,items,offset,change,marketNotes,fallback){
   const section=node('section','panel'),bar=node('div','panelbar'),select=node('select');
   select.setAttribute('aria-label',mode==='ammo'?'Caliber':'Loot category');
-  for(const group of options){const opt=node('option','',group==='Others'?'Posters':group);opt.value=group;opt.selected=group===title;select.append(opt);}
+  for(const group of options){const opt=node('option','',categoryLabel(group));opt.value=group;opt.selected=group===title;select.append(opt);}
   select.onchange=()=>change(select.value);
   bar.append(node('span','lamp'),select,node('span','lamp'),ticker(marketNotes,fallback));section.append(bar);
-  const grid=node('div','items');grid.tabIndex=0;grid.setAttribute('aria-label',(title==='Others'?'Posters':title)+' ranked items');section.append(grid);
+  const grid=node('div','items');grid.tabIndex=0;grid.setAttribute('aria-label',categoryLabel(title)+' ranked items');section.append(grid);
   let shown=0;
   const more=()=>{const end=Math.min(shown+24,items.length);for(;shown<end;shown++)grid.append(card(items[shown],offset+shown+1));};
   more();grid.onscroll=()=>{if(grid.scrollTop+grid.clientHeight>=grid.scrollHeight-grid.clientHeight)more();};
@@ -101,7 +102,7 @@ function render(){
   const label=lastCheck?'No top-10 changes':'First snapshot';
   if(mode==='loot'){
     const hiddenLootGroups=new Set([...sightTypes,'Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags','Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
-    const options=[...groups.keys()].filter(name=>!hiddenLootGroups.has(name)).sort((a,b)=>a.localeCompare(b));
+    const options=[...groups.keys()].filter(name=>!hiddenLootGroups.has(name)).sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)));
     choice=choice.map(name=>sightTypes.has(name)?'Sights':name);
     choice=choice.map((name,i)=>options.includes(name)?name:
       [i?'Medical':'Electronics',i?'Electronics':'Medical','Valuables',...options].find(g=>options.includes(g) && g!==choice[1-i]));
