@@ -16,7 +16,7 @@ let state=bundledSnapshot, names=new Map(), groups=new Map(), mode='loot', calib
 let choice=readPref('panels',['Electronics','Medical']), pinned=[], ranked={}, notes={}, busy=false, lastCheck=0;
 const colors=['#a77470','#c18c70','#d3a36f','#d2b775','#bfc68a','#99c691','#83c6ac'];
 const weaponTypes=new Set(['Assault rifles','Assault carbines','Bolt-action rifles','Grenade launchers','Marksman rifles','Melee weapons','Pistols','Shotguns','Submachine guns']);
-const keyMapFilters=new Set(['Customs','Factory','Ground Zero','Icebreaker','Interchange','Lighthouse','Reserve','Shoreline','Streets of Tarkov','Terminal','The Lab','The Labyrinth','Woods']);
+const keyFilters=new Set(['Electronic keys','Mechanical keys','Customs','Factory','Ground Zero','Icebreaker','Interchange','Lighthouse','Reserve','Shoreline','Streets of Tarkov','Terminal','The Lab','The Labyrinth','Woods']);
 const sightTypes=new Set(['Assault scopes','Collimators','Compact collimators','Iron sights','Optics','Special purpose sights']);
 const medicalTypes=new Set(['Medical supplies','Medication','Medkits','Injury treatment','Pills','Injectors']);
 const muzzleTypes=new Set(['Flashhiders & brakes','Suppressors','Muzzle adapters']);
@@ -31,6 +31,7 @@ function indexCatalog(){
     if(!item.value || item.slug==='t-7-thermal-goggles-with-a-night-vision-mount')continue;
     if(!item.caliber && !item.groups.some(g=>omittedLootTypes.has(g)))groups.get('All').push(item);
     const itemGroups=new Set(item.groups);
+    if(item.groups.some(g=>keyFilters.has(g)))itemGroups.add('Keys');
     if(item.groups.some(g=>partTypes.has(g)))itemGroups.add('Weapon parts & mods');
     if(item.groups.some(g=>weaponTypes.has(g)))itemGroups.add('Weapons');
     if(item.groups.some(g=>medicalTypes.has(g)))itemGroups.add('Medical');
@@ -115,10 +116,10 @@ function render(){
   board.replaceChildren();$('loot').setAttribute('aria-pressed',String(mode==='loot'));$('ammo').setAttribute('aria-pressed',String(mode==='ammo'));
   const label=lastCheck?'No top-10 changes':'First snapshot';
   if(mode==='loot'){
-    const hiddenLootGroups=new Set([...partTypes,...weaponTypes,...keyMapFilters,...sightTypes,...medicalTypes,...omittedLootTypes,'Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
+    const hiddenLootGroups=new Set([...partTypes,...weaponTypes,...keyFilters,...sightTypes,...medicalTypes,...omittedLootTypes,'Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
     const categories=[...groups.keys()].filter(name=>name!=='All' && !hiddenLootGroups.has(name));
     const options=['All',...categories.sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)))];
-    choice=choice.map(name=>weaponTypes.has(name)?'Weapons':partTypes.has(name)?'Weapon parts & mods':keyMapFilters.has(name)?'Keys':sightTypes.has(name)?'Sights':medicalTypes.has(name)?'Medical':name);
+    choice=choice.map(name=>weaponTypes.has(name)?'Weapons':partTypes.has(name)?'Weapon parts & mods':keyFilters.has(name)?'Keys':sightTypes.has(name)?'Sights':medicalTypes.has(name)?'Medical':name);
     choice=choice.map((name,i)=>options.includes(name)?name:
       [i?'Medical':'Electronics',i?'Electronics':'Medical','Valuables',...options].find(g=>options.includes(g) && g!==choice[1-i]));
     if(choice[0]===choice[1])choice[1]=options.find(g=>g!==choice[0]);
