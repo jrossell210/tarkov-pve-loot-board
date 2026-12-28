@@ -85,10 +85,10 @@ function ticker(list, fallback){
 function panel(title,options,items,offset,change,marketNotes,fallback){
   const section=node('section','panel'),bar=node('div','panelbar'),select=node('select');
   select.setAttribute('aria-label',mode==='ammo'?'Caliber':'Loot category');
-  for(const group of options){const opt=node('option','',group);opt.value=group;opt.selected=group===title;select.append(opt);}
+  for(const group of options){const opt=node('option','',group==='Others'?'Posters':group);opt.value=group;opt.selected=group===title;select.append(opt);}
   select.onchange=()=>change(select.value);
   bar.append(node('span','lamp'),select,node('span','lamp'),ticker(marketNotes,fallback));section.append(bar);
-  const grid=node('div','items');grid.tabIndex=0;grid.setAttribute('aria-label',title+' ranked items');section.append(grid);
+  const grid=node('div','items');grid.tabIndex=0;grid.setAttribute('aria-label',(title==='Others'?'Posters':title)+' ranked items');section.append(grid);
   let shown=0;
   const more=()=>{const end=Math.min(shown+24,items.length);for(;shown<end;shown++)grid.append(card(items[shown],offset+shown+1));};
   more();grid.onscroll=()=>{if(grid.scrollTop+grid.clientHeight>=grid.scrollHeight-grid.clientHeight)more();};
