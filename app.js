@@ -15,6 +15,7 @@ let state=bundledSnapshot, names=new Map(), groups=new Map(), mode='loot', calib
 let choice=readPref('panels',['Electronics','Medical']), pinned=[], ranked={}, notes={}, busy=false, lastCheck=0;
 const colors=['#a77470','#c18c70','#d3a36f','#d2b775','#bfc68a','#99c691','#83c6ac'];
 const sightTypes=new Set(['Assault scopes','Collimators','Compact collimators','Iron sights','Optics','Special purpose sights']);
+const muzzleTypes=new Set(['Flashhiders & brakes','Suppressors','Muzzle adapters']);
 function indexCatalog(){
   names=new Map();groups=new Map();
   for(const item of state.items){
@@ -101,9 +102,9 @@ function render(){
   board.replaceChildren();$('loot').setAttribute('aria-pressed',String(mode==='loot'));$('ammo').setAttribute('aria-pressed',String(mode==='ammo'));
   const label=lastCheck?'No top-10 changes':'First snapshot';
   if(mode==='loot'){
-    const hiddenLootGroups=new Set([...sightTypes,'Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags','Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
+    const hiddenLootGroups=new Set([...sightTypes,...muzzleTypes,'Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags','Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
     const options=[...groups.keys()].filter(name=>!hiddenLootGroups.has(name)).sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)));
-    choice=choice.map(name=>sightTypes.has(name)?'Sights':name);
+    choice=choice.map(name=>sightTypes.has(name)?'Sights':muzzleTypes.has(name)?'Muzzle devices':name);
     choice=choice.map((name,i)=>options.includes(name)?name:
       [i?'Medical':'Electronics',i?'Electronics':'Medical','Valuables',...options].find(g=>options.includes(g) && g!==choice[1-i]));
     if(choice[0]===choice[1])choice[1]=options.find(g=>g!==choice[0]);
