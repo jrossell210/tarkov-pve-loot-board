@@ -1,0 +1,177 @@
+const $ = (id: string) => document.getElementById(id);
+const node = (tag: string, cls='', value='') => {
+  const el = document.createElement(tag);
+  if (cls) el.className=cls;
+  if (value) el.textContent=value;
+  return el;
+};
+function readPref(key, fallback){
+  try {return JSON.parse(localStorage.getItem('loot:'+key) || 'null') ?? fallback;} catch{return fallback;}
+}
+function savePref(key,value){try{localStorage.setItem('loot:'+key,JSON.stringify(value));}catch{}}
+const money = (n:number) => '₽'+Math.round(n).toLocaleString('en-US');
+const every = 30*60*1000;
+let state=bundledSnapshot, names=new Map(), groups=new Map(), mode='loot', caliber='All calibers';
+let choice=readPref('panels',['Electronics','Ammunition']), pinned=[], ranked={}, notes={}, busy=false, lastCheck=0;
+const colors=['#a77470','#c18c70','#d3a36f','#d2b775','#bfc68a','#99c691','#83c6ac'];
+function indexCatalog(){
+  names=new Map();groups=new Map();
+  for(const item of state.items){
+    names.set(item.id,item);
+    if(!item.value)continue;
+    for(const g of item.groups){if(!groups.has(g))groups.set(g,[]);groups.get(g).push(item);}
+  }
+  for(const g of ['Ammunition'])groups.get(g)?.sort((a,b)=>b.value-a.value || a.name.localeCompare(b.name));
+}
+function icon(item){
+  const img=node('img');img.alt='';img.loading='lazy';img.decoding='async';
+  img.src='https://assets.tarkov.dev/'+item.id+'-8x.webp';
+  img.onerror=()=>{img.onerror=null;img.src='https://assets.tarkov.dev/'+item.id+'-icon.webp';};
+  return img;
+}
+function armor(item){
+  const wrap=node('span','armor');const rating=armorRatings[item.slug];
+  wrap.title='Armor class 1–6 · effectiveness 0 (low) to 6 (high) · EFT Ammo';
+  if(!rating){wrap.textContent='No class rating';return wrap;}
+  [...rating].forEach((v,i)=>{const cell=node('i','',v);cell.style.background=colors[+v];cell.title='Class '+(i+1)+' · '+v+'/6';wrap.append(cell);});
+  return wrap;
+}
+function line(a,b,cls=''){const div=node('div','line '+cls);div.append(a,b);return div;}
+function details(item){
+  return [item.allowed ? (item.flea?'Flea '+money(item.flea):'No flea offers') : 'Flea restricted',
+    'Best trader '+money(item.vendor),item.scan?'Last flea scan '+new Date(item.scan).toLocaleString():''].filter(Boolean).join(' · ');
+}
+function card(item,rank){
+  const el=node('button','card'+(item.caliber?' ammo':''));el.title=item.name+' · '+details(item);el.onclick=()=>{openFinder();addPick(item.id);};
+  const well=node('div','well');well.append(icon(item),node('span','rank',String(rank).padStart(2,'0')));
+  const info=node('div','info');info.append(node('span','short',item.short),node('span','name',item.name));
+  if(item.caliber){
+    info.append(node('span','stats','DMG '+(item.projectiles>1?item.projectiles+'×':'')+item.damage+'     PEN '+item.pen),
+      line(armor(item),node('span','mini','CLASS 1–6')),
+      line(node('span','mini',item.buyer+' · '+item.stack+' rds'),node('span','amount',money(item.value))));
+  }else{
+    info.append(line(node('span','mini','₽ / SQUARE'),node('span','amount',money(item.unit))),
+      line(node('span','',item.buyer+' · '+item.dim.join('×')),node('span','',money(item.value)+' total'),'total'));
+  }
+  el.append(well,info);return el;
+}
+function ticker(list, fallback){
+  const wrap=node('div','ticker'), text=node('span');wrap.tabIndex=0;wrap.append(text);
+  const idle=list?.length ? list[0]+(list.length>1?'   ·   +'+(list.length-1)+' more':'') : fallback;
+  let anim;
+  function stop(){anim?.cancel();text.textContent=idle;}
+  function start(){
+    if(!list?.length)return;
+    stop();const sentence=list.join('　 •　 ')+'　 |　 ';text.textContent=sentence;
+    const dist=text.getBoundingClientRect().width;
+    if(list.length===1 && dist<wrap.clientWidth){text.textContent=list[0];return;}
+    text.textContent=sentence+sentence;
+    anim=text.animate([{transform:'translateX(0)'},{transform:'translateX(-'+dist+'px)'}],
+      {duration:1000*dist/Math.max(35,window.innerWidth*.03),iterations:Infinity,delay:350});
+  }
+  stop();wrap.title=(list?.length?list.join(' • ')+'\n':'')+'PvE · checked '+new Date(lastCheck || state.time).toLocaleString();
+  wrap.onmouseenter=wrap.onfocus=start;wrap.onmouseleave=()=>{if(document.activeElement!==wrap)stop();};wrap.onblur=stop;
+  return wrap;
+}
+function panel(title,options,items,offset,change,marketNotes,fallback){
+  const section=node('section','panel'),bar=node('div','panelbar'),select=node('select');
+  select.setAttribute('aria-label',mode==='ammo'?'Caliber':'Loot category');
+  for(const group of options){const opt=node('option','',group);opt.value=group;opt.selected=group===title;select.append(opt);}
+  select.onchange=()=>change(select.value);
+  bar.append(node('span','lamp'),select,node('span','lamp'),ticker(marketNotes,fallback));section.append(bar);
+  const grid=node('div','items');grid.tabIndex=0;grid.setAttribute('aria-label',title+' ranked items');section.append(grid);
+  let shown=0;
+  const more=()=>{const end=Math.min(shown+24,items.length);for(;shown<end;shown++)grid.append(card(items[shown],offset+shown+1));};
+  more();grid.onscroll=()=>{if(grid.scrollTop+grid.clientHeight>=grid.scrollHeight-grid.clientHeight)more();};
+  if(!items.length)grid.append(node('p','missing','No priced items.'));
+  return section;
+}
+function render(){
+  const board=$('board'),scroll=[...board.querySelectorAll('.items')].map(e=>e.scrollTop);
+  board.replaceChildren();$('loot').setAttribute('aria-pressed',String(mode==='loot'));$('ammo').setAttribute('aria-pressed',String(mode==='ammo'));
+  const label=lastCheck?'No top-10 changes':'First snapshot';
+  if(mode==='loot'){
+    const options=[...groups.keys()].sort((a,b)=>a.localeCompare(b));
+    choice.forEach((name,i)=>{
+      if(!groups.has(name))name=i?'Ammunition':'Electronics';
+      board.append(panel(name,options,groups.get(name)||[],0,next=>{
+        const other=1-i;if(choice[other]===next)choice[other]=name;
+        choice[i]=next;savePref('panels',choice);board.replaceChildren();render();
+      },notes[name],label));
+    });
+  }else{
+    const rounds=groups.get('Ammunition')||[], options=['All calibers',...new Set(rounds.map(i=>i.caliber).sort())];
+    const list=caliber==='All calibers'?rounds.slice(0,20):rounds.filter(i=>i.caliber===caliber);
+    const half=Math.ceil(list.length/2);
+    for(const i of [0,1])board.append(panel(caliber,options,i?list.slice(half):list.slice(0,half),i*half,next=>{caliber=next;board.replaceChildren();render();},
+      [],caliber==='All calibers'?'Top 20 · full-stack value':list.length+' rounds · full-stack value'));
+  }
+  board.querySelectorAll('.items').forEach((e,i)=>{e.scrollTop=scroll[i]||0;});
+}
+function openFinder(){
+  if(!$('finder').open)$('finder').showModal();
+  $('filter').value=$('query').value;renderFinder();$('filter').focus();
+}
+function addPick(id){
+  if(!pinned.includes(id) && pinned.length<3)pinned.push(id);
+  renderFinder();
+}
+function renderFinder(){
+  const picks=$('picks');picks.replaceChildren();
+  for(const id of pinned){
+    const item=names.get(id);if(!item)continue;
+    const box=node('div','pick'),remove=node('button','','×');remove.setAttribute('aria-label','Remove '+item.short);
+    remove.onclick=()=>{pinned=pinned.filter(v=>v!==id);renderFinder();};
+    box.append(remove,icon(item),node('strong','',item.name),node('p','',money(item.value)+(item.caliber?' / '+item.stack+' rounds':' total')+' · '+item.buyer),
+      node('p','',money(item.unit)+' per square'),node('p','',details(item)));
+    if(item.caliber)box.append(node('p','','DMG '+item.damage+' · PEN '+item.pen),armor(item));
+    picks.append(box);
+  }
+  const q=$('filter').value.trim().toLowerCase(),list=$('results');list.replaceChildren();
+  if(!q)return;
+  const results=state.items.filter(i=>(i.name+' '+i.short).toLowerCase().includes(q))
+    .sort((a,b)=>Number(!a.short.toLowerCase().startsWith(q))-Number(!b.short.toLowerCase().startsWith(q)) || b.unit-a.unit);
+  for(const item of results.slice(0,60)){
+    const btn=node('button');btn.disabled=pinned.includes(item.id)||pinned.length>=3;btn.onclick=()=>addPick(item.id);
+    btn.append(icon(item),node('span','',item.name),node('strong','',item.value?money(item.unit)+' / sq':'No price'));list.append(btn);
+  }
+  if(!results.length)list.append(node('p','','No matches.'));
+}
+$('query').oninput=openFinder;$('query').onclick=openFinder;$('filter').oninput=renderFinder;
+$('close').onclick=()=>$('finder').close();$('finder').onclose=()=>{$('query').value='';$('loot').focus();};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!$('finder').open && !['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();openFinder();}});
+for(const id of ['loot','ammo'])$(id).onclick=()=>{mode=id;caliber='All calibers';$('board').replaceChildren();render();};
+async function dbOp(write, payload?){
+  const db=await new Promise<any>((resolve,reject)=>{const req=indexedDB.open('tarkov-loot-pve',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+  try{return await new Promise<any>((resolve,reject)=>{const tx=db.transaction('data',write?'readwrite':'readonly');
+    const store=tx.objectStore('data');const req=write?store.put(payload,'latest'):store.get('latest');
+    tx.oncomplete=()=>resolve(req.result);tx.onerror=tx.onabort=()=>reject(tx.error);});}finally{db.close();}
+}
+function ranks(){return Object.fromEntries([...groups].map(([name,items])=>[name,items.slice(0,10).map(i=>i.id)]));}
+async function refresh(){
+  if(busy)return;busy=true;
+  try{
+    const load=async(name)=>{const r=await fetch('https://json.tarkov.dev/pve/'+name,{signal:AbortSignal.timeout(45000)});
+      if(!r.ok)throw Error('HTTP '+r.status);return (await r.json()).data;};
+    const [raw,en,traders]=await Promise.all(['items','items_en','traders'].map(load));
+    const items=normalize(raw,en,traders);if(items.length<1000)throw Error('Incomplete catalog');
+    const old=ranked;state={items,time:new Date().toISOString()};indexCatalog();
+    ranked=ranks();notes=Object.fromEntries(Object.entries(ranked).map(([k,ids])=>[k,changes(old[k],ids,names)]));
+    lastCheck=Date.now();$('status').textContent='';render();if($('finder').open)renderFinder();
+    await dbOp(true,{state,ranked,notes,lastCheck}).catch(()=>{});
+  }catch{
+    $('status').textContent='Offline prices · '+new Date(state.time).toLocaleDateString();
+    $('status').title='Could not reach Tarkov.dev. Click to retry.';$('status').onclick=refresh;
+  }finally{busy=false;}
+}
+async function start(){
+  indexCatalog();ranked=ranks();render();
+  try{const cache=await dbOp(false);if(cache?.state?.items?.length && cache.lastCheck>Date.parse(bundledSnapshot.time)){
+    state=cache.state;ranked=cache.ranked;notes=cache.notes;lastCheck=cache.lastCheck;indexCatalog();render();
+  }}catch{}
+  if(Date.now()-lastCheck>=every)await refresh();
+  setInterval(()=>{if(Date.now()-lastCheck>=every)refresh();},every);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden && Date.now()-lastCheck>=every)refresh();});
+}
+start();
