@@ -23,7 +23,7 @@ const muzzleTypes=new Set(['Flashhiders & brakes','Suppressors','Muzzle adapters
 const partTypes=new Set(['Weapon Parts',...muzzleTypes,'Auxiliary parts','Barrels','Charging handles','Foregrips',
   'Functional mods','Gas blocks','Gear mods','Handguards','Laser aiming modules','Light & laser devices',
   'Muzzle devices','Pistol grips','Receivers & slides','Stocks & chassis','Tactical combo devices','Vital parts']);
-const omittedLootTypes=new Set(['Flashlights','Launchers','Task items','Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags']);
+const omittedLootTypes=new Set(['Sealed containers [!]','Flashlights','Launchers','Task items','Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags']);
 function indexCatalog(){
   names=new Map();groups=new Map([['All',[]]]);
   for(const item of state.items){
