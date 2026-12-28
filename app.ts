@@ -99,7 +99,7 @@ function render(){
   board.replaceChildren();$('loot').setAttribute('aria-pressed',String(mode==='loot'));$('ammo').setAttribute('aria-pressed',String(mode==='ammo'));
   const label=lastCheck?'No top-10 changes':'First snapshot';
   if(mode==='loot'){
-    const hiddenLootGroups=new Set(['Maps','Dogtags','Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
+    const hiddenLootGroups=new Set(['Backpacks','Maps','Dogtags','Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
     const options=[...groups.keys()].filter(name=>!hiddenLootGroups.has(name)).sort((a,b)=>a.localeCompare(b));
     choice=choice.map((name,i)=>options.includes(name)?name:
       [i?'Medical':'Electronics',i?'Electronics':'Medical','Valuables',...options].find(g=>options.includes(g) && g!==choice[1-i]));
