@@ -102,6 +102,15 @@ function drawQuests(){
     for(const g of groups){if(!sections.has(g))sections.set(g,[]);sections.get(g).push(q);}
   }
   list.replaceChildren(elem('div',matches.length+' matching quests','quest-count'));
+  if(status==='Active'&&!query&&!traderFilter&&!mapFilter&&line==='All quest lines'){
+    const unknown=Object.entries(questProgress).filter(([id,event])=>event.status==='Active'&&!byId.has(id));
+    if(unknown.length){
+      const info=elem('details',null,'quest-record');
+      info.append(elem('summary',unknown.length+' additional active quests · names unavailable in the PvE catalog'));
+      for(const [id] of unknown)info.append(elem('p','Quest ID '+id));
+      list.append(info);
+    }
+  }
   for(const name of [...sections.keys()].sort()){
     const section=elem('section',null,'quest-group'),quests=sections.get(name);section.append(elem('h3',name+' · '+quests.length));
     for(const q of quests){
@@ -165,36 +174,98 @@ async function* questLogs(dir, path = '') {
     else if (/output[^/]*\.log$|^Player(?:-prev)?\.log$/i.test(entry.name)) yield [name,entry];
   }
 }
-async function syncQuests() {
-  if (!questDirectory || questScanning) return;
-  questScanning = true;
-  try {
-    let files = 0, changed = false;
-    for await (const [name,handle] of questLogs(questDirectory)) {
-      const file = await handle.getFile(); files++;
-      const stamp = file.lastModified + ':' + file.size;
-      if (questFileCache.get(name) === stamp) continue;
-      for (const event of readQuestEvents(await file.text())) {
-        const order = event.timestamp || new Date(file.lastModified).toISOString();
-        const prior = questProgress[event.id];
-        if (!prior || order > prior.order || order === prior.order && prior.status !== event.status) {
-          questProgress[event.id] = {order,status:event.status}; changed = true;
-        }
-      }
-      questFileCache.set(name, stamp);
+const syncLabel = text => { questUI('quest-sync').textContent=text; };
+let selectActiveAfterSync=false, rememberedFolder;
+function recordEvents(events,modified) {
+  let changed=false;
+  for(const event of events){
+    const order=event.timestamp || new Date(modified).toISOString();
+    const prior=questProgress[event.id];
+    if(!prior || order>prior.order || order===prior.order && prior.status!==event.status){
+      questProgress[event.id]={order,status:event.status};changed=true;
     }
-    if (changed) { localStorage.setItem('pve-quest-progress', JSON.stringify(questProgress)); drawQuests(); }
-    questUI('quest-sync').textContent = files ? 'Watching ' + files + ' log files · ' + Object.keys(questProgress).length + ' tracked quests' : 'No supported logs in this folder. Select the EFT Logs folder.';
-  } catch { questUI('quest-sync').textContent = 'Could not read logs. Reconnect your folder.'; }
-  finally { questScanning = false; }
+  }
+  return changed;
 }
-questUI('quest-connect').onclick = async () => {
-  if (!window.showDirectoryPicker) { questUI('quest-sync').textContent = 'Open this site in desktop Chrome or Edge to connect logs.'; return; }
-  try {
-    questDirectory = await window.showDirectoryPicker({id:'eft-logs',mode:'read'});
-    questUI('quest-resync').disabled=false;questFileCache.clear(); await syncQuests();
-  } catch (e) { if (e.name !== 'AbortError') questUI('quest-sync').textContent = 'Folder access was unavailable. Try connecting again.'; }
+function finishImport(changed) {
+  if(changed)localStorage.setItem('pve-quest-progress',JSON.stringify(questProgress));
+  if(selectActiveAfterSync){
+    questUI('quest-status').value='Active';questPage='quests';traderFilter='';mapFilter='';
+    questUI('quest-search').value='';questUI('quest-line').value='All quest lines';selectActiveAfterSync=false;
+    drawQuests();
+  }else if(changed)drawQuests();
+  return Object.values(questProgress).filter(e=>e.status==='Active').length;
+}
+async function folderStore(handle) {
+  const db=await new Promise((resolve,reject)=>{
+    const req=indexedDB.open('quest-log-access',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('folder');
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+  try{return await new Promise((resolve,reject)=>{
+    const tx=db.transaction('folder',handle?'readwrite':'readonly'),store=tx.objectStore('folder');
+    const req=handle?store.put(handle,'selected'):store.get('selected');
+    tx.oncomplete=()=>resolve(req.result);tx.onerror=tx.onabort=()=>reject(tx.error);
+  });}finally{db.close();}
+}
+async function syncQuests(){
+  if(!questDirectory||questScanning)return;
+  questScanning=true;
+  let files=0,failed=0,changed=false;
+  try{
+    for await(const [name,handle] of questLogs(questDirectory)){
+      try{
+        const file=await handle.getFile(),stamp=file.lastModified+':'+file.size;
+        if(questFileCache.get(name)!==stamp){
+          const events=readQuestEvents(await file.text());
+          changed=recordEvents(events,file.lastModified)||changed;questFileCache.set(name,stamp);
+        }
+        files++;
+      }catch{failed++;}
+    }
+    if(!files){syncLabel(failed?'Folder connected, but the files could not be read. Retry Sync logs or Import log file.':'Folder connected, but no output logs were found. Choose the EFT Logs folder.');return;}
+    const active=finishImport(changed);
+    syncLabel('Watching '+questDirectory.name+' · '+files+' logs · '+active+' active in saved progress · checked '+new Date().toLocaleTimeString()+(failed?' · '+failed+' unreadable':''));
+  }catch{syncLabel('Folder access was interrupted. Choose Connect Tarkov logs again.');}
+  finally{questScanning=false;}
+}
+async function watchFolder(handle){
+  questDirectory=handle;rememberedFolder=handle;selectActiveAfterSync=true;
+  questUI('quest-resync').disabled=false;questFileCache.clear();
+  syncLabel('Connected to '+handle.name+' · reading PvE quest history…');
+  await syncQuests();
+}
+questUI('quest-connect').onclick=async()=>{
+  if(!window.showDirectoryPicker){syncLabel('For live tracking use desktop Chrome or Edge. Import log file is also available.');return;}
+  try{
+    syncLabel('Waiting for folder selection or permission…');
+    let handle;
+    if(rememberedFolder&&!questDirectory && await rememberedFolder.requestPermission({mode:'read'})==='granted')handle=rememberedFolder;
+    else handle=await window.showDirectoryPicker({id:'eft-logs',mode:'read'});
+    await folderStore(handle).catch(()=>{});await watchFolder(handle);
+  }catch(e){syncLabel(e.name==='AbortError'?'Folder picker closed. Choose Connect Tarkov logs to try again.':'Folder permission was unavailable. Try again or choose Import log file.');}
 };
-for (const id of ['quest-search','quest-status','quest-line']) questUI(id).oninput = drawQuests;
+questUI('quest-import').onclick=()=>questUI('quest-file').click();
+questUI('quest-file').onchange=async e=>{
+  const files=Array.from(e.target.files);if(!files.length)return;
+  try{
+    let changed=false,count=0;
+    for(const file of files){
+      const events=readQuestEvents(await file.text());
+      changed=recordEvents(events,file.lastModified)||changed;count+=events.length;
+    }
+    selectActiveAfterSync=true;finishImport(changed);
+    syncLabel('Imported '+count+' PvE quest events. '+(questDirectory?'Live folder tracking is connected.':'Connect the Logs folder for automatic updates.'));
+  }catch{syncLabel('Could not import that file. Choose an EFT output log.');}
+  e.target.value='';
+};
+for(const id of ['quest-search','quest-status','quest-line'])questUI(id).oninput=drawQuests;
 questUI('quest-resync').onclick=syncQuests;
-setInterval(syncQuests, 20000);
+folderStore().then(async handle=>{
+  if(!handle||questDirectory)return;
+  rememberedFolder=handle;
+  if(await handle.queryPermission({mode:'read'})==='granted')await watchFolder(handle);
+  else syncLabel('Saved folder: '+handle.name+' · choose Connect Tarkov logs to resume.');
+}).catch(()=>{});
+setInterval(syncQuests,5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncQuests();});
