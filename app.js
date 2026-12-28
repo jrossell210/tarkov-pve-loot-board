@@ -41,9 +41,17 @@ function details(item){
   return [item.allowed ? (item.flea?'Flea '+money(item.flea):'No flea offers') : 'Flea restricted',
     'Best trader '+money(item.vendor),item.scan?'Last flea scan '+new Date(item.scan).toLocaleString():''].filter(Boolean).join(' · ');
 }
+function restrictionBadge(){
+  const badge=node('span','flea-ban','FLEA');
+  badge.title='Cannot be listed on the flea market';
+  badge.setAttribute('role','img');
+  badge.setAttribute('aria-label',badge.title);
+  return badge;
+}
 function card(item,rank){
   const el=node('button','card'+(item.caliber?' ammo':''));el.title=item.name+' · '+details(item);el.onclick=()=>{openFinder();addPick(item.id);};
   const well=node('div','well');well.append(icon(item),node('span','rank',String(rank).padStart(2,'0')));
+  if(!item.allowed)well.append(restrictionBadge());
   const info=node('div','info');info.append(node('span','short',item.short),node('span','name',item.name));
   if(item.caliber){
     info.append(node('span','stats','DMG '+(item.projectiles>1?item.projectiles+'×':'')+item.damage+'     PEN '+item.pen),
@@ -128,6 +136,7 @@ function renderFinder(){
     remove.onclick=()=>{pinned=pinned.filter(v=>v!==id);renderFinder();};
     box.append(remove,icon(item),node('strong','',item.name),node('p','',money(item.value)+(item.caliber?' / '+item.stack+' rounds':' total')+' · '+item.buyer),
       node('p','',money(item.unit)+' per square'),node('p','',details(item)));
+    if(!item.allowed)box.append(restrictionBadge());
     if(item.caliber)box.append(node('p','','DMG '+item.damage+' · PEN '+item.pen),armor(item));
     picks.append(box);
   }
@@ -137,7 +146,7 @@ function renderFinder(){
     .sort((a,b)=>Number(!a.short.toLowerCase().startsWith(q))-Number(!b.short.toLowerCase().startsWith(q)) || b.unit-a.unit);
   for(const item of results.slice(0,60)){
     const btn=node('button');btn.disabled=pinned.includes(item.id)||pinned.length>=3;btn.onclick=()=>addPick(item.id);
-    btn.append(icon(item),node('span','',item.name),node('strong','',item.value?money(item.unit)+' / sq':'No price'));list.append(btn);
+    btn.append(icon(item),node('span','',item.name),node('strong','',item.value?money(item.unit)+' / sq':'No price'));if(!item.allowed)btn.insertBefore(restrictionBadge(),btn.lastChild);list.append(btn);
   }
   if(!results.length)list.append(node('p','','No matches.'));
 }
