@@ -55,3 +55,22 @@ dialog{width:min(1020px,94vw);max-height:85dvh;border:1px solid #738078;backgrou
 
 #finder #hint { color: #e1e6df; text-shadow: 0 1px 3px #000; }
 #finder #results button, #finder .pick { background-color: #111915db; }
+.controls { top: 8%; height: 84%; grid-template-rows: repeat(3,minmax(0,1fr)); gap: 4%; }
+#quests {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  padding: 0 1em;
+  border-radius: 30px;
+  color: #eee;
+  text-decoration: none;
+  text-transform: uppercase;
+  background: rgba(50,58,54,.25);
+  box-shadow: inset 2px 2px 3px #111b,inset -2px -2px 2px #eee8;
+}
+#quests:hover, #quests:focus-visible { background: #252c29aa; color: #fff3d7; }
+#quest-view:not([hidden]) { display:flex;flex-direction:column;height:calc(100dvh - var(--header));background:#101513; }
+#quest-frame { width:100%;flex:1;border:0; }
+#quest-view small { padding:3px 12px;color:#bdc5bb;font:14px Bender,sans-serif; }
+#quest-view a {color:var(--amber)}
+#quests[aria-current=page] {background:#0a0c0d77;box-shadow:inset 2px 3px 4px #050707dc,inset -1px -2px 2px #e3e7dd80}

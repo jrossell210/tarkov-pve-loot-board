@@ -114,6 +114,17 @@ function panel(title,options,items,offset,change,marketNotes,fallback){
 function render(){
   const board=$('board'),scroll=[...board.querySelectorAll('.items')].map(e=>e.scrollTop);
   board.replaceChildren();$('loot').setAttribute('aria-pressed',String(mode==='loot'));$('ammo').setAttribute('aria-pressed',String(mode==='ammo'));
+  const showingQuests=location.hash==='#quests';
+  board.style.display=showingQuests?'none':'';
+  $('quest-view').hidden=!showingQuests;
+  $('quests').setAttribute('aria-current',showingQuests?'page':'false');
+  if(showingQuests){
+    $('loot').setAttribute('aria-pressed','false');
+    $('ammo').setAttribute('aria-pressed','false');
+    const frame=$('quest-frame')                     ;
+    if(!frame.getAttribute('src'))frame.src='http://127.0.0.1:46178/';
+    return;
+  }
   const label=lastCheck?'No top-10 changes':'First snapshot';
   if(mode==='loot'){
     const hiddenLootGroups=new Set([...partTypes,...weaponTypes,...keyFilters,...sightTypes,...medicalTypes,...omittedLootTypes,'Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
@@ -172,7 +183,8 @@ function renderFinder(){
 $('query').oninput=openFinder;$('query').onclick=openFinder;$('filter').oninput=renderFinder;
 $('close').onclick=()=>$('finder').close();$('finder').onclose=()=>{$('query').value='';$('loot').focus();};
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!$('finder').open && !['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();openFinder();}});
-for(const id of ['loot','ammo'])$(id).onclick=()=>{mode=id;caliber='All calibers';$('board').replaceChildren();render();};
+window.addEventListener('hashchange',render);
+for(const id of ['loot','ammo'])$(id).onclick=()=>{if(location.hash==='#quests')history.replaceState(null,'',location.pathname+location.search);mode=id;caliber='All calibers';$('board').replaceChildren();render();};
 async function dbOp(write, payload ){
   const db=await new Promise     ((resolve,reject)=>{const req=indexedDB.open('tarkov-loot-pve',1);
     req.onupgradeneeded=()=>req.result.createObjectStore('data');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
