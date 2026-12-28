@@ -18,7 +18,7 @@ const colors=['#a77470','#c18c70','#d3a36f','#d2b775','#bfc68a','#99c691','#83c6
 const sightTypes=new Set(['Assault scopes','Collimators','Compact collimators','Iron sights','Optics','Special purpose sights']);
 const medicalTypes=new Set(['Medical supplies','Medication','Medkits','Injury treatment','Pills','Injectors']);
 const muzzleTypes=new Set(['Flashhiders & brakes','Suppressors','Muzzle adapters']);
-const omittedLootTypes=new Set(['Launchers','Task items','Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags']);
+const omittedLootTypes=new Set(['Flashlights','Launchers','Task items','Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags']);
 function indexCatalog(){
   names=new Map();groups=new Map([['All',[]]]);
   for(const item of state.items){
@@ -183,7 +183,7 @@ async function refresh(){
     const old=ranked;state={items,time:new Date().toISOString()};indexCatalog();
     ranked=ranks();notes=Object.fromEntries(Object.entries(ranked).map(([k,ids])=>[k,changes(old[k],ids,names)]));
     lastCheck=Date.now();$('status').textContent='';render();if($('finder').open)renderFinder();
-    await dbOp(true,{state,ranked,notes,lastCheck}).catch(()=>{});
+    await dbOp(true,{schema:2,state,ranked,notes,lastCheck}).catch(()=>{});
   }catch{
     $('status').textContent='Offline prices · '+new Date(state.time).toLocaleDateString();
     $('status').title='Could not reach Tarkov.dev. Click to retry.';$('status').onclick=refresh;
@@ -191,7 +191,7 @@ async function refresh(){
 }
 async function start(){
   indexCatalog();ranked=ranks();render();
-  try{const cache=await dbOp(false);if(cache?.state?.items?.length && cache.lastCheck>Date.parse(bundledSnapshot.time)){
+  try{const cache=await dbOp(false);if(cache?.schema===2 && cache.state?.items?.length && cache.lastCheck>Date.parse(bundledSnapshot.time)){
     state=cache.state;ranked=cache.ranked;notes=cache.notes;lastCheck=cache.lastCheck;indexCatalog();render();
   }}catch{}
   if(Date.now()-lastCheck>=every)await refresh();

@@ -8,7 +8,7 @@ function normalize(data, english, traders) {
     const paths = (item.handbookCategories || []).map(id => categories[id]).filter(Boolean);
     const slugs = paths.map(c => c.normalizedName);
     const props = item.properties || {};
-    const ammo = slugs.includes('rounds') && props.propertiesType === 'ItemPropertiesAmmo';
+    const ammo = (slugs.includes('rounds') || slugs.includes('grenade-rounds')) && props.propertiesType === 'ItemPropertiesAmmo';
     const stack = ammo ? Math.max(1, item.stackMaxSize || props.stackMaxSize || 1) : 1;
     const trader = (item.sellToTrader || []).reduce((best, offer) => offer.priceRUB > (best?.priceRUB || 0) ? offer : best, null);
     const vendor = (trader?.priceRUB || 0) * stack;
