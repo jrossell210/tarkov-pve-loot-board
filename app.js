@@ -17,7 +17,7 @@ let choice=readPref('panels',['Electronics','Medical']), pinned=[], ranked={}, n
 const colors=['#a77470','#c18c70','#d3a36f','#d2b775','#bfc68a','#99c691','#83c6ac'];
 const sightTypes=new Set(['Assault scopes','Collimators','Compact collimators','Iron sights','Optics','Special purpose sights']);
 const muzzleTypes=new Set(['Flashhiders & brakes','Suppressors','Muzzle adapters']);
-const omittedLootTypes=new Set(['Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags']);
+const omittedLootTypes=new Set(['Task items','Tactical rigs','Special weapons','Bipods','Body armor','Backpacks','Maps','Dogtags']);
 function indexCatalog(){
   names=new Map();groups=new Map([['All',[]]]);
   for(const item of state.items){
