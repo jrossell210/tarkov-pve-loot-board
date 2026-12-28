@@ -11,6 +11,7 @@ function readPref(key, fallback){
 function savePref(key,value){try{localStorage.setItem('loot:'+key,JSON.stringify(value));}catch{}}
 const money = (n:number) => '₽'+Math.round(n).toLocaleString('en-US');
 const every = 30*60*1000;
+const categoryLimit=50;
 let state=bundledSnapshot, names=new Map(), groups=new Map(), mode='loot', caliber='All calibers';
 let choice=readPref('panels',['Electronics','Medical']), pinned=[], ranked={}, notes={}, busy=false, lastCheck=0;
 const colors=['#a77470','#c18c70','#d3a36f','#d2b775','#bfc68a','#99c691','#83c6ac'];
@@ -113,14 +114,14 @@ function render(){
     if(choice[0]===choice[1])choice[1]=options.find(g=>g!==choice[0]);
     savePref('panels',choice);
     choice.forEach((name,i)=>{
-      board.append(panel(name,options,groups.get(name)||[],0,next=>{
+      board.append(panel(name,options,(groups.get(name)||[]).slice(0,categoryLimit),0,next=>{
         const other=1-i;if(choice[other]===next)choice[other]=name;
         choice[i]=next;savePref('panels',choice);board.replaceChildren();render();
       },notes[name],label));
     });
   }else{
     const rounds=groups.get('Ammunition')||[], options=['All calibers',...new Set(rounds.map(i=>i.caliber).sort())];
-    const list=caliber==='All calibers'?rounds.slice(0,20):rounds.filter(i=>i.caliber===caliber);
+    const list=caliber==='All calibers'?rounds.slice(0,20):rounds.filter(i=>i.caliber===caliber).slice(0,categoryLimit);
     const half=Math.ceil(list.length/2);
     for(const i of [0,1])board.append(panel(caliber,options,i?list.slice(half):list.slice(0,half),i*half,next=>{caliber=next;board.replaceChildren();render();},
       [],caliber==='All calibers'?'Top 20 · full-stack value':list.length+' rounds · full-stack value'));
