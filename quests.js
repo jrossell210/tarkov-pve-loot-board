@@ -242,8 +242,13 @@ questUI('quest-connect').onclick=async()=>{
     let handle;
     if(rememberedFolder&&!questDirectory && await rememberedFolder.requestPermission({mode:'read'})==='granted')handle=rememberedFolder;
     else handle=await window.showDirectoryPicker({id:'eft-logs',mode:'read'});
+    if(/^log_\d{4}[._-]\d{2}/i.test(handle.name)){
+      questUI('quest-help').open=true;
+      syncLabel('Select the parent Logs folder to include future Tarkov sessions.');return;
+    }
     await folderStore(handle).catch(()=>{});await watchFolder(handle);
-  }catch(e){syncLabel(e.name==='AbortError'?'Folder picker closed. Choose Connect Tarkov logs to try again.':'Folder permission was unavailable. Try again or choose Import log file.');}
+    if(questFileCache.size)questUI('quest-help').open=false;
+  }catch(e){questUI('quest-help').open=true;syncLabel(e.name==='AbortError'?'Folder selection did not finish. If Chrome showed a system-files warning, see the setup steps below.':'Folder permission was unavailable. See the connection steps below.');}
 };
 questUI('quest-import').onclick=()=>questUI('quest-file').click();
 questUI('quest-file').onchange=async e=>{

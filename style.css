@@ -111,3 +111,5 @@ dialog{width:min(1020px,94vw);max-height:85dvh;border:1px solid #738078;backgrou
   #quest-stats {grid-template-columns:1fr 1fr}
   .quest-tools h2 {width:100%}
 }.quest-filters label[hidden]{display:none} #quest-status-tabs{align-self:end;margin:0} #quest-settings-panel{margin:.6em 0}
+
+#quest-help {margin:.4em 0;color:#d5ded7;font-size:.86em} #quest-help summary{cursor:pointer;color:var(--amber)} #quest-help li{margin:.45em 0} #quest-help[open]{padding:.7em 1em;background:#17201df2;border:1px solid #637369}
