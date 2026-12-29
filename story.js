@@ -485,15 +485,10 @@ $('steps').replaceChildren(...[0,1,2,3,4,5,6,7,8,9].map((n)=>{const b=btn((n<s.s
  }
 }
 function showSurvivorRewards(){
- const dialog=$('survivor-rewards'),footage=$('survivor-footage'),player=$('survivor-player');
- footage.ontoggle=()=>{
-  player.replaceChildren();
-  if(!footage.open||!dialog.open)return;
-  const frame=document.createElement('iframe');
-  frame.src='https://www.youtube-nocookie.com/embed/Ar0Mug7Wd64?start=1440';
-  frame.title='Survivor rewards shown in game';frame.allowFullscreen=true;player.append(frame);
- };
- dialog.onclose=()=>{footage.open=false;player.replaceChildren()};
+ const dialog=$('survivor-rewards');
+ window.frameElement?.classList.add('inspection-open');
+ dialog.onclose=()=>window.frameElement?.classList.remove('inspection-open');
+ dialog.scrollTop=0;
  $('survivor-chapters').onclick=()=>{dialog.close();location.hash='story-quest-progress'};
  dialog.showModal();
 }
