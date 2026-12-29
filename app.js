@@ -118,7 +118,7 @@ function render(){
   const story=location.hash==='#story-quest-progress';
   const frame=document.getElementById('story-frame')                     ;
   frame.hidden=!story;
-  if(story&&!frame.hasAttribute('src'))frame.src='story.html?v=photo-captions-1#story-quest-progress';
+  if(story&&!frame.hasAttribute('src'))frame.src='story.html?v=chamber-guide-1#story-quest-progress';
   board.style.display=showingQuests||story?'none':'';
   $('quest-view').hidden=!showingQuests;
   $('quests').setAttribute('aria-current',story?'page':'false');
@@ -188,7 +188,7 @@ $('query').oninput=openFinder;$('query').onclick=openFinder;$('filter').oninput=
 $('close').onclick=()=>$('finder').close();$('finder').onclose=()=>{$('query').value='';$('loot').focus();};
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!$('finder').open && !['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();openFinder();}});
 window.addEventListener('hashchange',render);
-$('quests').onclick=()=>{const frame=document.getElementById('story-frame')                     ;if(frame.hasAttribute('src'))frame.src='story.html?v=photo-captions-1#story-quest-progress';};
+$('quests').onclick=()=>{const frame=document.getElementById('story-frame')                     ;if(frame.hasAttribute('src'))frame.src='story.html?v=chamber-guide-1#story-quest-progress';};
 for(const id of ['loot','ammo'])$(id).onclick=()=>{if(location.hash==='#quests'||location.hash==='#story-quest-progress')history.replaceState(null,'',location.pathname+location.search);mode=id;caliber='All calibers';$('board').replaceChildren();render();};
 async function dbOp(write, payload ){
   const db=await new Promise     ((resolve,reject)=>{const req=indexedDB.open('tarkov-loot-pve',1);

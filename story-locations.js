@@ -28,6 +28,7 @@ const stepLocationGuides = {
   "chapter-boreas-7": {"icon":"rolled","labels":["Icebreaker · scientist intercom"],"maps":["3b8371af74ec040b"],"photos":["6c4e5e3eb61c2d1f","71f463cce328ef36"]},
   "chapter-boreas-8": {"icon":"road","labels":["Icebreaker · compartment C-1"],"maps":["5d5fded00f5b07f0"],"photos":["bc61c09af57f8635","d0ef186224708137","514907eed2e55eea","4981cd2c696e923d","5976e01acae64378"]},
   "chapter-the-labyrinth-0": {"icon":"accordion","labels":["Shoreline · west wing","West wing · basement"],"maps":["6c756e5883506f1b","6bb4da9030929ac7"],"photos":["e18eb6360d3d3788","8397dc9d441c5cd8"]},
+  "chapter-the-labyrinth-2": {"icon":"road","page":"labyrinth-chambers.html"},
   "chapter-the-labyrinth-3": {"icon":"grid","labels":["Labyrinth · chamber 2","Regroup point","Torture room"],"maps":["85cc90877f0e0c04","8bada30501bf5401","5ee21d98e2dc669f"],"photos":["1f6431e7df86d590","adb1363f25884e59","2a6ce118e8cc017d"]},
   "chapter-the-labyrinth-4": {"icon":"rolled","labels":["Labyrinth · observation room"],"maps":["211899012aaa5149"],"photos":["c9d06333b24de47e","bf5588256ed84fa7"]},
   "chapter-the-labyrinth-5": {"icon":"road","labels":["Shoreline · pier drainpipe"],"maps":["82a9c79960710679"],"photos":["36577d46119b1e8c","c0bc5eda1b8ccf93"]},
