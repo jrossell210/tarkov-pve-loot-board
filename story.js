@@ -484,13 +484,26 @@ $('steps').replaceChildren(...[0,1,2,3,4,5,6,7,8,9].map((n)=>{const b=btn((n<s.s
   for(let i=0;i<=limit;i++){const p=pages[i],complete=i<limit||s.journey?.finished,b=btn((complete?'✓ ':'')+p.title,()=>{view=10;viewedRoute=p.id;render()});if(after&&i===idx)b.setAttribute('aria-current','step');laterButtons.append(b)}
  }
 }
+function showSurvivorRewards(){
+ const dialog=$('survivor-rewards'),footage=$('survivor-footage'),player=$('survivor-player');
+ footage.ontoggle=()=>{
+  player.replaceChildren();
+  if(!footage.open||!dialog.open)return;
+  const frame=document.createElement('iframe');
+  frame.src='https://www.youtube-nocookie.com/embed/Ar0Mug7Wd64?start=1440';
+  frame.title='Survivor rewards shown in game';frame.allowFullscreen=true;player.append(frame);
+ };
+ dialog.onclose=()=>{footage.open=false;player.replaceChildren()};
+ $('survivor-chapters').onclick=()=>{dialog.close();location.hash='story-quest-progress'};
+ dialog.showModal();
+}
 function renderEndingPage(){
  const j=s.journey??={},pages=storyRoute(),page=activePage();
  const currentIndex=Math.max(0,pages.findIndex(p=>p.id===j.page)),index=pages.findIndex(p=>p.id===page.id),current=index===currentIndex;
  const finish=$('finish');
  $('chapter').textContent=current?'Current objective':'Browsing objective';
  $('title').textContent=page.title;$('place').textContent=page.place;
- function next(){const path=storyRoute(),following=path[path.findIndex(p=>p.id===page.id)+1];if(following)j.page=following.id;else j.finished=true;viewedRoute=null;record()}
+ function next(){const path=storyRoute(),following=path[path.findIndex(p=>p.id===page.id)+1];if(following)j.page=following.id;else j.finished=true;viewedRoute=null;record();if(!following&&endingForRun()==='Survivor')showSurvivorRewards()}
  if(page.decision){
   const d=page.decision,choices=d.choices;
   $('action').textContent='Record your in-game choice';$('kind').textContent='Decision';
@@ -522,6 +535,9 @@ function renderEndingPage(){
  }
  if(!current){finish.disabled=false;finish.textContent='Return to current step';finish.onclick=()=>{viewedRoute=null;render()};return}
  if(j.finished&&required(10).some(a=>!s.actions[a.id])){j.finished=false;store()}
+ if(j.finished&&endingForRun()==='Survivor'){
+  const rewards=document.createElement('button');rewards.textContent='View Survivor rewards';rewards.onclick=showSurvivorRewards;$('extra').append(rewards);
+ }
  if(j.finished){$('action').textContent=endingForRun()+' complete';finish.textContent='All Chapters';finish.disabled=false;finish.onclick=()=>{location.hash='story-quest-progress'};return}
  finish.disabled=required(10).some(a=>!s.actions[a.id]);finish.textContent=index===pages.length-1?'Finish '+endingForRun():'Continue to next objective';finish.onclick=next;
  if(endingForRun()==='Savior'&&s.btr==='skier'){finish.disabled=true;$('instructions').textContent='Your saved Skier choice blocks the required BTR standing. Check Set Progress against your in-game history.'}

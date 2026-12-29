@@ -257,3 +257,19 @@ body::before{top:0}
 .offer-nav-buttons{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:680px){.offer-nav-group{grid-template-columns:1fr;gap:.3em}}
 #map-surface .depot-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+#survivor-rewards{width:min(54rem,94%);max-height:90dvh;padding:0;background:#12191d;color:#efece3}
+.survivor-content{padding:clamp(1rem,3vw,2rem)}
+.survivor-content h2{margin:0;color:#91d0ff;font-size:clamp(1.6rem,4vw,2.5rem)}
+.survivor-content p{margin:.6em 0 1em}
+.survivor-content a{color:#e5cc92}
+.survivor-content figure{margin:0;background:#0b1013;border:1px solid #465057}
+.survivor-scene img{display:block;width:100%;height:auto}
+.survivor-content figcaption{padding:.55rem .85rem}
+.survivor-content small{display:block;color:#b4bfc4}
+.survivor-loot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.6rem;margin:.7rem 0}
+.survivor-loot img{width:100%;height:7rem;object-fit:contain;padding:.6rem;box-sizing:border-box}
+.survivor-xp{color:#e5cc92;font-weight:bold}
+.survivor-content footer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:1rem;border-top:1px solid #465057;margin-top:1rem;padding-top:1rem}
+
+#survivor-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0;margin:.7rem 0}
