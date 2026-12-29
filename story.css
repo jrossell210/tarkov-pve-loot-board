@@ -214,9 +214,10 @@ body::before{top:0}
 #settings .inspection-head h2{margin:0;font-family:Bender,sans-serif}
 #settings .settings-fields,#settings .settings-footer{padding:1em clamp(16px,2vw,32px)}
 #settings .settings-fields>p:first-child{margin:0 0 .8em}
-#settings .settings-fields>label{margin:.7em 0 .2em;color:#e6d6b7}
+#settings .settings-fields>label{margin:.7em 0 .2em;color:#e1bd79}
 #settings .transcript-menu{margin:.15em 0 .55em;max-width:none}
 #settings .transcript-menu summary,#settings .transcript-menu fieldset{background:linear-gradient(105deg,#101a1ebf,#16212773)}
+#settings .transcript-menu summary,#settings .transcript-menu label{color:#f6f7f5}
 #settings .transcript-menu label{margin:0}
 #settings .settings-footer{border-top:1px solid #9baba65e;background:#0b131765}
 .side .path>span::before{content:'';display:block;width:65%;max-width:8em;height:1px;margin:.3em 0;background:linear-gradient(90deg,#aab2ab85,#aab2ab26)}
