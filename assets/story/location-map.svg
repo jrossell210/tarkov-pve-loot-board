@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128" fill="none" role="img" aria-label="Open location map">
+<path d="m14 39 39-14 46 12 44-16v69l-44 17-46-13-39 15z" fill="#465959" stroke="#ddc99b" stroke-width="3" stroke-linejoin="round"/>
+<path d="m54 28 43 11v65L54 92z" fill="#314343"/>
+<path d="m17 71 22-10 19 9 24-8 19 10 38-27M26 98l14-17 13 1 18-12 18 5 20-26 30-5" stroke="#a3b6af" stroke-width="2.5"/>
+<path d="M53 27v66m46-55v66" stroke="#dfcc9c" stroke-width="2"/>
+<path d="M92 28a13 13 0 1 1 26 0c0 10-13 24-13 24S92 38 92 28z" fill="#e6b65a" stroke="#222a25" stroke-width="3"/><circle cx="105" cy="28" r="4" fill="#273133"/>
+</svg>

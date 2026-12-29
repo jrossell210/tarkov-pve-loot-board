@@ -1,7 +1,74 @@
 
 const images={"transcript":"assets/story/db9626fc63b0.webp","usb":"assets/story/cc61d0f77b8f.webp","case":"assets/story/1503f883e728.webp","recorder":"assets/story/983c812702f9.webp","battery":"assets/story/5a9e25be5f5e.webp","board":"assets/story/9c43b0c5ba77.webp","tool":"assets/story/16a55bf67622.webp","suv":"assets/story/91fe424e308f.webp","note":"assets/story/8bb6410eb3e7.webp"};const cardImages={"transcript":"assets/story/570a4f5da7be.webp","usb":"assets/story/bedf252ecfe7.webp","case":"assets/story/d212ee373817.webp","recorder":"assets/story/310af7b59d13.webp","battery":"assets/story/738979962446.webp","board":"assets/story/c2ba8aaf288a.webp","tool":"assets/story/27254b6791f2.webp","suv":"assets/story/dca390d41942.webp","note":"assets/story/1ff12974ee1b.webp"};
 const locations={"case":"assets/story/b13b6fede08e.jpg","note":"assets/story/9ab10f5aa8be.jpg","suv":"assets/story/94d3bca4d898.jpg","usb":"assets/story/047d2fd49c7e.jpg","transcript":"assets/story/b134df4f52b3.jpg","recorder":"assets/story/dda26cfa3906.jpg"};
-function inspectItem(a){$('inspect-name').textContent=a.title;$('inspect-item').src=images[a.img];$('inspect-item').alt=a.title;$('inspect-place').hidden=!locations[a.img];if(locations[a.img]){$('location-image').src=locations[a.img];$('location-image').alt=a.how}$('inspection').showModal();showInspectionMap(a.img==='suv');$('inspection').scrollTop=0}
+let activeGuide=null, currentPin=null, mapBasePercent=100;
+const referenceUrl=id=>'assets/story/locations/'+id+'.webp';
+const woodsLandmarks=[['Sawmill · lakeside',433,336],['Old Sawmill',773,276],['EMERCOM camp',572,418],['Mountain Stash',583,268],['Scav Bunker',312,103],['Sunken Village',510,109],['Friendship Bridge',387,55],['Bridge V-Ex',792,169],['Eastern Rocks',789,345],['USEC Checkpoint',304,326],['Scav House',186,426],['Outskirts',231,479],['Old Railway Depot',784,391],['UN Roadblock',792,441],['ZB-016',701,343],['Dead Man’s Place',333,432],['ZB-014',182,363]];
+const locationPins={
+ woods:[618/960,325/494,.035,'Downed plane'],
+ wagon:[176/960,288/540,.027,'G-Wagon · search area'],
+ port:[804/960,245/540,.061,'Port approach'],
+ reserve:[.737,.335,.125,'Helicopter and barracks']
+};
+function setChoices(select,names,onchange){
+ select.replaceChildren(...names.map((name,i)=>new Option(name,String(i))));
+ select.hidden=names.length<2;
+ select.onchange=()=>onchange(Number(select.value));
+}
+function credit(link,title){
+ const a=document.createElement('a');a.href=link;a.textContent=title;a.target='_blank';a.rel='noopener';return a;
+}
+function displayLocationMap(index){
+ const id=activeGuide.maps[index],name=activeGuide.labels[index],img=$('shoreline-map');
+ const coast=id==='wagon'||id==='port', asset=locationMedia[id];
+ img.width=coast?5760:asset.width;img.height=coast?3240:asset.height;
+ img.alt=name;img.src=coast?'assets/story/shoreline-re3mr.png':referenceUrl(id);
+ currentPin=locationPins[id];
+ const surface=$('map-surface'),marker=surface.querySelector('.wagon-marker');marker.hidden=!currentPin;
+ if(currentPin){
+  const [x,y,width,label]=currentPin;
+  Object.assign(marker.style,{left:x*100+'%',top:y*100+'%',width:width*100+'%'});
+  marker.firstElementChild.textContent=label;
+ }
+ surface.querySelectorAll('.landmark').forEach(el=>el.remove());
+ if(id==='woods')woodsLandmarks.forEach(([name,x,y],i)=>{
+  const dot=document.createElement('span');dot.className='landmark'+(i>=4?' secondary':'');
+  dot.style.left=x/960*100+'%';dot.style.top=y/494*100+'%';
+  const tag=document.createElement('span');tag.textContent=name;dot.append(tag);surface.append(dot);
+ });
+ const credits=document.querySelector('.map-credit');
+ credits.replaceChildren(document.createTextNode(name+' · '));
+ if(currentPin){
+  credits.append(credit(coast?'https://re3mr.com/shoreline/':asset.credit,'RE3MR'),' · Objective marked · ',credit('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0'));
+ }else credits.append(credit(asset.credit,'Annotated map and credits'));
+ const viewport=$('map-window');
+ const maxHeight=parseFloat(getComputedStyle(viewport).maxHeight);
+ mapBasePercent=Math.min(100,100*(maxHeight-2)*img.width/img.height/Math.max(1,viewport.clientWidth));
+ zoomInspection(1);viewport.scrollTo(0,0);
+}
+function inspectItem(a){
+ activeGuide=stepLocationGuides[a.id];currentPin=null;
+ $('inspect-name').textContent=a.title;
+ const item=$('inspect-item');item.parentElement.hidden=!a.img;
+ if(a.img){item.src=images[a.img];item.alt=a.title}
+ const photos=[];
+ if(locations[a.img])photos.push({url:locations[a.img],label:'Item location'});
+ for(const id of activeGuide?.photos||[])photos.push({url:referenceUrl(id),label:'In-raid view '+(photos.length+1),source:locationMedia[id].credit});
+ function selectPhoto(index){
+  const photo=photos[index];$('location-image').src=photo.url;$('location-image').alt=a.title+' · '+photo.label;
+  $('photo-credit').replaceChildren(...(photo.source?[credit(photo.source,'Photo and credits')]:[]));
+ }
+ $('inspect-place').hidden=!photos.length;
+ setChoices($('photo-choice'),photos.map(p=>p.label),selectPhoto);
+ if(photos.length)selectPhoto(0);
+ $('inspection').showModal();
+ const mapped=Boolean(activeGuide);
+ $('inspection-views').hidden=!mapped||!(photos.length||a.img);
+ selectInspectionView(mapped);
+ if(mapped){setChoices($('map-choice'),activeGuide.labels,displayLocationMap);displayLocationMap(0)}
+ $('inspection').scrollTop=0;
+}
+
 
 const stages=[
 ["Find the crash site","Woods · East of the sawmill","Investigate the wreck","Find the downed aircraft between the old sawmill and the EMERCOM camp. Ask Prapor, Therapist, Skier, Mechanic and Jaeger about it. Reach Prapor loyalty 2 if your journal shows that gate."],
@@ -188,7 +255,7 @@ function renderActions(i){
 const list=$('pickups'), items=required(i),pending=items.filter(a=>!s.actions[a.id]);list.replaceChildren();$('instructions').textContent='';$('action').textContent=pending.length?'Next · '+pending[0].title:i===7?'Choose what you told Prapor':'All required actions checked';$('kind').textContent=(items.length-pending.length)+' / '+items.length;
 writeTimedText($('action'),$('action').textContent);
 for(const [heading,entries] of actionGroups(i)){const section=document.createElement('section');section.className='actiongroup';if(heading){const h=document.createElement('h4');h.textContent=heading;section.append(h)}
-for(const a of entries){const label=document.createElement(a.img?'div':'label');label.className='taskrow'+(s.actions[a.id]?' done':'')+(pending[0]===a?' next':'');const c=document.createElement('input');c.type='checkbox';c.dataset.action=a.id;c.checked=!!s.actions[a.id];c.setAttribute('aria-label',a.title);c.id='check-'+a.id;if(a.img){label.classList.add('illustrated');const picture=btn('',()=>inspectItem(a));picture.className='inspect-button';picture.setAttribute('aria-label','Inspect artwork: '+a.title);const img=new Image();img.src=cardImages[a.img];img.alt='';picture.append(img);label.append(picture)}const body=document.createElement(a.img?'label':'div');if(a.img)body.htmlFor=c.id;const title=document.createElement('strong');writeTimedText(title,a.title);body.append(title);if(a.type!=='Action'){const tag=document.createElement('small');tag.textContent=a.type;body.append(tag)}const how=document.createElement('p');how.textContent=a.id==='intel-in'&&s.previousIntel?.length&&!s.actions[a.id]?(s.previousIntel.includes('paper-in')?'Transcript already delivered. Bring Prapor the flash drive.':'Flash drive already delivered. Bring Prapor the transcript.')+' '+a.how:a.how;const done=document.createElement('p');done.className='confirm';done.id='hint-'+a.id;const info=document.createElement('span');info.className='info-mark';info.setAttribute('aria-hidden','true');info.textContent='i';done.append(info,document.createTextNode(a.done));if(a.done)c.setAttribute('aria-describedby',done.id);if(how.textContent){writeTimedText(how,how.textContent);body.append(how)}if(a.done)body.append(done);body.classList.add('step-text');const surface=document.createElement('span');surface.className='press-surface';surface.setAttribute('aria-hidden','true');surface.innerHTML='<span class="metal-strip">COMPLETE</span><span class="press-head"></span>';body.append(surface);label.append(body,c);section.append(label);
+for(const a of entries){const illustrated=Boolean(a.img||stepLocationGuides[a.id]);const label=document.createElement(illustrated?'div':'label');label.className='taskrow'+(s.actions[a.id]?' done':'')+(pending[0]===a?' next':'');const c=document.createElement('input');c.type='checkbox';c.dataset.action=a.id;c.checked=!!s.actions[a.id];c.setAttribute('aria-label',a.title);c.id='check-'+a.id;if(illustrated){label.classList.add('illustrated');const picture=btn('',()=>inspectItem(a));picture.className='inspect-button';picture.setAttribute('aria-label',(stepLocationGuides[a.id]?'Open map: ':'Inspect artwork: ')+a.title);const img=new Image();img.src=cardImages[a.img]||'assets/story/location-map.svg';img.alt='';picture.append(img);label.append(picture)}const body=document.createElement(illustrated?'label':'div');if(illustrated)body.htmlFor=c.id;const title=document.createElement('strong');writeTimedText(title,a.title);body.append(title);if(a.type!=='Action'){const tag=document.createElement('small');tag.textContent=a.type;body.append(tag)}const how=document.createElement('p');how.textContent=a.id==='intel-in'&&s.previousIntel?.length&&!s.actions[a.id]?(s.previousIntel.includes('paper-in')?'Transcript already delivered. Bring Prapor the flash drive.':'Flash drive already delivered. Bring Prapor the transcript.')+' '+a.how:a.how;const done=document.createElement('p');done.className='confirm';done.id='hint-'+a.id;const info=document.createElement('span');info.className='info-mark';info.setAttribute('aria-hidden','true');info.textContent='i';done.append(info,document.createTextNode(a.done));if(a.done)c.setAttribute('aria-describedby',done.id);if(how.textContent){writeTimedText(how,how.textContent);body.append(how)}if(a.done)body.append(done);body.classList.add('step-text');const surface=document.createElement('span');surface.className='press-surface';surface.setAttribute('aria-hidden','true');surface.innerHTML='<span class="metal-strip">COMPLETE</span><span class="press-head"></span>';body.append(surface);label.append(body,c);section.append(label);
 c.onchange=event=>{if(!c.checked&&view===10&&s.journey){const page=activePage();s.journey.finished=false;s.journey.page=page.id;viewedRoute=null} s.actions[a.id]=c.checked;if(a.id==='intel-in')delete s.previousIntel;if(a.id==='read-answer'&&!c.checked)s.readAnswer=0;record();const restored=document.getElementById('check-'+a.id);if(!restored)return;if(restored.checked)restored.closest('.taskrow').classList.add('press-run','shake');if(event.isTrusted)playStampSound(restored);restored.focus({preventScroll:true})}
 if(a.id==='intel-in'){const reward=document.createElement('p');reward.className='note';reward.textContent=transcriptReward;section.append(reward)}
 if(a.id==='hint'){section.append(outcomeLines([['Pay','$2,000 USD buys the SUV location. Search the black G-Wagon by Tunnel on Shoreline.'],['Skip','Spend $0. The drive is in the same SUV.']]))}
@@ -461,19 +528,14 @@ let inspectionZoom=1;
 function zoomInspection(value,x,y){
  const viewport=$('map-window'),surface=$('map-surface');
  x??=viewport.clientWidth/2;y??=viewport.clientHeight/2;
- const px=(viewport.scrollLeft+x)/surface.offsetWidth,py=(viewport.scrollTop+y)/surface.offsetHeight;
+ const inset=Math.max(0,(viewport.clientWidth-surface.offsetWidth)/2);
+ const px=(viewport.scrollLeft+x-inset)/Math.max(1,surface.offsetWidth),py=(viewport.scrollTop+y)/Math.max(1,surface.offsetHeight);
  inspectionZoom=Math.max(1,Math.min(6,value));
- surface.style.width=(inspectionZoom*100)+'%';
- viewport.scrollTo(px*surface.offsetWidth-x,py*surface.offsetHeight-y);
+ surface.style.width=(inspectionZoom*mapBasePercent)+'%';
+ viewport.scrollTo(px*surface.offsetWidth+Math.max(0,(viewport.clientWidth-surface.offsetWidth)/2)-x,py*surface.offsetHeight-y);
  $('map-scale').textContent=Math.round(inspectionZoom*100)+'%';
  $('map-out').disabled=inspectionZoom===1;$('map-in').disabled=inspectionZoom===6;
- $('map-target').textContent=inspectionZoom===1?'Zoom to G-Wagon':'Show full map';
-}
-function showInspectionMap(enabled){
- $('inspection-views').hidden=!enabled;selectInspectionView(enabled);
- if(!enabled)return;
- const img=$('shoreline-map');if(!img.hasAttribute('src'))img.src='assets/story/shoreline-re3mr.png';
- zoomInspection(1);$('map-window').scrollTo(0,0);
+ $('map-target').textContent=inspectionZoom===1?(currentPin?'Zoom to '+currentPin[3].split(' · ')[0]:'Zoom in on map'):'Show full map';
 }
 $('map-view').onclick=()=>selectInspectionView(true);
 $('reference-view').onclick=()=>selectInspectionView(false);
@@ -483,7 +545,7 @@ $('map-target').onclick=()=>{
  const viewport=$('map-window'),surface=$('map-surface');
  if(inspectionZoom>1){zoomInspection(1);viewport.scrollTo(0,0);return}
  zoomInspection(2.8);
- viewport.scrollTo(surface.offsetWidth*176/960-viewport.clientWidth/2,surface.offsetHeight*288/540-viewport.clientHeight/2);
+ viewport.scrollTo(surface.offsetWidth*(currentPin?.[0]??0.5)-viewport.clientWidth/2,surface.offsetHeight*(currentPin?.[1]??0.5)-viewport.clientHeight/2);
 };
 $('map-window').addEventListener('wheel',event=>{
  if(event.ctrlKey)return;
