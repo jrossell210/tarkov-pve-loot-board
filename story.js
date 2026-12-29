@@ -417,16 +417,7 @@ function renderEndingPage(){
  renderActions(10);
  if(page.id==='pay' && s.case==='keep_case'){
   $('action').textContent='Before you pay';
-  $('instructions').textContent='Paying Prapor in-game starts one 72-hour real-time deadline for all three assignments:';
-  const assignments=document.createElement('ol');
-  for(const task of [
-   'Find the Finance, Personnel, Developments and Reports folders in The Lab. Copy the reports at your Intelligence Center and deliver the data to Prapor.',
-   'Eliminate 50 targets on Streets of Tarkov.',
-   'Eliminate four PMCs in one raid and extract alive. You can transit between maps.'
-  ]){
-   const item=document.createElement('li');item.textContent=task;assignments.append(item);
-  }
-  $('pickups').prepend(assignments);
+  $('instructions').textContent='Once you pay Prapor in-game, you have 72 real-world hours to complete his next four objectives. If time runs out, you must hand over a Kappa secure container to continue the story.';
  }
  if(page.id==='deadline' && j.deadline!=='expired'){
   $('action').textContent='Quest Completion Deadline - 72 Hours IRL';
