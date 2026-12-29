@@ -45,7 +45,7 @@ function storyRoute(){
   page('encrypt','Activate Kruglov’s keycard','Kerman · Mechanic',[
    ['lead','Ask Mechanic about the RFID encryption device','After extracting with the master keycard, open Mechanic’s trader dialogue. Select the conversation about the encryption device when it appears.','If Mechanic has no dialogue yet, return to The Lab and extract alive. It may take 30 minutes or more across multiple raids. Once the device objective shows Failed, check with Mechanic again.'],
    ['coins','Deliver 40 physical bitcoins to Mechanic','Return when his dialogue requests the payment and collect Elektronik’s key.'],
-   ['device','Retrieve the RFID encryption device','Open Elektronik’s apartment at Klimova 14A on Streets. Look under the coffee table and extract.'],
+   ['device','Retrieve the RFID encryption device','Open Elektronik’s apartment at Klimova 14A on Streets. Look under the coffee table and extract.','Bring Elektronik’s apartment key.'],
    ['craft','Craft the activated RFID keycard','At Intelligence Center level 1 use Kruglov’s card, a blank card, the master keycard and the encryption device. Keep the hideout powered.'],
    ['scan','Test the activated card at the port','Use the Shoreline Terminal reader. Return to Kerman for his evidence request.']
   ]);
