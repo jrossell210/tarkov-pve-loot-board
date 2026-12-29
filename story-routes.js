@@ -31,7 +31,7 @@ function storyRoute(){
     ['folders','Collect four TerraGroup report folders','Search The Lab for the Finance, Personnel, Developments and Reports folders.'],
     ['data','Copy the reports at the Intelligence Center','Use the unlocked recipe, then deliver the data to Prapor.'],
     ['streets','Eliminate 50 targets on Streets of Tarkov','Follow the target counter in your journal.'],
-    ['pmcs','Eliminate four PMCs in one raid and survive','Extract alive and report back to Prapor.']
+    ['pmcs','Eliminate four PMCs in one raid and survive','Extract alive and report back to Prapor.','Transits count. For example, get three PMC kills, transit to another map for the fourth, then extract alive.']
    ],undefined,state.deadline==='expired'?'Missed deadline':'All three assignments share the same 72-hour window.');
   }
   page('letter','Collect Prapor’s letter','Survivor · Prapor',[
