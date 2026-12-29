@@ -251,3 +251,8 @@ body::before{top:0}
 @container(max-width:570px){.landmark span{font-size:9px}.wagon-marker b{font-size:10px}}
 
 #map-surface{margin-inline:auto}
+
+.offer-nav-group{width:100%;display:grid;grid-template-columns:9em minmax(0,1fr);align-items:baseline;gap:.6em}
+.offer-nav-label{color:#dfc38e;font-weight:600}
+.offer-nav-buttons{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:680px){.offer-nav-group{grid-template-columns:1fr;gap:.3em}}

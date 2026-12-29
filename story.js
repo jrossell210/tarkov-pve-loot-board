@@ -381,6 +381,12 @@ function syncPage(){
   window.scrollTo(0,0)
 }
 addEventListener('hashchange',syncPage);
+function addNavigationGroup(title){
+ const group=document.createElement('div'),label=document.createElement('span'),buttons=document.createElement('div');
+ group.className='offer-nav-group';group.setAttribute('role','group');group.setAttribute('aria-label',title);
+ label.className='offer-nav-label';label.textContent=title;buttons.className='offer-nav-buttons';
+ group.append(label,buttons);$('steps').append(group);return buttons;
+}
 function render(){
 const side=view>=11?sideNames[view-11]:null;
 $('active-chapter').textContent=side||(view<8?'Falling Skies':'The Ticket');
@@ -459,9 +465,14 @@ const reason=s.offer===2?'Follow Prapor’s route to Terminal. Only Survivor rem
 $('explain').textContent=(s.journey?.finished?'Completed '+endingForRun()+' at Terminal.':s.journey?.evidence?(endingForRun()?'Recorded route: '+endingForRun()+'.':'Continue with the evidence hunt. The next decision follows two handovers.') :reason)+(s.offer!==2&&s.btr==='unknown'?' Savior also depends on your BTR quest history. Record it in Set my progress.':s.offer!==2&&s.btr==='skier'?' Completing Choose Your Friends Wisely rules out Savior.':'');
 $('steps').replaceChildren(...[0,1,2,3,4,5,6,7,8,9].map((n)=>{const b=btn((n<s.stage?'✓ ':'')+(n===8?'The Ticket':n===9?'Activation offer':['Crash site','G-Wagon','Recorder','Repair supplies','Chairman’s house','Prapor’s question','Armored case','First branch · Armored case'][n]),()=>{view=n;viewedRoute=null;render()});if(n===view)b.setAttribute('aria-current','step');return b}));
  if(side){$('steps').replaceChildren(...sideNames.map((name,i)=>{const complete=sideRows(name)[0][1].every(a=>s.actions[a.id]);const b=btn((complete?'✓ ':'')+name,()=>{location.hash=chapterSlug(name)});if(name===side)b.setAttribute('aria-current','step');return b}))}
- if(after&&s.case&&s.offer){
+ if(!side){
+  const earlyButtons=Array.from($('steps').children);
+  addNavigationGroup('Before the offer').append(...earlyButtons);
+ }
+ if(!side&&s.stage===10&&s.case&&s.offer){
+  const laterButtons=addNavigationGroup('After the offer');
   const pages=storyRoute(),idx=pages.findIndex(p=>p.id===activePage().id),limit=Math.max(0,pages.findIndex(p=>p.id===s.journey?.page));
-  for(let i=0;i<=limit;i++){const p=pages[i],complete=i<limit||s.journey?.finished,b=btn((complete?'✓ ':'')+p.title,()=>{viewedRoute=p.id;render()});if(i===idx)b.setAttribute('aria-current','step');$('steps').append(b)}
+  for(let i=0;i<=limit;i++){const p=pages[i],complete=i<limit||s.journey?.finished,b=btn((complete?'✓ ':'')+p.title,()=>{view=10;viewedRoute=p.id;render()});if(after&&i===idx)b.setAttribute('aria-current','step');laterButtons.append(b)}
  }
 }
 function renderEndingPage(){
