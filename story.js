@@ -5,6 +5,7 @@ let activeGuide=null, currentPin=null, mapBasePercent=100;
 const referenceUrl=id=>'assets/story/locations/'+id+'.webp';
 const woodsLandmarks=[['Sawmill · lakeside',433,336],['Old Sawmill',773,276],['EMERCOM camp',572,418],['Mountain Stash',583,268],['Scav Bunker',312,103],['Sunken Village',510,109],['Friendship Bridge',387,55],['Bridge V-Ex',792,169],['Eastern Rocks',789,345],['USEC Checkpoint',304,326],['Scav House',186,426],['Outskirts',231,479],['Old Railway Depot',784,391],['UN Roadblock',792,441],['ZB-016',701,343],['Dead Man’s Place',333,432],['ZB-014',182,363]];
 const locationPins={
+ '617ebbb730e00491':[146/1100,481/619,.05,'Pier door'],
  woods:[618/960,325/494,.035,'Downed plane'],
  wagon:[176/960,288/540,.027,'G-Wagon · search area'],
  port:[804/960,245/540,.061,'Port approach'],
@@ -44,7 +45,7 @@ function displayLocationMap(index){
  });
  const credits=document.querySelector('.map-credit');
  credits.replaceChildren(document.createTextNode(name+' · '));
- if(currentPin){
+ if(currentPin && id!=='617ebbb730e00491'){
   credits.append(credit(coast?'https://re3mr.com/shoreline/':asset.credit,'RE3MR'),' · Objective marked · ',credit('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0'));
  }else credits.append(credit(asset.credit,'Annotated map and credits'));
  if(id==='89f53ba6cce8ca40')credits.append(' · Yellow line: Seaport Terminal → D3 service passage (use the keycard) → fuel depot gate. Approximate route.');
