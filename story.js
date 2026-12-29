@@ -415,6 +415,10 @@ function renderEndingPage(){
   finish.disabled=!pick;finish.textContent='Save this decision';finish.onclick=()=>{if(pick){j[d.key]=pick;next()}};return;
  }
  renderActions(10);
+ if(page.id==='pay' && s.case==='keep_case'){
+  $('action').textContent='Warning: paying Prapor starts the 72-hour deadline';
+  $('instructions').textContent='The countdown starts when you hand over ₽500,000,000 in-game. You have 72 real-world hours to finish all three assignments. If time runs out, Prapor requires a Kappa secure container to continue.';
+ }
  if(page.id==='deadline' && j.deadline!=='expired'){
   $('action').textContent='Quest Completion Deadline - 72 Hours IRL';
  }
