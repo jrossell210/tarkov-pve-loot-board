@@ -22,8 +22,8 @@ function storyRoute(){
    ['talk','Ask Prapor for passage','Tell him the reader rejected your card. He offers a way into Terminal.']
   ],undefined,'Shoreline and trader objectives');
   page('pay','Pay Prapor for passage','Survivor · Prapor',[
-   ['payment-'+s.case,kept?'Hand over ₽500,000,000':'Hand over ₽300,000,000',kept?'Pay when you’re ready to start all three assignments.':'Your earlier handover skips Prapor’s timed assignments.']
-  ]);
+   ['payment-'+s.case,kept?'Hand over ₽500,000,000':'Hand over ₽300,000,000',kept?'If the deadline expires, Prapor requires a Kappa secure container to continue.':'Your earlier handover skips Prapor’s timed assignments.']
+  ],undefined,kept?'Payment':'Pay Prapor for passage');
   if(kept){
    page('deadline','Complete Prapor’s timed assignments','Survivor · 72-hour deadline',state.deadline==='expired'?[
     ['kappa','Hand over a Kappa secure container','This is Prapor’s fallback after the in-game deadline expires.']
