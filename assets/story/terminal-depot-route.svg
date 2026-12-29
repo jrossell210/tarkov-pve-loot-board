@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 618.75" fill="none">
+<title>Seaport Terminal weapon box to the fuel depot gate via the D3 reader</title>
+<defs><path id="route" d="M796 153 L791 168 784 182 731 168 714 229 696 239 675 316 663 315 655 311 648 312 639 303 631 295 616 289 577 278 553 270 529 263 526 256 531 233 527 224"/></defs>
+<g stroke-linejoin="round" stroke-linecap="round"><use href="#route" stroke="#352918" stroke-width="4.4"/><use href="#route" stroke="#ffdb52" stroke-width="2.5"/></g>
+<g fill="#ffdb52" stroke="#352918" stroke-width="1.4"><circle cx="796" cy="153" r="4"/><circle cx="655" cy="311" r="3"/><path d="m527 220 4 6-6 1z"/></g>
+</svg>

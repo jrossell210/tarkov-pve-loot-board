@@ -30,6 +30,12 @@ function displayLocationMap(index){
   Object.assign(marker.style,{left:x*100+'%',top:y*100+'%',width:width*100+'%'});
   marker.firstElementChild.textContent=label;
  }
+ surface.querySelector('.depot-route')?.remove();
+ if(id==='89f53ba6cce8ca40'){
+  const route=new Image();
+  route.className='depot-route';route.alt='Approximate route from the Seaport Terminal weapon box through the D3 service passage to the fuel depot gate.';
+  route.src='assets/story/terminal-depot-route.svg';surface.append(route);
+ }
  surface.querySelectorAll('.landmark').forEach(el=>el.remove());
  if(id==='woods')woodsLandmarks.forEach(([name,x,y],i)=>{
   const dot=document.createElement('span');dot.className='landmark'+(i>=4?' secondary':'');
@@ -41,6 +47,7 @@ function displayLocationMap(index){
  if(currentPin){
   credits.append(credit(coast?'https://re3mr.com/shoreline/':asset.credit,'RE3MR'),' · Objective marked · ',credit('https://creativecommons.org/licenses/by-nc-sa/4.0/','CC BY-NC-SA 4.0'));
  }else credits.append(credit(asset.credit,'Annotated map and credits'));
+ if(id==='89f53ba6cce8ca40')credits.append(' · Yellow line: Seaport Terminal → D3 service passage (use the keycard) → fuel depot gate. Approximate route.');
  const viewport=$('map-window');
  const maxHeight=parseFloat(getComputedStyle(viewport).maxHeight);
  mapBasePercent=Math.min(100,100*(maxHeight-2)*img.width/img.height/Math.max(1,viewport.clientWidth));
