@@ -95,7 +95,7 @@ function storyRoute(){
     ['eight','Reach eight of nine major evidence handovers','The first two count. Collect the remaining pieces through the side investigations or the Cardinal apartment transcript on Streets.'],
     ['negotiate','Negotiate with Kerman','Agree to continue when he says the evidence is insufficient.'],
     ['alpha','Receive the Alpha-1 container','Keep the container holding TerraGroup evidence for Terminal.'],
-    ['contact','Wait for Kerman’s trusted contact','Speak to Fence when the follow-up opens.']
+    ['contact','Wait for Kerman’s trusted contact','When Fence sends you a message, open his trader dialogue.','','Time gate: ~48 IRL hours']
    ]);
    page('fence','Complete Fence’s PvE assignments','Savior · Fence and BTR Driver',[
     ['standing','Reach and maintain 4.0 Fence reputation'],
