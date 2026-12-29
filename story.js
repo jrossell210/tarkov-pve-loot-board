@@ -450,28 +450,18 @@ if(view===8){renderActions(8);if(current&&!s.case)finish.disabled=true}
 if(side){
  renderActions(view);finish.textContent='All Chapters';finish.onclick=()=>{location.hash='story-quest-progress'};
 }
-if(after&&current&&s.case&&s.offer){
- if(viewedRoute==='overview'){
-  const page=activePage(),finished=Boolean(s.journey?.finished);
-  $('chapter').textContent='Route overview';$('title').textContent='After the offer';
-  $('place').textContent=offers[s.offer]+' · Mr. Kerman';
-  $('action').textContent=finished?'Route complete':'Current objective';
-  $('instructions').textContent=page.title;$('kind').textContent=endingForRun()||'The Ticket';
-  finish.textContent=finished?'Review final objective':'Go to current objective';
-  finish.onclick=()=>{viewedRoute=null;render()};
- }else renderEndingPage();
-}
+if(after&&current&&s.case&&s.offer)renderEndingPage();
 if(after&&(!s.offer||!s.case)){ $('action').textContent='Record your earlier decision';$('instructions').textContent='Use Set Progress to record who kept the case and your activation answer.'; }
 $('notice').textContent=storageOK?'Progress saved in this browser':'Progress available for this session';
 $('decision').textContent=s.offer===1&&s.journey?.more?(s.journey.more==='stop'?'Stopped after two evidence handovers.':'Committed to finishing the evidence hunt.'):s.offer===1&&s.journey?.evidence?(s.journey.evidence==='accept'?'Accepted Kerman’s evidence hunt.':'Refused Kerman’s evidence hunt.'):s.offer?offers[s.offer]+' · Mr. Kerman':s.case?cases[s.case]:s.btr==='skier'?'Completed Choose Your Friends Wisely for Skier.':s.btr==='driver'?'Completed The Price of Independence for the BTR Driver.':'No route decision recorded yet.';
 $('paths').replaceChildren(...['Survivor','Fallen','Debtor','Savior'].map((name,i)=>{const d=document.createElement('div');const status=endingStatus(name);d.className='path '+(status==='Closed'?'lock':status==='Available'?'open':'');d.append(endingNames(name));const l=document.createElement('span');l.textContent=status;d.append(l);return d}));
 const reason=s.offer===2?'Follow Prapor’s route to Terminal. Only Survivor remains.':s.offer===1?'Follow Kerman’s master keycard route. Survivor is no longer possible.':s.stage===10?'Record your past activation answer to identify your route.':s.case==='keep_case'?'Go to Mechanic with the case. Skipping Lightkeeper’s recovery assignment leaves ending eligibility unchanged.':s.case?'Recover the case through Lightkeeper in The Ticket. Handing it over leaves ending eligibility unchanged.':s.stage>=8?'Case ownership is unknown. Record the handover or retention to identify your next assignment.':'The first Falling Skies route choice is who keeps the armored case.';
 $('explain').textContent=(s.journey?.finished?'Completed '+endingForRun()+' at Terminal.':s.journey?.evidence?(endingForRun()?'Recorded route: '+endingForRun()+'.':'Continue with the evidence hunt. The next decision follows two handovers.') :reason)+(s.offer!==2&&s.btr==='unknown'?' Savior also depends on your BTR quest history. Record it in Set my progress.':s.offer!==2&&s.btr==='skier'?' Completing Choose Your Friends Wisely rules out Savior.':'');
-$('steps').replaceChildren(...[0,1,2,3,4,5,6,7,8,9,...(s.stage===10?[10]:[])].map((n)=>{const b=btn((n<s.stage||(n===10&&s.journey?.finished)?'✓ ':'')+(n===8?'The Ticket':n===9?'Activation offer':n===10?'After the offer':['Crash site','G-Wagon','Recorder','Repair supplies','Chairman’s house','Prapor’s question','Armored case','First branch · Armored case'][n]),()=>{view=n;viewedRoute=n===10?'overview':null;render()});if(n===view && (n!==10||!s.case||!s.offer||viewedRoute==='overview'))b.setAttribute('aria-current','step');return b}));
+$('steps').replaceChildren(...[0,1,2,3,4,5,6,7,8,9].map((n)=>{const b=btn((n<s.stage?'✓ ':'')+(n===8?'The Ticket':n===9?'Activation offer':['Crash site','G-Wagon','Recorder','Repair supplies','Chairman’s house','Prapor’s question','Armored case','First branch · Armored case'][n]),()=>{view=n;viewedRoute=null;render()});if(n===view)b.setAttribute('aria-current','step');return b}));
  if(side){$('steps').replaceChildren(...sideNames.map((name,i)=>{const complete=sideRows(name)[0][1].every(a=>s.actions[a.id]);const b=btn((complete?'✓ ':'')+name,()=>{location.hash=chapterSlug(name)});if(name===side)b.setAttribute('aria-current','step');return b}))}
  if(after&&s.case&&s.offer){
   const pages=storyRoute(),idx=pages.findIndex(p=>p.id===activePage().id),limit=Math.max(0,pages.findIndex(p=>p.id===s.journey?.page));
-  for(let i=0;i<=limit;i++){const p=pages[i],complete=i<limit||s.journey?.finished,b=btn((complete?'✓ ':'')+p.title,()=>{viewedRoute=p.id;render()});if(viewedRoute!=='overview'&&i===idx)b.setAttribute('aria-current','step');$('steps').append(b)}
+  for(let i=0;i<=limit;i++){const p=pages[i],complete=i<limit||s.journey?.finished,b=btn((complete?'✓ ':'')+p.title,()=>{viewedRoute=p.id;render()});if(i===idx)b.setAttribute('aria-current','step');$('steps').append(b)}
  }
 }
 function renderEndingPage(){
