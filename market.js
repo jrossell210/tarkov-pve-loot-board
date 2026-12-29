@@ -24,7 +24,7 @@ function normalize(data, english, traders) {
     if (slugs.some(c => ['medkits','injury-treatment','pills','injectors','medical-supplies'].includes(c))) groups.unshift('Medical');
     const name = english[item.name] || tidy(item.normalizedName);
     catalog.push({id:item.id, name, short:english[item.shortName] || name, slug:item.normalizedName,
-      groups:[...new Set(groups)], value, unit:value/(dim[0]*dim[1]), dim, stack, flea, vendor, allowed, lastOfferCount:item.lastOfferCount || 0,
+      groups:[...new Set(groups)], value, unit:value/(dim[0]*dim[1]), dim, stack, flea, vendor, allowed,
       buyer:useFlea ? 'Flea' : trader ? tidy(traders[trader.trader]?.normalizedName || 'Trader') : 'No offer',
       caliber:ammo ? (english[paths[0]?.name] || props.caliber?.replace(/^Caliber/, '') || 'Other') : '',
       damage:props.damage || 0, pen:props.penetrationPower || 0, scan:item.lastScan || '', projectiles:props.projectileCount || 1});
