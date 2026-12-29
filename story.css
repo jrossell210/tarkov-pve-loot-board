@@ -251,5 +251,3 @@ body::before{top:0}
 @container(max-width:570px){.landmark span{font-size:9px}.wagon-marker b{font-size:10px}}
 
 #map-surface{margin-inline:auto}
-.taskrow .inspect-button img[src$="/location-map.svg"]{width:clamp(81px,4.75vw,100px);height:clamp(69px,4.25vw,87.5px)}
-@media(max-width:680px){.taskrow .inspect-button img[src$="/location-map.svg"]{width:45px;height:41px}}
