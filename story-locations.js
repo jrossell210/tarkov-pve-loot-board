@@ -68,7 +68,7 @@ const stepLocationGuides = {
   "route-proof-eight": {"icon":"road","labels":["Streets · optional Cardinal transcript"],"maps":["c3645322b87223e6"],"photos":["02899ee1a8334b69","4f97b805fa214828","7b2f8b39c1482f4e"]},
   "route-smugglers-cargo": {"icon":"road","labels":["Reserve · command bunker"],"maps":["ecb72b414342404a"],"photos":["6e716b978ef2a87b","527482f3008e9385","e5690769b280dd0d"]},
   "route-terminal-Debtor-access": {"icon":"road","labels":["Shoreline · port intercom","Shoreline · intercom detail"],"maps":["port","ca5bfc326d5abfe6"],"photos":["611ea3ba3222aad6","4c0f1a738f754a7d","e659e3c90f8e6cc1","cce615b63dd85631","d663b4a29f2fbe2d"]},
-  "route-terminal-Debtor-armory": {"icon":"accordion","labels":["Terminal · armory"],"maps":["91460457561ca2c4"],"photos":["d54132c49ba5e090","9cedba97f0e2edd4","ff4c4c1265d7fdbb"]},
+  "route-terminal-Debtor-armory": {"icon":"accordion","labels":["Terminal · armory"],"maps":["91460457561ca2c4"],"photos":["d54132c49ba5e090","9cedba97f0e2edd4","108edc65ef989a77","5aaaf7311449af05","6081a0b75edd31f8","ff4c4c1265d7fdbb"]},
   "route-terminal-Debtor-boat": {"icon":"rolled","labels":["Terminal · pier approach"],"maps":["3e91f5dcecdad285"],"photos":["617ebbb730e00491","85748f7cee7292c6"]},
   "route-terminal-Debtor-depot": {"icon":"rolled","labels":["Terminal · depot gate","Terminal · charge locations"],"maps":["89f53ba6cce8ca40","2a2ad5103a350ffe"],"photos":["5f36ce0048fcca0a","06ebdf8e5bf7bf33","c96b755e2be02372","049f5c04fe01afcd","f4e0e82c73b17746","66ec176e4963d458","69f0790cb6d9b6fc","640a3e190ad853f6"]},
   "route-terminal-Debtor-key": {"icon":"accordion","labels":["Terminal · pumping station"],"maps":["f817d3be915d9f3f"],"photos":["695aea2da44de82a","74c7cb7f22b616c5"]},
@@ -76,7 +76,7 @@ const stepLocationGuides = {
   "route-terminal-Debtor-pier": {"icon":"grid","labels":["Terminal · pier checkpoint"],"maps":["3e91f5dcecdad285"],"photos":["8573b09374b31578"]},
   "route-terminal-Debtor-pumps": {"icon":"road","labels":["Terminal · pumping station","Terminal · electrical panels"],"maps":["f817d3be915d9f3f","a3bb3515d668c577"],"photos":["2b7c4b0bca4a9e0f","bcd0bdf135a03c41"]},
   "route-terminal-Fallen-access": {"icon":"accordion","labels":["Shoreline · port intercom","Shoreline · intercom detail"],"maps":["port","ca5bfc326d5abfe6"],"photos":["611ea3ba3222aad6","4c0f1a738f754a7d","e659e3c90f8e6cc1","cce615b63dd85631","d663b4a29f2fbe2d"]},
-  "route-terminal-Fallen-armory": {"icon":"grid","labels":["Terminal · armory"],"maps":["91460457561ca2c4"],"photos":["d54132c49ba5e090","9cedba97f0e2edd4","ff4c4c1265d7fdbb"]},
+  "route-terminal-Fallen-armory": {"icon":"grid","labels":["Terminal · armory"],"maps":["91460457561ca2c4"],"photos":["d54132c49ba5e090","9cedba97f0e2edd4","108edc65ef989a77","5aaaf7311449af05","6081a0b75edd31f8","ff4c4c1265d7fdbb"]},
   "route-terminal-Fallen-boat": {"icon":"road","labels":["Terminal · pier approach"],"maps":["3e91f5dcecdad285"],"photos":["617ebbb730e00491","85748f7cee7292c6"]},
   "route-terminal-Fallen-depot": {"icon":"road","labels":["Terminal · depot gate","Terminal · charge locations"],"maps":["89f53ba6cce8ca40","2a2ad5103a350ffe"],"photos":["5f36ce0048fcca0a","06ebdf8e5bf7bf33","c96b755e2be02372","049f5c04fe01afcd","f4e0e82c73b17746","66ec176e4963d458","69f0790cb6d9b6fc","640a3e190ad853f6"]},
   "route-terminal-Fallen-key": {"icon":"grid","labels":["Terminal · pumping station"],"maps":["f817d3be915d9f3f"],"photos":["695aea2da44de82a","74c7cb7f22b616c5"]},
@@ -84,7 +84,7 @@ const stepLocationGuides = {
   "route-terminal-Fallen-pier": {"icon":"rolled","labels":["Terminal · pier checkpoint"],"maps":["3e91f5dcecdad285"],"photos":["8573b09374b31578"]},
   "route-terminal-Fallen-pumps": {"icon":"accordion","labels":["Terminal · pumping station","Terminal · electrical panels"],"maps":["f817d3be915d9f3f","a3bb3515d668c577"],"photos":["2b7c4b0bca4a9e0f","bcd0bdf135a03c41"]},
   "route-terminal-Savior-access": {"icon":"accordion","labels":["Shoreline · port intercom","Shoreline · intercom detail"],"maps":["port","ca5bfc326d5abfe6"],"photos":["611ea3ba3222aad6","4c0f1a738f754a7d","e659e3c90f8e6cc1","cce615b63dd85631","d663b4a29f2fbe2d"]},
-  "route-terminal-Savior-armory": {"icon":"grid","labels":["Terminal · armory"],"maps":["91460457561ca2c4"],"photos":["d54132c49ba5e090","9cedba97f0e2edd4","ff4c4c1265d7fdbb"]},
+  "route-terminal-Savior-armory": {"icon":"grid","labels":["Terminal · armory"],"maps":["91460457561ca2c4"],"photos":["d54132c49ba5e090","9cedba97f0e2edd4","108edc65ef989a77","5aaaf7311449af05","6081a0b75edd31f8","ff4c4c1265d7fdbb"]},
   "route-terminal-Savior-boat": {"icon":"road","labels":["Terminal · pier approach"],"maps":["3e91f5dcecdad285"],"photos":["617ebbb730e00491","85748f7cee7292c6"]},
   "route-terminal-Savior-depot": {"icon":"road","labels":["Terminal · depot gate","Terminal · charge locations"],"maps":["89f53ba6cce8ca40","2a2ad5103a350ffe"],"photos":["5f36ce0048fcca0a","06ebdf8e5bf7bf33","c96b755e2be02372","049f5c04fe01afcd","f4e0e82c73b17746","66ec176e4963d458","69f0790cb6d9b6fc","640a3e190ad853f6"]},
   "route-terminal-Savior-key": {"icon":"grid","labels":["Terminal · pumping station"],"maps":["f817d3be915d9f3f"],"photos":["695aea2da44de82a","74c7cb7f22b616c5"]},
@@ -92,7 +92,7 @@ const stepLocationGuides = {
   "route-terminal-Savior-pier": {"icon":"rolled","labels":["Terminal · pier checkpoint"],"maps":["3e91f5dcecdad285"],"photos":["8573b09374b31578"]},
   "route-terminal-Savior-pumps": {"icon":"accordion","labels":["Terminal · pumping station","Terminal · electrical panels"],"maps":["f817d3be915d9f3f","a3bb3515d668c577"],"photos":["2b7c4b0bca4a9e0f","bcd0bdf135a03c41"]},
   "route-terminal-Survivor-access": {"icon":"accordion","labels":["Shoreline · port intercom","Shoreline · intercom detail"],"maps":["port","ca5bfc326d5abfe6"],"photos":["611ea3ba3222aad6","4c0f1a738f754a7d","e659e3c90f8e6cc1","cce615b63dd85631","d663b4a29f2fbe2d"]},
-  "route-terminal-Survivor-armory": {"icon":"grid","labels":["Terminal · armory"],"maps":["91460457561ca2c4"],"photos":["d54132c49ba5e090","9cedba97f0e2edd4","ff4c4c1265d7fdbb"]},
+  "route-terminal-Survivor-armory": {"icon":"grid","labels":["Terminal · armory"],"maps":["91460457561ca2c4"],"photos":["d54132c49ba5e090","9cedba97f0e2edd4","108edc65ef989a77","5aaaf7311449af05","6081a0b75edd31f8","ff4c4c1265d7fdbb"]},
   "route-terminal-Survivor-boat": {"icon":"road","labels":["Terminal · pier approach"],"maps":["3e91f5dcecdad285"],"photos":["617ebbb730e00491","85748f7cee7292c6"]},
   "route-terminal-Survivor-depot": {"icon":"road","labels":["Terminal · depot gate","Terminal · charge locations"],"maps":["89f53ba6cce8ca40","2a2ad5103a350ffe"],"photos":["5f36ce0048fcca0a","06ebdf8e5bf7bf33","c96b755e2be02372","049f5c04fe01afcd","f4e0e82c73b17746","66ec176e4963d458","69f0790cb6d9b6fc","640a3e190ad853f6"]},
   "route-terminal-Survivor-key": {"icon":"grid","labels":["Terminal · pumping station"],"maps":["f817d3be915d9f3f"],"photos":["695aea2da44de82a","74c7cb7f22b616c5"]},
@@ -113,13 +113,16 @@ const stepLocationGuides = {
   "wreck": {"icon":"road","labels":["Woods · downed plane"],"maps":["woods"],"photos":["a1a70586d9d0906c"]}
 };
 const locationPhotoLabels = {
+  "108edc65ef989a77": "Key 2 · left hand on the way to the armory",
+  "5aaaf7311449af05": "Key 3 · soldier outside the armory",
+  "6081a0b75edd31f8": "Key 4 · table inside the armory building",
   "611ea3ba3222aad6": "Port intercom tower",
   "4c0f1a738f754a7d": "Intercom close-up",
   "e659e3c90f8e6cc1": "Pass the roadblock",
   "cce615b63dd85631": "Turn onto the left road",
   "d663b4a29f2fbe2d": "Terminal transit zone",
   "d54132c49ba5e090": "Armory key spawn map",
-  "9cedba97f0e2edd4": "Armory key · soldier’s right hand outside spawn",
+  "9cedba97f0e2edd4": "Key 1 · right hand outside starting building",
   "ff4c4c1265d7fdbb": "Gear lockers inside the armory",
   "6d3e44d1aa3fd04b": "Weapon box location inside Seaport Terminal",
   "04307a412791064a": "Keycard box on the ATM",
@@ -141,6 +144,9 @@ const locationPhotoLabels = {
   "85748f7cee7292c6": "Zubr evacuation boat"
 };
 const locationMedia = {
+  "108edc65ef989a77": {"width":1600,"height":900,"credit":"https://escapefromtarkov.fandom.com/wiki/File:Armory_key_Spawn_3.png"},
+  "5aaaf7311449af05": {"width":1600,"height":900,"credit":"https://escapefromtarkov.fandom.com/wiki/File:Armory_key_Spawn_1.png"},
+  "6081a0b75edd31f8": {"width":1600,"height":900,"credit":"https://escapefromtarkov.fandom.com/wiki/File:Armory_key_Spawn_2.png"},
   "049f5c04fe01afcd": {"width":1600,"height":900,"credit":"https://escapefromtarkov.fandom.com/wiki/File:Terminalexplosivespawn5close.png"},
   "f4e0e82c73b17746": {"width":1600,"height":900,"credit":"https://escapefromtarkov.fandom.com/wiki/File:Terminalexplosivespawn7close.png"},
   "66ec176e4963d458": {"width":1600,"height":900,"credit":"https://escapefromtarkov.fandom.com/wiki/File:Terminalexplosivespawn2close.png"},
