@@ -1,7 +1,7 @@
 // Checklist stages after Kerman's activation offer. Stable IDs retain individual checks.
 function routeRow(id,title,how='',done=''){return A('route-'+id,title,how,done)}
-function routePage(id,title,place,rows,decision){
- return {id,title,place,groups:[[title,rows.map(row=>routeRow(id+'-'+row[0],...row.slice(1)))]],decision};
+function routePage(id,title,place,rows,decision,groupTitle=title){
+ return {id,title,place,groups:[[groupTitle,rows.map(row=>routeRow(id+'-'+row[0],...row.slice(1)))]],decision};
 }
 function endingForRun(){
  if(s.offer===2)return 'Survivor';
@@ -17,10 +17,10 @@ function storyRoute(){
  const kept=s.case==='keep_case',ending=endingForRun();
  if(s.offer===2){
   page('test','Test the card at Terminal','Survivor · Shoreline',[
-   ['scan','Test Kruglov’s RFID keycard','On Shoreline, use the reader at the port Terminal intercom. The rejection is the cue to return to Prapor.'],
+   ['scan','Scan Kruglov’s RFID keycard','Use the reader beneath the port intercom. The card will be rejected.'],
    ['extract','Extract from Shoreline'],
-   ['talk','Ask the traders how to leave Tarkov','Speak to Prapor about the rejected card. He offers passage to Terminal.']
-  ]);
+   ['talk','Ask Prapor for passage','Tell him the reader rejected your card. He offers a way into Terminal.']
+  ],undefined,'Shoreline and trader objectives');
   page('pay','Pay Prapor for passage','Survivor · Prapor',[
    ['payment-'+s.case,kept?'Hand over ₽500,000,000':'Hand over ₽300,000,000',kept?'Keeping the case adds ₽200 million to the price. Be ready for the deadline on Prapor’s next assignments.':'Your earlier handover skips Prapor’s timed assignments.']
   ]);
