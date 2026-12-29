@@ -223,3 +223,14 @@ body::before{top:0}
 .side .path>span::before{content:'';display:block;width:65%;max-width:8em;height:1px;margin:.3em 0;background:linear-gradient(90deg,#aab2ab85,#aab2ab26)}
 .payment-warning-title{color:#9ddcff}
 .payment-warning-copy{text-decoration:underline;text-underline-offset:.18em}
+#inspection [hidden]{display:none}
+.inspection-map-nav,.inspection-map-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.inspection-map-nav{padding:12px clamp(12px,1vw,24px);border-bottom:1px solid #73807c}
+.inspection-map-nav [aria-pressed=true]{border-color:#e6c684;color:#f5dfae;background:#463e2f}
+#inspection-map{padding:12px clamp(12px,1vw,24px)}
+.inspection-map-tools{margin-bottom:8px}.inspection-map-tools output{min-width:4ch;text-align:center}
+#map-window{max-height:65dvh;overflow:auto;background:#0d1517;border:1px solid #697975;overscroll-behavior:contain;cursor:grab}
+#map-window:active{cursor:grabbing}#map-surface{position:relative;width:100%}#shoreline-map{display:block;width:100%;height:auto}
+.wagon-marker{position:absolute;left:18.333333%;top:53.333333%;width:2.7%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #ffdb74;outline:2px solid #171b14;border-radius:50%;pointer-events:none}
+.wagon-marker b{position:absolute;left:50%;bottom:115%;white-space:nowrap;background:#142020f5;color:#ffe5a8;padding:2px 7px;border:1px solid #ffd77a;font-size:clamp(12px,1vw,16px)}
+.map-credit{font-size:.8em;margin:6px 0 0;color:#c1c8c4}

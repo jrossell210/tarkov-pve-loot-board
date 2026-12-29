@@ -1,7 +1,7 @@
 
 const images={"transcript":"assets/story/db9626fc63b0.webp","usb":"assets/story/cc61d0f77b8f.webp","case":"assets/story/1503f883e728.webp","recorder":"assets/story/983c812702f9.webp","battery":"assets/story/5a9e25be5f5e.webp","board":"assets/story/9c43b0c5ba77.webp","tool":"assets/story/16a55bf67622.webp","suv":"assets/story/91fe424e308f.webp","note":"assets/story/8bb6410eb3e7.webp"};const cardImages={"transcript":"assets/story/570a4f5da7be.webp","usb":"assets/story/bedf252ecfe7.webp","case":"assets/story/d212ee373817.webp","recorder":"assets/story/310af7b59d13.webp","battery":"assets/story/738979962446.webp","board":"assets/story/c2ba8aaf288a.webp","tool":"assets/story/27254b6791f2.webp","suv":"assets/story/dca390d41942.webp","note":"assets/story/1ff12974ee1b.webp"};
 const locations={"case":"assets/story/b13b6fede08e.jpg","note":"assets/story/9ab10f5aa8be.jpg","suv":"assets/story/94d3bca4d898.jpg","usb":"assets/story/047d2fd49c7e.jpg","transcript":"assets/story/b134df4f52b3.jpg","recorder":"assets/story/dda26cfa3906.jpg"};
-function inspectItem(a){$('inspect-name').textContent=a.title;$('inspect-item').src=images[a.img];$('inspect-item').alt=a.title;$('inspect-place').hidden=!locations[a.img];if(locations[a.img]){$('location-image').src=locations[a.img];$('location-image').alt=a.how}$('inspection').showModal();$('inspection').scrollTop=0}
+function inspectItem(a){$('inspect-name').textContent=a.title;$('inspect-item').src=images[a.img];$('inspect-item').alt=a.title;$('inspect-place').hidden=!locations[a.img];if(locations[a.img]){$('location-image').src=locations[a.img];$('location-image').alt=a.how}$('inspection').showModal();showInspectionMap(a.img==='suv');$('inspection').scrollTop=0}
 
 const stages=[
 ["Find the crash site","Woods · East of the sawmill","Investigate the wreck","Find the downed aircraft between the old sawmill and the EMERCOM camp. Ask Prapor, Therapist, Skier, Mechanic and Jaeger about it. Reach Prapor loyalty 2 if your journal shows that gate."],
@@ -449,3 +449,52 @@ if(stage!==10||o!==s.offer||c!==s.case){
  for(const id of Object.keys(s.actions))if(id.startsWith('route-'))delete s.actions[id];
 }
 s.stage=stage;s.case=c;s.offer=o;s.btr=$('btr').value;view=stage;$('settings').close();record()};syncPage();
+function selectInspectionView(mapVisible){
+ $('inspection-map').hidden=!mapVisible;
+ $('inspection-reference').hidden=mapVisible;
+ $('map-view').setAttribute('aria-pressed',mapVisible);
+ $('reference-view').setAttribute('aria-pressed',!mapVisible);
+}
+let inspectionZoom=1;
+function zoomInspection(value,x,y){
+ const viewport=$('map-window'),surface=$('map-surface');
+ x??=viewport.clientWidth/2;y??=viewport.clientHeight/2;
+ const px=(viewport.scrollLeft+x)/surface.offsetWidth,py=(viewport.scrollTop+y)/surface.offsetHeight;
+ inspectionZoom=Math.max(1,Math.min(6,value));
+ surface.style.width=(inspectionZoom*100)+'%';
+ viewport.scrollTo(px*surface.offsetWidth-x,py*surface.offsetHeight-y);
+ $('map-scale').textContent=Math.round(inspectionZoom*100)+'%';
+ $('map-out').disabled=inspectionZoom===1;$('map-in').disabled=inspectionZoom===6;
+ $('map-target').textContent=inspectionZoom===1?'Zoom to G-Wagon':'Show full map';
+}
+function showInspectionMap(enabled){
+ $('inspection-views').hidden=!enabled;selectInspectionView(enabled);
+ if(!enabled)return;
+ const img=$('shoreline-map');if(!img.hasAttribute('src'))img.src='assets/story/shoreline-re3mr.png';
+ zoomInspection(1);$('map-window').scrollTo(0,0);
+}
+$('map-view').onclick=()=>selectInspectionView(true);
+$('reference-view').onclick=()=>selectInspectionView(false);
+$('map-in').onclick=()=>zoomInspection(inspectionZoom*1.4);
+$('map-out').onclick=()=>zoomInspection(inspectionZoom/1.4);
+$('map-target').onclick=()=>{
+ const viewport=$('map-window'),surface=$('map-surface');
+ if(inspectionZoom>1){zoomInspection(1);viewport.scrollTo(0,0);return}
+ zoomInspection(2.8);
+ viewport.scrollTo(surface.offsetWidth*176/960-viewport.clientWidth/2,surface.offsetHeight*288/540-viewport.clientHeight/2);
+};
+$('map-window').addEventListener('wheel',event=>{
+ if(event.ctrlKey)return;
+ event.preventDefault();const rect=event.currentTarget.getBoundingClientRect();
+ zoomInspection(inspectionZoom*Math.exp(-Math.max(-160,Math.min(160,event.deltaY))*.0025),event.clientX-rect.left,event.clientY-rect.top);
+},{passive:false});
+let inspectionDrag=null;
+$('map-window').onpointerdown=event=>{
+ if(event.pointerType!=='mouse'||event.button!==0)return;
+ const viewport=event.currentTarget;viewport.setPointerCapture(event.pointerId);event.preventDefault();
+ inspectionDrag=[event.clientX,event.clientY,viewport.scrollLeft,viewport.scrollTop];
+};
+$('map-window').onpointermove=event=>{
+ if(inspectionDrag)event.currentTarget.scrollTo(inspectionDrag[2]+inspectionDrag[0]-event.clientX,inspectionDrag[3]+inspectionDrag[1]-event.clientY);
+};
+$('map-window').onlostpointercapture=()=>{inspectionDrag=null};
