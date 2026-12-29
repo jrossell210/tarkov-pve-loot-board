@@ -1,6 +1,6 @@
 // Checklist stages after Kerman's activation offer. Stable IDs retain individual checks.
 function routeRow(id,title,how='',done=''){return A('route-'+id,title,how,done)}
-function routePage(id,title,place,rows,decision,groupTitle=title){
+function routePage(id,title,place,rows,decision,groupTitle=''){
  return {id,title,place,groups:[[groupTitle,rows.map(row=>routeRow(id+'-'+row[0],...row.slice(1)))]],decision};
 }
 function endingForRun(){
@@ -23,7 +23,7 @@ function storyRoute(){
   ],undefined,'Shoreline and trader objectives');
   page('pay','Pay Prapor for passage','Survivor · Prapor',[
    ['payment-'+s.case,kept?'Hand over ₽500,000,000':'Hand over ₽300,000,000',kept?'':'Your earlier handover skips Prapor’s timed assignments.']
-  ],undefined,kept?'Payment':'Pay Prapor for passage');
+  ],undefined,kept?'Payment':'');
   if(kept){
    page('deadline','Complete Prapor’s timed assignments','Survivor · 72-hour deadline',state.deadline==='expired'?[
     ['kappa','Hand over a Kappa secure container','This is Prapor’s fallback after the in-game deadline expires.']
