@@ -234,3 +234,6 @@ body::before{top:0}
 .wagon-marker{position:absolute;left:18.333333%;top:53.333333%;width:2.7%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #ffdb74;outline:2px solid #171b14;border-radius:50%;pointer-events:none}
 .wagon-marker b{position:absolute;left:50%;bottom:115%;white-space:nowrap;background:#142020f5;color:#ffe5a8;padding:2px 7px;border:1px solid #ffd77a;font-size:clamp(12px,1vw,16px)}
 .map-credit{font-size:.8em;margin:6px 0 0;color:#c1c8c4}
+
+#inspection{margin:1dvh auto auto;max-height:98dvh;overscroll-behavior:contain}
+#map-window{max-height:clamp(180px,calc(96dvh - 12em),84dvh)}

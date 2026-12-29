@@ -450,6 +450,8 @@ if(stage!==10||o!==s.offer||c!==s.case){
 }
 s.stage=stage;s.case=c;s.offer=o;s.btr=$('btr').value;view=stage;$('settings').close();record()};syncPage();
 function selectInspectionView(mapVisible){
+ stopInspectionDrag();
+ window.frameElement?.classList.add('inspection-open');
  $('inspection-map').hidden=!mapVisible;
  $('inspection-reference').hidden=mapVisible;
  $('map-view').setAttribute('aria-pressed',mapVisible);
@@ -489,12 +491,32 @@ $('map-window').addEventListener('wheel',event=>{
  zoomInspection(inspectionZoom*Math.exp(-Math.max(-160,Math.min(160,event.deltaY))*.0025),event.clientX-rect.left,event.clientY-rect.top);
 },{passive:false});
 let inspectionDrag=null;
-$('map-window').onpointerdown=event=>{
- if(event.pointerType!=='mouse'||event.button!==0)return;
- const viewport=event.currentTarget;viewport.setPointerCapture(event.pointerId);event.preventDefault();
- inspectionDrag=[event.clientX,event.clientY,viewport.scrollLeft,viewport.scrollTop];
+function stopInspectionDrag(){
+ if(!inspectionDrag)return;
+ const {id}=inspectionDrag;inspectionDrag=null;
+ const surface=$('map-surface');
+ if(surface.hasPointerCapture(id))surface.releasePointerCapture(id);
+}
+const mapSurface=$('map-surface');
+mapSurface.onpointerdown=event=>{
+ if(event.pointerType!=='mouse'||event.button!==0||event.buttons!==1)return;
+ const viewport=$('map-window');
+ mapSurface.setPointerCapture(event.pointerId);event.preventDefault();
+ inspectionDrag={id:event.pointerId,x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
 };
-$('map-window').onpointermove=event=>{
- if(inspectionDrag)event.currentTarget.scrollTo(inspectionDrag[2]+inspectionDrag[0]-event.clientX,inspectionDrag[3]+inspectionDrag[1]-event.clientY);
+mapSurface.onpointermove=event=>{
+ if(!inspectionDrag||inspectionDrag.id!==event.pointerId)return;
+ if(!(event.buttons&1)){stopInspectionDrag();return}
+ $('map-window').scrollTo(inspectionDrag.left+inspectionDrag.x-event.clientX,inspectionDrag.top+inspectionDrag.y-event.clientY);
 };
-$('map-window').onlostpointercapture=()=>{inspectionDrag=null};
+mapSurface.onpointerup=mapSurface.onpointercancel=mapSurface.onlostpointercapture=stopInspectionDrag;
+window.addEventListener('blur',stopInspectionDrag);
+function restoreInspectionFrame(){
+ stopInspectionDrag();
+ window.frameElement?.classList.remove('inspection-open');
+}
+$('inspection').addEventListener('close',restoreInspectionFrame);
+window.addEventListener('pagehide',restoreInspectionFrame);
+$('inspection').addEventListener('mousedown',event=>{
+ if(event.button===1 && !event.target.closest('a'))event.preventDefault();
+});

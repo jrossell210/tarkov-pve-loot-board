@@ -117,3 +117,5 @@ dialog{width:min(1020px,94vw);max-height:85dvh;border:1px solid #738078;backgrou
 #quests{width:49%;box-sizing:border-box;padding:0 .2em;text-align:center}
 #story-frame:not([hidden]){display:block;width:100%;height:calc(100dvh - var(--header));border:0}
 @media(max-width:600px){#quests{width:max-content;min-width:49%;max-width:100%;padding-inline:.65em;white-space:nowrap}}
+
+#story-frame.inspection-open:not([hidden]){position:fixed;inset:clamp(6px,2dvh,24px) 0 0;z-index:1000;height:calc(100dvh - clamp(6px,2dvh,24px))}
