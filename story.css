@@ -204,3 +204,19 @@ main:has(#detail:not([hidden])){padding-top:clamp(6px,.45vw,12px)}
 
 
 body::before{top:0}
+
+#settings{
+  width:min(35em,94vw);padding:0;border:1px solid #879593;color:#f2f3ed;
+  background:linear-gradient(105deg,#0c1418ed 5%,#10191ed6 60%,#0b1218ae),url(assets/bosses.webp) center/cover;
+  box-shadow:0 12px 40px #0009;
+}
+#settings::backdrop{background:#080e128c;backdrop-filter:blur(2px)}
+#settings .inspection-head h2{margin:0;font-family:Bender,sans-serif}
+#settings .settings-fields,#settings .settings-footer{padding:1em clamp(16px,2vw,32px)}
+#settings .settings-fields>p:first-child{margin:0 0 .8em}
+#settings .settings-fields>label{margin:.7em 0 .2em;color:#e6d6b7}
+#settings .transcript-menu{margin:.15em 0 .55em;max-width:none}
+#settings .transcript-menu summary,#settings .transcript-menu fieldset{background:linear-gradient(105deg,#101a1ebf,#16212773)}
+#settings .transcript-menu label{margin:0}
+#settings .settings-footer{border-top:1px solid #9baba65e;background:#0b131765}
+.side .path>span::before{content:'';display:block;width:65%;max-width:8em;height:1px;margin:.3em 0;background:linear-gradient(90deg,#aab2ab85,#aab2ab26)}

@@ -267,11 +267,11 @@ function syncSettingsMenus(){for(const el of $('settings').querySelectorAll('sel
 function record(){store();render()}
 function endingStatus(name) {
   const ending=endingForRun();
- if(ending&&name!==ending)return 'No longer possible';
- if(s.offer===1&&s.journey?.evidence==='accept'&&name==='Fallen')return 'No longer possible';
+ if(ending&&name!==ending)return 'Closed';
+ if(s.offer===1&&s.journey?.evidence==='accept'&&name==='Fallen')return 'Closed';
  if(s.journey?.finished&&ending===name)return 'Completed';
  const excludedByOffer = s.offer===2 ? name!=='Survivor' : s.offer===1 && name==='Survivor';
-  if(excludedByOffer || (name==='Savior' && s.btr==='skier')) return 'No longer possible';
+  if(excludedByOffer || (name==='Savior' && s.btr==='skier')) return 'Closed';
   if((s.stage===10 && !s.offer) || (name==='Savior' && s.btr==='unknown')) return 'Unconfirmed';
   return 'Available';
 }
@@ -387,7 +387,7 @@ if(after&&current&&s.case&&s.offer)renderEndingPage();
 if(after&&(!s.offer||!s.case)){ $('action').textContent='Record your earlier decision';$('instructions').textContent='Use Set Progress to record who kept the case and your activation answer.'; }
 $('notice').textContent=storageOK?'Progress saved in this browser':'Progress available for this session';
 $('decision').textContent=s.offer===1&&s.journey?.more?(s.journey.more==='stop'?'Stopped after two evidence handovers.':'Committed to finishing the evidence hunt.'):s.offer===1&&s.journey?.evidence?(s.journey.evidence==='accept'?'Accepted Kerman’s evidence hunt.':'Refused Kerman’s evidence hunt.'):s.offer?offers[s.offer]+' · Mr. Kerman':s.case?cases[s.case]:s.btr==='skier'?'Completed Choose Your Friends Wisely for Skier.':s.btr==='driver'?'Completed The Price of Independence for the BTR Driver.':'No route decision recorded yet.';
-$('paths').replaceChildren(...['Survivor','Fallen','Debtor','Savior'].map((name,i)=>{const d=document.createElement('div');const status=endingStatus(name);d.className='path '+(status==='No longer possible'?'lock':status==='Available'?'open':'');d.append(endingNames(name));const l=document.createElement('span');l.textContent=status;d.append(l);return d}));
+$('paths').replaceChildren(...['Survivor','Fallen','Debtor','Savior'].map((name,i)=>{const d=document.createElement('div');const status=endingStatus(name);d.className='path '+(status==='Closed'?'lock':status==='Available'?'open':'');d.append(endingNames(name));const l=document.createElement('span');l.textContent=status;d.append(l);return d}));
 const reason=s.offer===2?'Follow Prapor’s route to Terminal. Only Survivor remains.':s.offer===1?'Follow Kerman’s master keycard route. Survivor is no longer possible.':s.stage===10?'Record your past activation answer to identify your route.':s.case==='keep_case'?'Go to Mechanic with the case. Skipping Lightkeeper’s recovery assignment leaves ending eligibility unchanged.':s.case?'Recover the case through Lightkeeper in The Ticket. Handing it over leaves ending eligibility unchanged.':s.stage>=8?'Case ownership is unknown. Record the handover or retention to identify your next assignment.':'The first Falling Skies route choice is who keeps the armored case.';
 $('explain').textContent=(s.journey?.finished?'Completed '+endingForRun()+' at Terminal.':s.journey?.evidence?(endingForRun()?'Recorded route: '+endingForRun()+'.':'Continue with the evidence hunt. The next decision follows two handovers.') :reason)+(s.offer!==2&&s.btr==='unknown'?' Savior also depends on your BTR quest history. Record it in Set my progress.':s.offer!==2&&s.btr==='skier'?' Completing Choose Your Friends Wisely rules out Savior.':'');
 $('steps').replaceChildren(...[0,1,2,3,4,5,6,7,8,9,...(s.stage===10?[10]:[])].map((n)=>{const b=btn((n<s.stage?'✓ ':'')+(n===8?'The Ticket':n===9?'Activation offer':n===10?'After the offer':['Crash site','G-Wagon','Recorder','Repair supplies','Chairman’s house','Prapor’s question','Armored case','First branch · Armored case'][n]),()=>{view=n;render()});if(n===view)b.setAttribute('aria-current','step');return b}));
