@@ -54,19 +54,23 @@ function displayLocationMap(index){
  mapBasePercent=Math.min(100,100*(maxHeight-2)*img.width/img.height/Math.max(1,viewport.clientWidth));
  zoomInspection(1);viewport.scrollTo(0,0);
 }
+const itemLocationLabels = {
+ case:'Armored case behind the cockpit', note:'Kerman’s note on the pilot’s seat', suv:'G-Wagon flash drive on the running board',
+ usb:'Elektronik’s flash drive on the shelf', transcript:'Crew transcript under the mattress', recorder:'Flight recorder near the tail'
+};
 function inspectItem(a){
  activeGuide=stepLocationGuides[a.id];currentPin=null;
  $('inspect-name').textContent=a.title;
  const item=$('inspect-item');item.parentElement.hidden=!a.img;
  if(a.img){item.src=images[a.img];item.alt=a.title}
  const photos=[];
- if(locations[a.img])photos.push({url:locations[a.img],label:'Item location'});
- for(const id of activeGuide?.photos||[])photos.push({url:referenceUrl(id),label:locationPhotoLabels[id]||'In-raid view '+(photos.length+1),source:locationMedia[id].credit});
+ if(locations[a.img])photos.push({url:locations[a.img],label:itemLocationLabels[a.img]});
+ for(const id of activeGuide?.photos||[])photos.push({url:referenceUrl(id),label:locationPhotoLabels[id],source:locationMedia[id].credit});
  function selectPhoto(index){
   const photo=photos[index];$('location-image').src=photo.url;$('location-image').alt=a.title+' · '+photo.label;
   $('photo-credit').replaceChildren(...(photo.source?[credit(photo.source,'Photo and credits')]:[]));
  }
- $('inspect-place').querySelector('h3').textContent=photos.length===1&&activeGuide&&locationPhotoLabels[activeGuide.photos[0]]?photos[0].label:'In-raid location';
+ $('inspect-place').querySelector('h3').textContent=photos.length===1?photos[0].label:'In-raid location';
  $('inspect-place').hidden=!photos.length;
  setChoices($('photo-choice'),photos.map(p=>p.label),selectPhoto);
  if(photos.length)selectPhoto(0);
