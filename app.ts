@@ -61,7 +61,7 @@ function armor(item){
 function line(a,b,cls=''){const div=node('div','line '+cls);div.append(a,b);return div;}
 function details(item){
   return [item.allowed ? (item.flea?'Flea '+money(item.flea):'No flea offers') : 'Flea restricted',
-    'Best trader '+money(item.vendor),item.scan?'Last flea scan '+new Date(item.scan).toLocaleString():''].filter(Boolean).join(' · ');
+    'Best trader '+money(item.vendor),lastCheck?'Board checked '+new Date(lastCheck).toLocaleString():'Bundled prices',item.scan?'Last flea scan '+new Date(item.scan).toLocaleString():''].filter(Boolean).join(' · ');
 }
 function restrictionBadge(){
   const badge=node('span','flea-ban','FLEA');
@@ -234,10 +234,21 @@ async function dbOp(write, payload?){
     tx.oncomplete=()=>resolve(req.result);tx.onerror=tx.onabort=()=>reject(tx.error);});}finally{db.close();}
 }
 function ranks(){return Object.fromEntries([...groups].map(([name,items])=>[name,items.slice(0,10).map(i=>i.id)]));}
+let refreshTimer;
+function scheduleRefresh(delay){
+  clearTimeout(refreshTimer);
+  refreshTimer=setTimeout(checkFreshness,delay);
+}
+function checkFreshness(){
+  if(busy)return;
+  const remaining=every-(Date.now()-lastCheck);
+  if(remaining<=0)refresh();
+  else scheduleRefresh(remaining);
+}
 async function refresh(){
-  if(busy)return;busy=true;
+  if(busy)return;busy=true;clearTimeout(refreshTimer);
   try{
-    const load=async(name)=>{const r=await fetch('https://json.tarkov.dev/pve/'+name,{signal:AbortSignal.timeout(45000)});
+    const load=async(name)=>{const r=await fetch('https://json.tarkov.dev/pve/'+name,{cache:'no-store',signal:AbortSignal.timeout(45000)});
       if(!r.ok)throw Error('HTTP '+r.status);return (await r.json()).data;};
     const [raw,en,traders]=await Promise.all(['items','items_en','traders'].map(load));
     const items=normalize(raw,en,traders);if(items.length<1000)throw Error('Incomplete catalog');
@@ -248,15 +259,15 @@ async function refresh(){
   }catch{
     $('status').textContent='Offline prices · '+new Date(state.time).toLocaleDateString();
     $('status').title='Could not reach Tarkov.dev. Click to retry.';$('status').onclick=refresh;
-  }finally{busy=false;}
+  }finally{busy=false;scheduleRefresh(Math.max(60000,every-(Date.now()-lastCheck)));}
 }
 async function start(){
   indexCatalog();ranked=ranks();render();
   try{const cache=await dbOp(false);if(cache?.schema===2 && cache.state?.items?.length && cache.lastCheck>Date.parse(bundledSnapshot.time)){
     state=cache.state;ranked=cache.ranked;notes=cache.notes;lastCheck=cache.lastCheck;indexCatalog();render();
   }}catch{}
-  if(Date.now()-lastCheck>=every)await refresh();
-  setInterval(()=>{if(Date.now()-lastCheck>=every)refresh();},every);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden && Date.now()-lastCheck>=every)refresh();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkFreshness();});
+  for(const event of ['focus','pageshow','online'])window.addEventListener(event,checkFreshness);
+  checkFreshness();
 }
 start();
