@@ -132,7 +132,7 @@ const waits={
   'read-wait':['1–3 hours','After handing in both items, return to Prapor and reopen the plane dialogue.','You’re ready when Prapor asks if you read the transcript.']
 };
 function waitFor(id){const [duration,instructions,hint]=waits[id];return A(id,'Wait for Prapor',instructions,hint,'','Time gate: '+duration)}
-const parts=(id,name,count,station,img)=>A(id,'Gather '+count+' × '+name,'Keep found-in-raid items or craft them at Workbench '+station+'.','The items need the found-in-raid checkmark for this hand-in.',img);
+const parts=(id,name,count,station,img,craftTime)=>A(id,'Gather '+count+' × '+name,'Keep found-in-raid items or craft them at Workbench '+station+'.','The items need the found-in-raid checkmark for this hand-in.',img,'Optional craft: '+craftTime);
 const groups=[
 [
 ['Locate the aircraft',[A('wreck','Approach the downed plane','On eastern Woods, look between the old sawmill and the EMERCOM camp. Walk up to the aircraft wreck.','Look for the completed plane-location objective in your Falling Skies journal.')]],
@@ -149,10 +149,10 @@ const groups=[
 ['Recover the recorder',[A('rec-get','Take the flight recorder','Return to the Woods wreck. Search the right side of the torn fuselage near the tail.','Look for the flight recorder in your quest inventory.','recorder')]],
 ['Leave Woods',[exitRaid('rec-out','the recorder')]],
 ['Reach the drop site',[A('island','Find the island cabin','On Shoreline, cross to Fisher’s Island near Tunnel. Enter the ruined cabin and look for the room missing an exterior wall.','The placement prompt appears with the recorder in your quest inventory.')]],
-['Make the drop',[A('stash','Stash the flight recorder','Extract from Woods with the recorder. On Shoreline, cross to Fisher’s Island near Tunnel. In the cabin’s room with the missing wall, hold the placement prompt until it finishes.','Your journal marks the island drop complete.')]],
+['Make the drop',[A('stash','Stash the flight recorder','Extract from Woods with the recorder. On Shoreline, cross to Fisher’s Island near Tunnel. In the cabin’s room with the missing wall, hold the placement prompt until it finishes.','Your journal marks the island drop complete.','','Placement: ~5 seconds')]],
 ['Report back',[A('visit','Visit Prapor','Return to Prapor’s dialogue and ask about the recorder.','Prapor now accepts the repair supplies.')]]
 ],[
-['Collect the repair supplies · any order',[parts('tool-get','Toolset',2,1,'tool'),parts('battery-get','Rechargeable battery',3,2,'battery'),parts('board-get','Printed circuit board',5,1,'board')]],
+['Collect the repair supplies · any order',[parts('tool-get','Toolset',2,1,'tool','~8 min each'),parts('battery-get','Rechargeable battery',3,2,'battery','1 h 13 min per 2 with a powerbank'),parts('board-get','Printed circuit board',5,1,'board','33 min per 2 with a DVD drive')]],
 ['Trader hand-in',[A('repairs-in','Hand the repair supplies to Prapor','Submit the found-in-raid supplies through Prapor’s hand-in screen.','The wait for Elektronik’s lead starts with the last delivery.')]],
 ['Wait for Elektronik’s lead',[waitFor('parts-wait','the transcript and Elektronik’s drive')]]
 ],[
@@ -180,7 +180,7 @@ function ticketGroups(path){
   step('contact','Contact Kerman on the laptop','Start the conversation on the Intelligence Center laptop. After the wait, reopen the laptop for Kerman’s reply.','Time gate: 2–6 hours')
  ]];
  const recovery=['Recover the case through Lightkeeper',[
-  step('reply','Get Kerman’s lead on Lighthouse','If he asks you to wait, check the laptop again when his next conversation becomes available.'),
+  step('reply','Get Kerman’s lead on Lighthouse','If Kerman cuts the conversation short, reopen the laptop when he is ready to speak.','Conditional wait: duration unconfirmed'),
   step('camp','Locate the camp of Prapor’s men','Search Lighthouse for the camp described by Kerman.'),
   step('note','Read the note at the camp','Inspect the note and read it in your Handbook.'),
   step('report','Report the discovery to Kerman','Use the Intelligence Center laptop.'),

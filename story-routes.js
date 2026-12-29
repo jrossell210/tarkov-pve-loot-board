@@ -22,14 +22,14 @@ function storyRoute(){
    ['talk','Ask Prapor for passage','Tell him the reader rejected your card. He offers a way into Terminal.']
   ],undefined,'Shoreline and trader objectives');
   page('pay','Pay Prapor for passage','Survivor · Prapor',[
-   ['payment-'+s.case,kept?'Hand over ₽500,000,000':'Hand over ₽300,000,000',kept?'':'Your earlier handover skips Prapor’s timed assignments.']
+   ['payment-'+s.case,kept?'Hand over ₽500,000,000':'Hand over ₽300,000,000',kept?'Paying starts the shared deadline for all three assignments.':'Your earlier handover skips Prapor’s timed assignments.','',kept?'Deadline: 72 IRL hours':'Action']
   ],undefined,kept?'Payment':'');
   if(kept){
    page('deadline','Complete Prapor’s timed assignments','Survivor · 72-hour deadline',state.deadline==='expired'?[
     ['kappa','Hand over a Kappa secure container','This is Prapor’s fallback after the in-game deadline expires.']
    ]:[
     ['folders','Collect four TerraGroup report folders','Search The Lab for the Finance, Personnel, Developments and Reports folders.'],
-    ['data','Copy the reports at the Intelligence Center','Use the unlocked recipe, then deliver the data to Prapor.'],
+    ['data','Copy the reports at the Intelligence Center','Use the unlocked recipe, then deliver the data to Prapor.','','Craft time: 6 hours'],
     ['streets','Eliminate 50 targets on Streets of Tarkov','Follow the target counter in your journal.'],
     ['pmcs','Eliminate four PMCs in one raid and survive','Extract alive after your fourth PMC kill.','Transits count. For example, get three PMC kills, transit to another map for the fourth, then extract alive.']
    ],undefined,state.deadline==='expired'?'Missed deadline':'All three assignments share the same 72-hour window.');
@@ -43,8 +43,8 @@ function storyRoute(){
    ['master','Retrieve the master keycard','Open the safe in Kruglov’s office R22 and extract with the card.']
   ]);
   page('encrypt','Activate Kruglov’s keycard','Kerman · Mechanic',[
-   ['lead','Ask Mechanic about the RFID encryption device','After extracting with the master keycard, open Mechanic’s trader dialogue. Select the conversation about the encryption device when it appears.','If Mechanic has no dialogue yet, return to The Lab and extract alive. It may take 30 minutes or more across multiple raids. Once the device objective shows Failed, check with Mechanic again.'],
-   ['coins','Deliver 40 physical bitcoins to Mechanic','Return when his dialogue requests the payment and collect Elektronik’s key.'],
+   ['lead','Ask Mechanic about the RFID encryption device','After extracting with the master keycard, open Mechanic’s trader dialogue. Select the conversation about the encryption device when it appears.','If Mechanic has no dialogue yet, return to The Lab and extract alive. It may take 30 minutes or more across multiple raids. Once the device objective shows Failed, check with Mechanic again.','Raid time: ~30 minutes total'],
+   ['coins','Deliver 40 physical bitcoins to Mechanic','After asking Mechanic about the device, wait for his payment request. Hand over the bitcoins and collect Elektronik’s key.','Some walkthroughs report a longer wait of 24–30 hours.','Time gate: ~6–12 IRL hours'],
    ['device','Retrieve the RFID encryption device','Open Elektronik’s apartment at Klimova 14A on Streets. Look under the coffee table and extract.','Bring Elektronik’s apartment key.'],
    ['craft','Craft the activated RFID keycard','At Intelligence Center level 1 use Kruglov’s card, a blank card, the master keycard and the encryption device. Keep the hideout powered.','','Craft time: 23 hours, 30 minutes'],
    ['scan','Test the activated card at the port','Use the Shoreline Terminal reader. Return to Kerman for his evidence request.']
@@ -71,16 +71,16 @@ function storyRoute(){
     ...(kept?[['electronics','Hand over 50 military or advanced electronics'],['kits','Hand over 40 repair kits','Use armor or weapon repair kits accepted by the in-game hand-in.'],['container','Hand over a secure container','Prapor accepts Theta, Epsilon or Kappa.']]:[]),
     ['cargo','Retrieve the case with dangerous cargo','Open the command bunker storage room on Reserve with the RB-PKPTS key. Extract and give the case to Prapor.'],
     ['money','Pay Prapor US$1,000,000'],
-    ['hash','Collect Prapor’s hash codes','Wait for Prapor’s follow-up, then collect his flash drive.'],
-    ['power','Build Solar Power level 1'],
-    ['card','Craft the reprogrammed RFID keycard','Use the Intelligence Center recipe with Prapor’s hash codes.']
+    ['hash','Collect Prapor’s hash codes','After delivering the cargo and payment, wait for Prapor’s message and collect his flash drive.','Some walkthroughs report a longer wait of about 48 hours.','Time gate: ~18–24 IRL hours'],
+    ['power','Build Solar Power level 1','If you already have Solar Power, check off this step.','','Build time: 72 hours'],
+    ['card','Craft the reprogrammed RFID keycard','Use the Intelligence Center recipe with Prapor’s hash codes.','','Craft time: 5 hours, 30 minutes']
    ]);
   }
   if(ending==='Debtor'){
    page('contact-lk','Find another way out','Debtor · Lightkeeper',[
     ['traders','Ask the traders about escaping','Speak with Lightkeeper after the other traders. Unlock access first if necessary.'],
     ...['Lighthouse','Woods','Customs','Ground Zero','Factory'].map((map,i)=>['survey-'+i,'Retrieve the topographic survey on '+map,'Extract with the survey item for Lightkeeper.']),
-    ['drive','Deliver the compiled topographic data','Craft the military flash drive at the Intelligence Center and take it to Lightkeeper.']
+    ['drive','Deliver the compiled topographic data','At Intelligence Center level 1, combine the five surveys with a military flash drive. Deliver the finished drive to Lightkeeper.','','Craft time: 6 hours']
    ]);
    page('lk-card','Earn Lightkeeper’s keycard','Debtor · Lightkeeper',[
     ['woods','Eliminate 30 PMCs on Woods'],['tags','Deliver 100 PMC dogtags'],
@@ -91,32 +91,32 @@ function storyRoute(){
   }
   if(ending==='Savior'){
    page('proof','Finish the evidence handovers','Savior · Kerman',[
-    ['intel','Build Intelligence Center level 3'],
+    ['intel','Build Intelligence Center level 3','If your Intelligence Center is already level 3, check off this step.','','Build time: 24 hours'],
     ['eight','Reach eight of nine major evidence handovers','The first two count. Collect the remaining pieces through the side investigations or the Cardinal apartment transcript on Streets.'],
     ['negotiate','Negotiate with Kerman','Agree to continue when he says the evidence is insufficient.'],
     ['alpha','Receive the Alpha-1 container','Keep the container holding TerraGroup evidence for Terminal.'],
-    ['contact','Wait for Kerman’s trusted contact','When Fence sends you a message, open his trader dialogue.','','Time gate: ~48 IRL hours']
+    ['contact','Wait for Kerman’s trusted contact','When Fence sends you a message, open his trader dialogue.','Some walkthroughs report a longer wait of about 48 hours.','Time gate: ~12–24 IRL hours']
    ]);
    page('fence','Complete Fence’s PvE assignments','Savior · Fence and BTR Driver',[
     ['standing','Reach and maintain 4.0 Fence reputation'],
     ['interchange','Eliminate five PMCs on Interchange in one raid','Avoid killing Scavs during the assignment.'],
     ['shoreline','Eliminate five PMCs on Shoreline in one raid','Avoid killing Scavs during the assignment.'],
     ['driver','Reach 0.4 BTR Driver standing','Complete The Price of Independence for the Driver. Siding with Skier in Choose Your Friends Wisely blocks this requirement.'],
-    ['hash','Collect the flash drive with Kerman’s hash codes','Report back to Fence.'],
-    ['power','Build Solar Power level 1'],
-    ['card','Craft the reprogrammed RFID keycard','Use the Intelligence Center recipe with Kerman’s hash codes. Pack Alpha-1 in your quest inventory.']
+    ['hash','Collect the flash drive with Kerman’s hash codes','Claim the flash drive from your in-game mail, then report back to Fence.'],
+    ['power','Build Solar Power level 1','If you already have Solar Power, check off this step.','','Build time: 72 hours'],
+    ['card','Craft the reprogrammed RFID keycard','Use the Intelligence Center recipe with Kerman’s hash codes. Pack Alpha-1 in your quest inventory.','','Craft time: 5 hours, 30 minutes']
    ]);
   }
  }
  if(ending){
   page('terminal-'+ending,'Reach the Terminal evacuation boat',ending+' · Shoreline → Terminal',[
-   ['access',ending==='Survivor'?'Use Prapor’s letter at Checkpoint 11':'Use your route’s RFID card at the Terminal intercom','Go to the Shoreline port at night. '+(ending==='Survivor'?'Use the call button.':'Use the reader.')+' Follow the guards’ directions with your weapon lowered.'+(ending==='Savior'?' Bring Alpha-1 with the evidence.':''),ending==='Survivor'?'This takes you from Shoreline into the Terminal map. You’ll recover your gear at the armory inside Terminal.':''],
+   ['access',ending==='Survivor'?'Use Prapor’s letter at Checkpoint 11':'Use your route’s RFID card at the Terminal intercom','Go to the Shoreline port at night. '+(ending==='Survivor'?'Use the call button.':'Use the reader.')+' Follow the guards’ directions with your weapon lowered.'+(ending==='Savior'?' Bring Alpha-1 with the evidence.':''),ending==='Survivor'?'This takes you from Shoreline into the Terminal map. You’ll recover your gear at the armory inside Terminal.':'','Plan entry: 22:00–04:00 in game'],
    ['armory','Recover your gear from the armory','Find one armory key. Open the in-raid photos for the four possible locations, starting just outside your spawn building. Use the key to unlock the gear room and collect your equipment from the lockers.'+(ending==='Savior'?' Retrieve Alpha-1 from the desk under the window.':'')],
    ['pass','Make your way to the Seaport Terminal','Search the weapon box inside the building to find the Black Division keycard.','100% guaranteed spawn inside the weapon box on top of the tipped-over ATM.'],
    ['depot','Open the fuel depot gate','Find the Terminal SZ-1 charge in the depot area. Place it at the marked gate and proceed to the pumping station.'],
    ['pumps','Restore power to the pumping station','Repair the damaged panel, using a Toolset if you have one. Then press the drain button inside the pumping station near its entrance.'],
    ['key','Retrieve the pier key','Search the unlocked safe in the drained pumping station.'],
-   ['pier','Unlock the pier checkpoint','Follow the tracks toward the containers and use the key at the pier gate. The evacuation timer starts here.'],
+   ['pier','Unlock the pier checkpoint','Follow the tracks toward the containers and use the key at the pier gate. Opening the gate starts the evacuation timer.','','Evacuation deadline: 3 minutes'],
    ['boat','Extract on the evacuation boat','Board the Zubr before the on-screen timer expires. Mark this only after a successful extraction.']
   ]);
  }
