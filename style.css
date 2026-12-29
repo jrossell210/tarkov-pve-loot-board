@@ -113,3 +113,7 @@ dialog{width:min(1020px,94vw);max-height:85dvh;border:1px solid #738078;backgrou
 }.quest-filters label[hidden]{display:none} #quest-status-tabs{align-self:end;margin:0} #quest-settings-panel{margin:.6em 0}
 
 #quest-help {margin:.4em 0;color:#d5ded7;font-size:.86em} #quest-help summary{cursor:pointer;color:var(--amber)} #quest-help li{margin:.45em 0} #quest-help[open]{padding:.7em 1em;background:#17201df2;border:1px solid #637369}
+
+#quests{width:49%;box-sizing:border-box;padding:0 .2em;text-align:center}
+#story-frame:not([hidden]){display:block;width:100%;height:calc(100dvh - var(--header));border:0}
+@media(max-width:600px){#quests{width:max-content;min-width:49%;max-width:100%;padding-inline:.65em;white-space:nowrap}}
