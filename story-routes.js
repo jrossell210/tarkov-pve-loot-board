@@ -112,7 +112,7 @@ function storyRoute(){
   page('terminal-'+ending,'Reach the Terminal evacuation boat',ending+' · Shoreline → Terminal',[
    ['access',ending==='Survivor'?'Use Prapor’s letter at Checkpoint 11':'Use your route’s RFID card at the Terminal intercom','Go to the Shoreline port at night. '+(ending==='Survivor'?'Use the call button.':'Use the reader.')+' Follow the guards’ directions with your weapon lowered.'+(ending==='Savior'?' Bring Alpha-1 with the evidence.':''),ending==='Survivor'?'This takes you from Shoreline into the Terminal map. You’ll recover your gear at the armory inside Terminal.':''],
    ['armory','Recover your gear from the armory','Look for the armory key on the fallen RUAF soldier outside. Unlock the armory and check the cabinets.'+(ending==='Savior'?' Retrieve Alpha-1 from the desk under the window.':'')],
-   ['pass','Collect the Black Division keycard','Check the weapon box in the seaport building. Use the card on the D3 administration passage.'],
+   ['pass','Go to the Seaport Terminal for the Black Division keycard','From the armory, head west to the Seaport Terminal building (MS). Take the Black Division keycard from the weapon box on the tipped-over ATM. Use it to open the service passage in the Administration building (D3).'],
    ['depot','Open the fuel depot gate','Find the Terminal SZ-1 charge in the depot area. Place it at the marked gate and proceed to the pumping station.'],
    ['pumps','Restore power to the pumping station','Read the station diagram and operate the marked electrical panels. Return to the button by the entrance to drain the water.'],
    ['key','Retrieve the pier key','Search the safe in the drained pumping station.'],
