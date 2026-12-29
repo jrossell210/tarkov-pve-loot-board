@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story Quest Tracker · Tarkov PvE</title><link rel="stylesheet" href="story.css?v=story-timing-audit-1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story Quest Tracker · Tarkov PvE</title><link rel="stylesheet" href="story.css?v=ending-rewards-1">
 
 <main><section id="overview" hidden aria-labelledby="overview-title"><h1 id="overview-title" tabindex="-1">Story Quest Progress</h1><div id="chapter-cards"></div><a href="index.html#quests" target="_top">Open PvE quest log</a></section><section id="detail">
 
@@ -7,21 +7,17 @@
 <aside class="panel side"><div class="side-heading"><p class="meta">Route history</p><h2>Your Story Path</h2></div><p class="meta">Last recorded route decision</p><p id="decision"></p><p class="meta">Ending availability · saved run</p><div class="paths" id="paths"></div><p class="subtle" id="explain"></p><details id="branch"><summary>Compare route choices</summary><label for="whatif" class="sr">Hypothetical route choice</label><select id="whatif"></select><p class="outcome" id="forecast"></p></details></aside></div>
 
 </section><details class="sources"><summary>Sources &amp; image credits</summary><a href="https://tarkovkit.com/en/quests/story-chapters">Story chapters and route requirements</a> · <a href="https://timesaver.gg/blog/tarkov-the-ticket-quest-guide">PvE ending objectives</a> · <a href="https://tarkov.help/en/article/guide-terminal">Terminal walkthrough</a> · <a href="https://www.alucare.fr/en/wiki/escape-from-tarkov/quests/le-ticket/">The Ticket · objectives by case choice</a> · <a href="https://www.tarkovhead.com/en/quest/regular/the-ticket">The Ticket · jammer, case craft and RFID manual</a><p>Trader response times are estimates. Patch 1.0.4.0 shortened several story waits. Craft times are per batch unless the step says otherwise.</p><a href="https://store.steampowered.com/news/posts/?enddate=1774624742&amp;feed=steam_community_announcements">Patch 1.0.4.0 timing changes</a> · <a href="https://norvinsk.net/crafts/">Workbench and Intelligence Center recipes</a> · <a href="https://ka-chanblog.com/the-ticket/">The Ticket timers and checkpoint sequence</a> · <a href="https://tarkov.help/en/quest/the-ticket-kerman">Kerman and Fence wait estimates</a><p>Gameplay and location references checked December 28, 2026. Game artwork belongs to Battlestate Games.</p><a href="https://tarkovforge.com/story-guide/falling-skies">Falling Skies objectives and wait estimates</a><a href="https://www.tarkovproject.app/storyline/chapters/falling-skies">Prapor’s three waits</a><a href="https://ka-chanblog.com/falling-skies/">Dialogue rewards and in-raid screenshots</a><a href="https://consolepcgaming.com/escape-from-tarkov-the-ticket-quest-guide/">The Ticket route costs</a><a href="https://tarkovtaskmap.github.io/tasks/story/falling-skies/">Objective maps</a><a href="https://eftlibrary.com/story/falling-skies">EFT Library pickup references</a><a href="https://tarkov.dev/">Tarkov.dev inventory renders</a><a href="https://www.eftarkov.com/storyline/68cbcdc4c964ab83cc0c928e">Falling Skies item identities</a><a href="https://tarkovkit.com/en/quests/story-chapters">Ending branches</a><a href="https://timesaver.gg/blog/tarkov-the-ticket-quest-guide">BTR decision and Savior</a></details></main>
-<dialog id="survivor-rewards" aria-labelledby="survivor-title">
-<header class="between inspection-head"><span>The Ticket · Survivor ending</span><form method="dialog"><button autofocus>Close</button></form></header>
+<dialog id="ending-rewards" aria-labelledby="ending-rewards-title">
+<header class="between inspection-head"><span id="ending-rewards-label"></span><form method="dialog"><button autofocus>Close</button></form></header>
 <section class="survivor-content">
-<h2 id="survivor-title">Congratulations, you escaped Tarkov!</h2>
-<p>You reached the evacuation boat and completed the Survivor ending.</p>
-<div class="survivor-showcase"><figure class="survivor-scene"><img src="assets/story/survivor/bleak-horizon.jpg" loading="lazy" alt="Bleak Horizon main menu background"><figcaption>Bleak Horizon <small>Main menu background</small></figcaption></figure>
-<div class="survivor-loot"><figure><img src="assets/story/survivor/achievement.png" loading="lazy" alt=""><figcaption>Survivor achievement</figcaption></figure>
-<figure><img src="assets/story/survivor/dogtag.webp" loading="lazy" alt=""><figcaption>Survivor dogtag</figcaption></figure>
-<figure><img src="assets/story/survivor/armband.webp" loading="lazy" alt=""><figcaption>Survivor armband</figcaption></figure>
-<figure><img src="assets/story/survivor/poster.webp" loading="lazy" alt=""><figcaption>Survivor poster</figcaption></figure></div></div>
-<h3>Survivor hideout finishes</h3><div class="survivor-finishes"><figure><img src="assets/story/survivor/ceiling.webp" loading="lazy" alt=""><figcaption>Survivor ceiling</figcaption></figure>
-<figure><img src="assets/story/survivor/walls.webp" loading="lazy" alt=""><figcaption>Survivor walls</figcaption></figure>
-<figure><img src="assets/story/survivor/floor.webp" loading="lazy" alt=""><figcaption>Survivor floor</figcaption></figure></div><p class="survivor-xp">+192,000 EXP</p>
-<footer><details><summary>Reward sources and image credits</summary><p>Game artwork by Battlestate Games. <a href="https://crossroads.agentsaxis.com/endings/survivor/" target="_blank" rel="noopener">Reward list</a> · <a href="https://ka-chanblog.com/the-ticket/" target="_blank" rel="noopener">Menu background</a> · <a href="https://tarkov.dev/item/survivor-poster" target="_blank" rel="noopener">Item renders</a> · <a href="https://tarkov.help/en/achievements/survivor" target="_blank" rel="noopener">Achievement</a></p></details>
-<button type="button" id="survivor-chapters">All Chapters</button></footer></section></dialog>
+<h2 id="ending-rewards-title">Congratulations, you escaped Tarkov!</h2>
+<p id="ending-rewards-summary"></p>
+<div class="survivor-showcase"><div id="ending-scene"></div><div id="ending-items" class="survivor-loot"></div></div>
+<section id="ending-finishes-section"><h3 id="ending-finishes-title"></h3><div id="ending-finishes" class="survivor-finishes"></div></section>
+<section id="ending-extras-section"><h3>Additional rewards</h3><div id="ending-extras" class="survivor-finishes"></div></section>
+<p id="ending-xp" class="survivor-xp"></p>
+<footer><details><summary>Reward sources and image credits</summary><p id="ending-sources"></p></details>
+<button type="button" id="ending-chapters">All Chapters</button></footer></section></dialog>
 <dialog id="inspection" aria-labelledby="inspect-name"><div class="between inspection-head"><h2 id="inspect-name"></h2><form method="dialog"><button autofocus>Close</button></form></div><div class="inspection-map-nav" id="inspection-views" hidden aria-label="Reference views"><button type="button" id="map-view">Map</button><button type="button" id="reference-view">In-raid location &amp; item reference</button></div>
 <section id="inspection-map" hidden aria-label="Objective location map">
 <div class="inspection-map-tools"><select id="map-choice" aria-label="Map location" hidden></select><button type="button" id="map-out" aria-label="Zoom out">−</button><output id="map-scale">100%</output><button type="button" id="map-in" aria-label="Zoom in">+</button><button type="button" id="map-target">Zoom to G-Wagon</button></div>
@@ -39,4 +35,4 @@
 
 
 
-<script src="story-chapters.js?v=story-timing-audit-1"></script><script src="story-routes.js?v=story-timing-audit-1"></script><script src="story-locations.js?v=story-timing-audit-1"></script><script src="story.js?v=story-timing-audit-1"></script></html>
+<script src="story-chapters.js?v=story-timing-audit-1"></script><script src="story-routes.js?v=story-timing-audit-1"></script><script src="story-locations.js?v=story-timing-audit-1"></script><script src="story-rewards.js?v=ending-rewards-1"></script><script src="story.js?v=ending-rewards-1"></script></html>

@@ -484,13 +484,39 @@ $('steps').replaceChildren(...[0,1,2,3,4,5,6,7,8,9].map((n)=>{const b=btn((n<s.s
   for(let i=0;i<=limit;i++){const p=pages[i],complete=i<limit||s.journey?.finished,b=btn((complete?'✓ ':'')+p.title,()=>{view=10;viewedRoute=p.id;render()});if(after&&i===idx)b.setAttribute('aria-current','step');laterButtons.append(b)}
  }
 }
-function showSurvivorRewards(){
- const dialog=$('survivor-rewards');
+function rewardFigure(reward, scene=false){
+ const figure=document.createElement('figure');
+ if(scene)figure.className='survivor-scene';
+ if(reward.src){
+  const image=new Image();
+  image.loading='lazy';image.alt='';image.src=reward.src;figure.append(image);
+ }
+ const caption=document.createElement('figcaption');caption.textContent=reward.name;
+ const detail=reward.detail||(scene?'Main menu background':'');
+ if(detail){const description=document.createElement('small');description.textContent=detail;caption.append(description)}
+ figure.append(caption);return figure;
+}
+function showEndingRewards(){
+ const ending=endingForRun(),rewards=storyEndingRewards[ending];
+ if(!rewards)return;
+ const dialog=$('ending-rewards');
+ $('ending-rewards-label').textContent='The Ticket · '+ending+' ending';
+ $('ending-rewards-summary').textContent='You reached the evacuation boat and completed the '+ending+' ending.';
+ $('ending-scene').replaceChildren(rewardFigure(rewards.scene,true));
+ $('ending-items').replaceChildren(...rewards.items.map(item=>rewardFigure(item)));
+ $('ending-finishes-title').textContent=ending+' hideout finishes';
+ for(const [id,items] of [['ending-finishes',rewards.finishes],['ending-extras',rewards.extras]]){
+  $(id+'-section').hidden=!items?.length;
+  $(id).replaceChildren(...(items||[]).map(item=>rewardFigure(item)));
+ }
+ $('ending-xp').textContent=rewards.xp?'+'+rewards.xp+' EXP':'';
+ const sources=$('ending-sources');sources.replaceChildren('Game artwork by Battlestate Games.');
+ rewards.sources.forEach(({name,url},i)=>sources.append(i?' · ':' ',credit(url,name)));
+ dialog.querySelector('details').open=false;
  window.frameElement?.classList.add('inspection-open');
  dialog.onclose=()=>window.frameElement?.classList.remove('inspection-open');
- dialog.scrollTop=0;
- $('survivor-chapters').onclick=()=>{dialog.close();location.hash='story-quest-progress'};
- dialog.showModal();
+ $('ending-chapters').onclick=()=>{dialog.close();location.hash='story-quest-progress'};
+ dialog.showModal();dialog.scrollTop=0;
 }
 function renderEndingPage(){
  const j=s.journey??={},pages=storyRoute(),page=activePage();
@@ -498,7 +524,7 @@ function renderEndingPage(){
  const finish=$('finish');
  $('chapter').textContent=current?'Current objective':'Browsing objective';
  $('title').textContent=page.title;$('place').textContent=page.place;
- function next(){const path=storyRoute(),following=path[path.findIndex(p=>p.id===page.id)+1];if(following)j.page=following.id;else j.finished=true;viewedRoute=null;record();if(!following&&endingForRun()==='Survivor')showSurvivorRewards()}
+ function next(){const path=storyRoute(),following=path[path.findIndex(p=>p.id===page.id)+1];if(following)j.page=following.id;else j.finished=true;viewedRoute=null;record();if(!following)showEndingRewards()}
  if(page.decision){
   const d=page.decision,choices=d.choices;
   $('action').textContent='Record your in-game choice';$('kind').textContent='Decision';
@@ -530,8 +556,8 @@ function renderEndingPage(){
  }
  if(!current){finish.disabled=false;finish.textContent='Return to current step';finish.onclick=()=>{viewedRoute=null;render()};return}
  if(j.finished&&required(10).some(a=>!s.actions[a.id])){j.finished=false;store()}
- if(j.finished&&endingForRun()==='Survivor'){
-  const rewards=document.createElement('button');rewards.textContent='View Survivor rewards';rewards.onclick=showSurvivorRewards;$('extra').append(rewards);
+ if(j.finished){
+  const rewards=document.createElement('button');rewards.textContent='View '+endingForRun()+' rewards';rewards.onclick=showEndingRewards;$('extra').append(rewards);
  }
  if(j.finished){$('action').textContent=endingForRun()+' complete';finish.textContent='All Chapters';finish.disabled=false;finish.onclick=()=>{location.hash='story-quest-progress'};return}
  finish.disabled=required(10).some(a=>!s.actions[a.id]);finish.textContent=index===pages.length-1?'Finish '+endingForRun():'Continue to next objective';finish.onclick=next;
