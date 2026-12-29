@@ -114,7 +114,7 @@ function storyRoute(){
    ['armory','Recover your gear from the armory','Find one armory key. Open the in-raid photos for the four possible locations, starting just outside your spawn building. Use the key to unlock the gear room and collect your equipment from the lockers.'+(ending==='Savior'?' Retrieve Alpha-1 from the desk under the window.':'')],
    ['pass','Make your way to the Seaport Terminal','Search the weapon box inside the building to find the Black Division keycard.','100% guaranteed spawn inside the weapon box on top of the tipped-over ATM.'],
    ['depot','Open the fuel depot gate','Find the Terminal SZ-1 charge in the depot area. Place it at the marked gate and proceed to the pumping station.'],
-   ['pumps','Restore power to the pumping station','Read the station diagram and operate the marked electrical panels. Return to the button by the entrance to drain the water.'],
+   ['pumps','Restore power to the pumping station','Use the panel locations map and photos to find the damaged electrical panel(s). Look for a blinking red light and sparks. After repairs, press the drain button inside the pumping station near its entrance.'],
    ['key','Retrieve the pier key','Search the safe in the drained pumping station.'],
    ['pier','Unlock the pier checkpoint','Follow the tracks toward the containers and use the key at the pier gate. The evacuation timer starts here.'],
    ['boat','Extract on the evacuation boat','Board the Zubr before the on-screen timer expires. Mark this only after a successful extraction.']
