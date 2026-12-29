@@ -416,8 +416,13 @@ function renderEndingPage(){
  }
  renderActions(10);
  if(page.id==='pay' && s.case==='keep_case'){
-  $('action').textContent='Before you pay';
-  $('instructions').textContent='Once you pay Prapor in-game, you have 72 real-world hours to complete his next four objectives. If time runs out, you must hand over a Kappa secure container to continue the story.';
+  const heading=document.createElement('span');
+  heading.className='payment-warning-title';heading.textContent='BEFORE YOU PAY';
+  $('action').replaceChildren(heading);
+  const warning=document.createElement('span');
+  warning.className='payment-warning-copy';
+  warning.textContent='Once you pay Prapor in-game, you have 72 IRL hours to complete his next four objectives. If time runs out, you must hand over a Kappa container to continue the story.';
+  $('instructions').replaceChildren(warning);
  }
  if(page.id==='deadline' && j.deadline!=='expired'){
   $('action').textContent='Quest Completion Deadline - 72 Hours IRL';

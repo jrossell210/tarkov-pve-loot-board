@@ -221,3 +221,5 @@ body::before{top:0}
 #settings .transcript-menu label{margin:0}
 #settings .settings-footer{border-top:1px solid #9baba65e;background:#0b131765}
 .side .path>span::before{content:'';display:block;width:65%;max-width:8em;height:1px;margin:.3em 0;background:linear-gradient(90deg,#aab2ab85,#aab2ab26)}
+.payment-warning-title{color:#9ddcff}
+.payment-warning-copy{text-decoration:underline;text-underline-offset:.18em}
