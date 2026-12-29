@@ -415,6 +415,9 @@ function renderEndingPage(){
   finish.disabled=!pick;finish.textContent='Save this decision';finish.onclick=()=>{if(pick){j[d.key]=pick;next()}};return;
  }
  renderActions(10);
+ if(page.id==='deadline' && j.deadline!=='expired'){
+  $('action').textContent='Quest Completion Deadline - 72 Hours IRL';
+ }
  if(page.id==='deadline'&&current){
   const expired=j.deadline==='expired';
   const control=choiceMenu('timer-status','In-game deadline',[['active','Within the 72-hour deadline'],['expired','Deadline missed · hand over Kappa']],expired?'expired':'active',value=>{j.deadline=value;record()});

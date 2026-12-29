@@ -32,7 +32,7 @@ function storyRoute(){
     ['data','Copy the reports at the Intelligence Center','Use the unlocked recipe, then deliver the data to Prapor.'],
     ['streets','Eliminate 50 targets on Streets of Tarkov','Follow the target counter in your journal.'],
     ['pmcs','Eliminate four PMCs in one raid and survive','Extract alive and report back to Prapor.']
-   ]);
+   ],undefined,state.deadline==='expired'?'Missed deadline':'All three assignments share the same 72-hour window.');
   }
   page('letter','Collect Prapor’s letter','Survivor · Prapor',[
    ['letter','Collect the letter for the port checkpoint','Bring Prapor’s letter to Shoreline. It gives you access to the Terminal route.']
