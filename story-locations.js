@@ -150,6 +150,9 @@ const locationPhotoLabels = {
   "695aea2da44de82a": "Room containing the pier key safe",
   "74c7cb7f22b616c5": "Pier key safe",
   "8573b09374b31578": "Locked pier checkpoint door",
+  "02899ee1a8334b69": "Cardinal Apartment 2 · painting above the bed",
+  "4f97b805fa214828": "Hidden wall safe behind the painting",
+  "7b2f8b39c1482f4e": "Ms. A transcript inside the open safe",
   "617ebbb730e00491": "Map of routes to the pier door",
   "85748f7cee7292c6": "Zubr evacuation boat"
 };
