@@ -112,7 +112,34 @@ const stepLocationGuides = {
   "usb-get": {"labels":["Shoreline · Chairman’s house"],"maps":["bc93bd3c94542d14"],"photos":["3452286263693dff"]},
   "wreck": {"icon":"road","labels":["Woods · downed plane"],"maps":["woods"],"photos":["a1a70586d9d0906c"]}
 };
-const depotPhotoLabels = ["Fuel depot gate", ...Array.from({length:7}, (_,i)=>"SZ-1 spawn "+(i+1))];
+const locationPhotoLabels = {
+  "611ea3ba3222aad6": "Port intercom tower",
+  "4c0f1a738f754a7d": "Intercom close-up",
+  "e659e3c90f8e6cc1": "Pass the roadblock",
+  "cce615b63dd85631": "Turn onto the left road",
+  "d663b4a29f2fbe2d": "Terminal transit zone",
+  "d54132c49ba5e090": "Armory key spawn map",
+  "9cedba97f0e2edd4": "Armory key · soldier’s right hand outside spawn",
+  "ff4c4c1265d7fdbb": "Gear lockers inside the armory",
+  "6d3e44d1aa3fd04b": "Weapon box location inside Seaport Terminal",
+  "04307a412791064a": "Keycard box on the ATM",
+  "ca1a2f951b441f11": "D3 service passage door",
+  "5f36ce0048fcca0a": "Fuel depot gate",
+  "06ebdf8e5bf7bf33": "SZ-1 spawn 1",
+  "c96b755e2be02372": "SZ-1 spawn 2",
+  "049f5c04fe01afcd": "SZ-1 spawn 3",
+  "f4e0e82c73b17746": "SZ-1 spawn 4",
+  "66ec176e4963d458": "SZ-1 spawn 5",
+  "69f0790cb6d9b6fc": "SZ-1 spawn 6",
+  "640a3e190ad853f6": "SZ-1 spawn 7",
+  "2b7c4b0bca4a9e0f": "Pumping station entrance",
+  "bcd0bdf135a03c41": "Button to drain the station",
+  "695aea2da44de82a": "Room containing the pier key safe",
+  "74c7cb7f22b616c5": "Pier key safe",
+  "8573b09374b31578": "Locked pier checkpoint door",
+  "617ebbb730e00491": "Map of routes to the pier door",
+  "85748f7cee7292c6": "Zubr evacuation boat"
+};
 const locationMedia = {
   "049f5c04fe01afcd": {"width":1600,"height":900,"credit":"https://escapefromtarkov.fandom.com/wiki/File:Terminalexplosivespawn5close.png"},
   "f4e0e82c73b17746": {"width":1600,"height":900,"credit":"https://escapefromtarkov.fandom.com/wiki/File:Terminalexplosivespawn7close.png"},

@@ -60,12 +60,12 @@ function inspectItem(a){
  if(a.img){item.src=images[a.img];item.alt=a.title}
  const photos=[];
  if(locations[a.img])photos.push({url:locations[a.img],label:'Item location'});
- const labels=activeGuide?.maps.includes('89f53ba6cce8ca40')?depotPhotoLabels:[];
- for(const id of activeGuide?.photos||[])photos.push({url:referenceUrl(id),label:labels[photos.length]||'In-raid view '+(photos.length+1),source:locationMedia[id].credit});
+ for(const id of activeGuide?.photos||[])photos.push({url:referenceUrl(id),label:locationPhotoLabels[id]||'In-raid view '+(photos.length+1),source:locationMedia[id].credit});
  function selectPhoto(index){
   const photo=photos[index];$('location-image').src=photo.url;$('location-image').alt=a.title+' · '+photo.label;
   $('photo-credit').replaceChildren(...(photo.source?[credit(photo.source,'Photo and credits')]:[]));
  }
+ $('inspect-place').querySelector('h3').textContent=photos.length===1&&activeGuide&&locationPhotoLabels[activeGuide.photos[0]]?photos[0].label:'In-raid location';
  $('inspect-place').hidden=!photos.length;
  setChoices($('photo-choice'),photos.map(p=>p.label),selectPhoto);
  if(photos.length)selectPhoto(0);
