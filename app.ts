@@ -13,7 +13,12 @@ const money = (n:number) => '₽'+Math.round(n).toLocaleString('en-US');
 const every = 30*60*1000;
 const categoryLimit=50;
 let state=bundledSnapshot, names=new Map(), groups=new Map(), mode='loot', caliber='All calibers';
-let choice=readPref('panels',['Electronics','Medical']), pinned=[], ranked={}, notes={}, busy=false, lastCheck=0;
+const lootViews=['LABS','AMMO PACKS','ALL'];
+let view=readPref('view','LABS'), category=readPref('all-category','All');
+if(!lootViews.includes(view))view='LABS';
+const hiddenIds=new Set(readPref('hidden-labs',[]));
+let showHidden=false;
+let pinned=[], ranked={}, notes={}, busy=false, lastCheck=0;
 const colors=['#a77470','#c18c70','#d3a36f','#d2b775','#bfc68a','#99c691','#83c6ac'];
 const weaponTypes=new Set(['Assault rifles','Assault carbines','Bolt-action rifles','Grenade launchers','Marksman rifles','Melee weapons','Pistols','Shotguns','Submachine guns']);
 const keyFilters=new Set(['Electronic keys','Mechanical keys','Customs','Factory','Ground Zero','Icebreaker','Interchange','Lighthouse','Reserve','Shoreline','Streets of Tarkov','Terminal','The Lab','The Labyrinth','Woods']);
@@ -37,6 +42,7 @@ function indexCatalog(){
     if(item.groups.some(g=>medicalTypes.has(g)))itemGroups.add('Medical');
     for(const g of itemGroups){if(!groups.has(g))groups.set(g,[]);groups.get(g).push(item);}
   }
+  groups.set('LABS',state.items.filter(item=>item.value>0 && !item.caliber && labsPool.has(item.id)));
   for(const g of ['Ammunition'])groups.get(g)?.sort((a,b)=>b.value-a.value || a.name.localeCompare(b.name));
 }
 function icon(item){
@@ -68,14 +74,15 @@ function card(item,rank){
   const el=node('button','card'+(item.caliber?' ammo':''));el.title=item.name+' · '+details(item);el.onclick=()=>{openFinder();addPick(item.id);};
   const well=node('div','well');well.append(icon(item),node('span','rank',String(rank).padStart(2,'0')));
   if(!item.allowed)well.append(restrictionBadge());
+  const count=item.allowed && item.flea && item.lastOfferCount>0 ? ' · '+item.lastOfferCount+(item.lastOfferCount===1?' offer':' offers') : '';
   const info=node('div','info');info.append(node('span','short',item.short),node('span','name',item.name));
   if(item.caliber){
     info.append(node('span','stats','DMG '+(item.projectiles>1?item.projectiles+'×':'')+item.damage+'     PEN '+item.pen),
       line(armor(item),node('span','mini','CLASS 1–6')),
-      line(node('span','mini',item.buyer+' · '+item.stack+' rds'),node('span','amount',money(item.value))));
+      line(node('span','mini',item.buyer+' · '+item.stack+' rds'+count),node('span','amount',money(item.value))));
   }else{
     info.append(line(node('span','mini','₽ / SQUARE'),node('span','amount',money(item.unit))),
-      line(node('span','',item.buyer+' · '+item.dim.join('×')),node('span','',money(item.value)+' total'),'total'));
+      line(node('span','',item.buyer+' · '+item.dim.join('×')+count),node('span','',money(item.value)+' total'),'total'));
   }
   el.append(well,info);return el;
 }
@@ -98,15 +105,47 @@ function ticker(list, fallback){
   return wrap;
 }
 function categoryLabel(group){return group==='Others'?'Posters':group;}
-function panel(title,options,items,offset,change,marketNotes,fallback){
-  const section=node('section','panel'),bar=node('div','panelbar'),select=node('select');
-  select.setAttribute('aria-label',mode==='ammo'?'Caliber':'Loot category');
-  for(const group of options){const opt=node('option','',categoryLabel(group));opt.value=group;opt.selected=group===title;select.append(opt);}
-  select.onchange=()=>change(select.value);
-  bar.append(node('span','lamp'),select,node('span','lamp'),ticker(marketNotes,fallback));section.append(bar);
-  const grid=node('div','items');grid.tabIndex=0;grid.setAttribute('aria-label',categoryLabel(title)+' ranked items');section.append(grid);
+function selector(label, options, value, change){
+  const select=node('select');
+  select.setAttribute('aria-label',label);
+  for(const group of options){
+    const opt=node('option','',categoryLabel(group));opt.value=group;select.append(opt);
+  }
+  select.value=value;
+  select.onchange=()=>{change(select.value);$('board').replaceChildren();render();};
+  return select;
+}
+function hiddenControl(label,action){
+  const button=node('button','hidden-control',label);button.onclick=action;return button;
+}
+function labCard(item,rank){
+  const wrap=node('div','lab-card'),isHidden=hiddenIds.has(item.id);
+  const button=hiddenControl(isHidden?'↶':'×',()=>{
+    if(isHidden)hiddenIds.delete(item.id);else hiddenIds.add(item.id);
+    savePref('hidden-labs',[...hiddenIds]);render();
+  });
+  button.title=(isHidden?'Restore ':'Hide ')+item.name;
+  button.setAttribute('aria-label',button.title);
+  wrap.append(card(item,rank),button);return wrap;
+}
+function panel(title,options,items,change,marketNotes,fallback,categories=[]){
+  const section=node('section','panel'),bar=node('div','panelbar');
+  const labs=mode==='loot' && title==='LABS';
+  bar.append(node('span','lamp'),selector(mode==='ammo'?'Caliber':'Loot view',options,title,change));
+  if(categories.length)bar.append(selector('All loot categories',categories,category,next=>{
+    category=next;savePref('all-category',next);
+  }));
+  if(labs && hiddenIds.size){
+    const toggle=hiddenControl('Show hidden ('+hiddenIds.size+')',()=>{showHidden=!showHidden;render();});
+    toggle.setAttribute('aria-pressed',String(showHidden));bar.append(toggle);
+    if(showHidden)bar.append(hiddenControl('Reset',()=>{hiddenIds.clear();savePref('hidden-labs',[]);showHidden=false;render();}));
+  }
+  bar.append(node('span','lamp'),ticker(marketNotes,fallback));section.append(bar);
+  const grid=node('div','items');grid.tabIndex=0;grid.setAttribute('aria-label',title+' ranked items');section.append(grid);
+  // Add subsequent batches as the player scrolls through the full catalog.
   let shown=0;
-  const more=()=>{const end=Math.min(shown+24,items.length);for(;shown<end;shown++)grid.append(card(items[shown],offset+shown+1));};
+  const more=()=>{const end=Math.min(shown+60,items.length);for(;shown<end;shown++)
+    grid.append(labs?labCard(items[shown],shown+1):card(items[shown],shown+1));};
   more();grid.onscroll=()=>{if(grid.scrollTop+grid.clientHeight>=grid.scrollHeight-grid.clientHeight)more();};
   if(!items.length)grid.append(node('p','missing','No priced items.'));
   return section;
@@ -133,24 +172,21 @@ function render(){
   if(mode==='loot'){
     const hiddenLootGroups=new Set([...partTypes,...weaponTypes,...keyFilters,...sightTypes,...medicalTypes,...omittedLootTypes,'Ammo','Ammunition',...(groups.get('Ammunition') || []).map(item=>item.caliber)]);
     const categories=[...groups.keys()].filter(name=>name!=='All' && !hiddenLootGroups.has(name));
-    const options=['All',...categories.sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)))];
-    choice=choice.map(name=>weaponTypes.has(name)?'Weapons':partTypes.has(name)?'Weapon parts & mods':keyFilters.has(name)?'Keys':sightTypes.has(name)?'Sights':medicalTypes.has(name)?'Medical':name);
-    choice=choice.map((name,i)=>options.includes(name)?name:
-      [i?'Medical':'Electronics',i?'Electronics':'Medical','Valuables',...options].find(g=>options.includes(g) && g!==choice[1-i]));
-    if(choice[0]===choice[1])choice[1]=options.find(g=>g!==choice[0]);
-    savePref('panels',choice);
-    choice.forEach((name,i)=>{
-      board.append(panel(name,options,(groups.get(name)||[]).slice(0,categoryLimit),0,next=>{
-        const other=1-i;if(choice[other]===next)choice[other]=name;
-        choice[i]=next;savePref('panels',choice);board.replaceChildren();render();
-      },notes[name],label));
-    });
+    const allCategories=['All',...categories.filter(name=>name!=='LABS').sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b)))];
+    if(!allCategories.includes(category))category='All';
+    const group=view==='LABS'?'LABS':view==='AMMO PACKS'?'Ammo packs':category;
+    let items=groups.get(group)||[];
+    if(view==='LABS'){
+      if(showHidden && hiddenIds.size)items=items.filter(item=>hiddenIds.has(item.id));
+      else{showHidden=false;items=items.filter(item=>!hiddenIds.has(item.id)).slice(0,categoryLimit);}
+    }
+    board.append(panel(view,lootViews,items,next=>{view=next;showHidden=false;savePref('view',view);},
+      notes[group],label,view==='ALL'?allCategories:[]));
   }else{
     const rounds=groups.get('Ammunition')||[], options=['All calibers',...new Set(rounds.map(i=>i.caliber).sort())];
     const list=caliber==='All calibers'?rounds.slice(0,20):rounds.filter(i=>i.caliber===caliber).slice(0,categoryLimit);
-    const half=Math.ceil(list.length/2);
-    for(const i of [0,1])board.append(panel(caliber,options,i?list.slice(half):list.slice(0,half),i*half,next=>{caliber=next;board.replaceChildren();render();},
-      [],caliber==='All calibers'?'Top 20 · full-stack value':list.length+' rounds · full-stack value'));
+    board.append(panel(caliber,options,list,next=>{caliber=next;},[],
+      caliber==='All calibers'?'Top 20 · full-stack value':list.length+' rounds · full-stack value'));
   }
   board.querySelectorAll('.items').forEach((e,i)=>{e.scrollTop=scroll[i]||0;});
 }
