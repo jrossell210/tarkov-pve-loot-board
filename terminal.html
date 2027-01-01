@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal map · Loot Board</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d252b;color:white;font:15px system-ui}main{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}main:active{cursor:grabbing}img{position:absolute;transform-origin:0 0;user-select:none;pointer-events:none}nav{position:fixed;bottom:12px;left:12px;display:flex;gap:4px;background:#172026;padding:5px;border-radius:8px}button{font:inherit;color:white;background:#34414b;border:0;border-radius:4px;min-width:40px;height:36px;cursor:pointer}
+</style>
+<main aria-label="Terminal map. Scroll to zoom and drag to pan."><img id="map" src="assets/terminal-re3mr.png" alt="Terminal map by re3mr showing buildings, objectives and extraction"></main>
+<nav aria-label="Map controls"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit map</button><button id="plus" aria-label="Zoom in">+</button></nav>
+<script>
+const map=document.querySelector('#map'), view=document.querySelector('main');
+let scale=1,x=0,y=0,drag=null;
+function fitScale(){return Math.min(innerWidth/map.naturalWidth,innerHeight/map.naturalHeight)}
+function draw(){
+  const w=map.naturalWidth*scale,h=map.naturalHeight*scale;
+  x=w<=innerWidth?(innerWidth-w)/2:Math.max(innerWidth-w,Math.min(0,x));
+  y=h<=innerHeight?(innerHeight-h)/2:Math.max(innerHeight-h,Math.min(0,y));
+  map.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+}
+function fit(){if(map.naturalWidth){scale=fitScale();draw()}}
+function zoom(factor,cx,cy){
+  if(!map.naturalWidth)return;
+  const next=Math.max(fitScale(),Math.min(Math.max(3,fitScale()*4),scale*factor));
+  x=cx-(cx-x)*next/scale;y=cy-(cy-y)*next/scale;scale=next;draw();
+}
+view.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+  zoom(Math.exp(-Math.max(-160,Math.min(160,delta))*.001),e.clientX,e.clientY);
+},{passive:false});
+view.onpointerdown=e=>{if(e.button!==0)return;view.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+view.onpointermove=e=>{if(!drag)return;x+=e.clientX-drag[0];y+=e.clientY-drag[1];drag=[e.clientX,e.clientY];draw()};
+view.onlostpointercapture=()=>drag=null;
+document.querySelector('#fit').onclick=fit;
+document.querySelector('#plus').onclick=()=>zoom(1.15,innerWidth/2,innerHeight/2);
+document.querySelector('#minus').onclick=()=>zoom(1/1.15,innerWidth/2,innerHeight/2);
+map.onload=fit;window.onresize=fit;fit();
+</script></html>
