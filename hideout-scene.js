@@ -319,7 +319,7 @@
   }
   const boundary=enclosure();
   const lightSpecs=[['hall',-2,-2.7],['fabrication',-8,-2.15],['fabrication',3.2,1.95],
-    ['range',2,-3.8],['living',-4,-2.7],['living',6.6,2.8],['plant',-.8,-2.9],
+    ['range',2,-3.8],['living',-4,-2.7],['living',6.6,2.8],['plant',-2.22,1.60],
     ['gate',1.55,1.8],['ramp',1.35,.8],['vault',-4.6,-3.45],['vault',5.8,3.7]];
   const fixtures=lightSpecs.map(([id,u,v])=>({...world(area[id],u,v),room:id}));
   // Floor-mounted service floods, one battery marker, and independent candle cups.
@@ -328,6 +328,7 @@
   const standHeight=i=>i===0?.10:i%3===0?.82:.32;
   function fixtureAim(i){
     if(i===0)return [-.10,.14,-.985];
+    if(i===6)return [-.43,.12,.89];
     const [id,,v]=lightSpecs[i],r=area[id],s=Math.sign(v);
     const u=i%2?.57:-.57,across=s*.80;
     return [u*r.cs-across*r.sn,.38,u*r.sn+across*r.cs];
@@ -432,7 +433,24 @@
           }
         }else if(r.id==='plant'){
           for(let j=0;j<2;j++){tube(-3+j*1.25,.04,2.2,.45,1.53,'#576d68',14);tube(-3+j*1.25,1.57,2.2,.45,.24,'#798780',14,.24);}
-          box(-2.4,1.85,2.2,1.53,.1,.1,'#87745f');
+          // Loop the return manifold over both vessels. The inspection light rakes
+          // the fittings, valve spokes and cooling ribs from below.
+          const pipe=(a,b,r=.048,mat=steel)=>mesh.conduit(a,b,r,mat,12);
+          pipe([-3,1.79,2.2],[-3,2.06,2.2]);pipe([-3,2.06,2.2],[-1.75,2.06,2.2]);
+          pipe([-1.75,2.06,2.2],[-1.75,1.79,2.2]);
+          for(const x of [-3,-1.75]){
+            for(const y of [.19,.78,1.39])tube(x,y,2.2,.465,.033,steel,32);
+            pipe([x,.85,2.02],[x,.85,1.49],.073);
+            pipe([x,.85,1.80],[x,.85,1.73],.122);
+            for(let k=0;k<12;k++){
+              const a=k*Math.PI/6,b=(k+1)*Math.PI/6;
+              const rim=t=>[x+.17*Math.cos(t),.85+.17*Math.sin(t),1.46];
+              pipe(rim(a),rim(b),.015,brass);
+              if(k%3===0)pipe([x,.85,1.46],rim(a),.009,steel);
+            }
+          }
+          pipe([-2.97,.20,2.2],[-2.97,.20,1.62],.067);
+          pipe([-2.97,.20,1.62],[-1.61,.20,1.62],.067);
         }else if(r.id==='hall'){
           for(const dx of [-2.75,2.75]){box(dx,3.55,0,.32,.25,7.4,steel,4);box(dx,3.79,0,.62,.07,7.45,dark,4);}
           box(0,.026,1.15,3.2,.028,1.22,'#393f3b');
@@ -614,8 +632,16 @@
             tube(-1.25,r.h-.49,.84,.042,.07,'#f2a04d',8,.046,5);
           }
         }else if(index===6){
-          tube(0,0,0,.09,.13,'#393e37');
-          tube(0,.13,0,.046,.25,'#8ae67c',10,.042,5);
+          // A portable shielded inspection lamp lies beside the pump.
+          const rod=(a,b,r,c)=>mesh.conduit(a,b,r,c,12);
+          for(const x of [-.17,.17]){
+            rod([x,.05,-.14],[x,.05,.17],.024,dark);
+            rod([x,.05,-.04],[x,.24,-.04],.018,steel);
+            rod([x,.25,-.07],[x,.25,.045],.115,shell);
+          }
+          rod([-.16,.25,-.075],[.16,.25,-.075],.09,dark);
+          box(0,.19,-.01,.32,.13,.055,'#a6f592',5);
+          for(const x of [-.12,-.04,.04,.12])rod([x,.18,.045],[x,.33,.045],.007,steel);
         }else{
           // A patched ammunition tin supports the drip tray; folded seams and spring
           // latches remain visible from either side of the candle.
@@ -800,7 +826,7 @@
       }
       float lampEnergy(float id,float seed){
         if(lightMode<1.5){
-          if(id==6.)return 2.75;
+          if(id==6.)return 4.6;
           if(id==0.)return 27.;
           if(flood(id))return 15.+8.*seed;
           return lightMode<.5?.075:2.85+seed*1.3;
@@ -816,6 +842,9 @@
         if(lightMode<1.5&&flood(id)){
           float beam=dot(-l,normalize(aim(id)));
           falloff*=.022+.978*smoothstep(id==0.?.58:.41,.94,beam);
+        }else if(lightMode<1.5&&id==6.){
+          float beam=dot(-l,normalize(aim(id)));
+          falloff*=mix(.07,1.,smoothstep(-.22,.84,beam))*(1.-smoothstep(.65,2.85,d));
         }else if(lightMode>=1.5){
           falloff*=.18+.82*smoothstep(-.25,.88,l.y);
         }
@@ -970,10 +999,11 @@
       [[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]
     ];
     const lightsByMode=Array.from({length:5},(_,mode)=>new Float32Array(fixtures.flatMap((f,i)=>{
-      const r=area[f.room],low=standHeight(i)+(workLights.has(i)?.13:.22);
+      const r=area[f.room],low=i===6?.29:standHeight(i)+(workLights.has(i)?.13:.22);
       const y=deckHeight(f.z)+(mode>=2?r.h-.80:low)+(mode===3?.60:0);
       const seed=Math.min(.99,(i*37+17)%101/100);
-      return [f.x+(mode===3?.65*r.cs:0),y,f.z+(mode===3?.65*r.sn:0),i+seed];
+      const lensOffset=i===6&&mode<2?.10:0;
+      return [f.x+(mode===3?.65*r.cs:0)-lensOffset*r.sn,y,f.z+(mode===3?.65*r.sn:0)+lensOffset*r.cs,i+seed];
     })));
     function bakeShadows(mode){
       const key=fieldKey+'|'+mode;
@@ -1321,6 +1351,8 @@
       requestDraw();
     }
     function captureMouse(){
+      // Background visual checks must never confine the interactive desktop cursor.
+      if(navigator.webdriver || document.hidden || !document.hasFocus())return;
       if(!matchMedia('(pointer:fine)').matches || !canvas.requestPointerLock)return;
       try{const pending=canvas.requestPointerLock();pending?.catch(()=>{});}catch{}
     }
