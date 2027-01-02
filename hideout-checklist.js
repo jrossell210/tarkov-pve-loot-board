@@ -99,22 +99,7 @@ async function start() {
     try {localStorage.setItem(storageKey, JSON.stringify(state));}
     catch {el('status').textContent = 'Progress is available for this visit. Browser storage is full or disabled.';}
   }
-  function gallery() {
-    const list = el('gallery');
-    if (!list.childElementCount) {
-      for (const station of stations) {
-        const choice = button('', () => openStation(station.id), 'station-choice');
-        choice.dataset.station = station.id;
-        choice.append(node('span',station.name),node('small'));
-        list.append(choice);
-      }
-    }
-    for (const choice of list.children) {
-      const station = byId.get(choice.dataset.station);
-      choice.lastElementChild.textContent = labelFor(station);
-      choice.dataset.status = state.status[station.id];
-    }
-  }
+  let previewLighting = null;
   function updateWorld() {
     state.status = {};
     for (const station of stations) {
@@ -124,16 +109,16 @@ async function start() {
       state.status[station.id] = status;
     }
     controls?.update();
-    scene?.update(state);
-    gallery();
+    scene?.update(previewLighting ? {...state, lighting:previewLighting} : state);
   }
   function setMode(value) {
     mode = value;
+    document.body.dataset.mode = mode;
     scene?.setMode(mode);
     el('walk').textContent = mode === 'walk' ? 'Return to overview' : 'Enter hideout';
     el('walk').setAttribute('aria-pressed', mode === 'walk');
     el('mode-hint').textContent = mode === 'walk'
-      ? 'WASD to move · Mouse or ← → to turn · E to interact · Esc for overview'
+      ? 'WASD to move · Mouse or ← → to turn · E to interact · L for list · Esc for overview'
       : 'WASD to pan · Scroll to zoom · Select a station';
   }
   function openStation(id) {
@@ -154,7 +139,8 @@ async function start() {
   });
   el('walk').onclick = () => setMode(mode === 'walk' ? 'overview' : 'walk');
   function showView(shopping) {
-    if (shopping) setMode('overview');
+    if (shopping) { controls?.closeRoomPreview(); setMode('overview'); }
+    document.body.dataset.view = shopping ? 'shopping' : 'scene';
     el('catalog').hidden = shopping;
     el('basket').hidden = !shopping;
     el('browse').setAttribute('aria-pressed', !shopping);
@@ -163,6 +149,15 @@ async function start() {
   }
   el('browse').onclick = () => showView(false);
   el('shopping').onclick = () => showView(true);
+  el('shopping').title = 'My shopping list (L)';
+  el('shopping').setAttribute('aria-keyshortcuts','L');
+  document.addEventListener('keydown', event => {
+    if (event.key.toLowerCase() !== 'l' || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+        panel.open || event.target.closest('input, textarea, select, [contenteditable=true]')) return;
+    event.preventDefault();
+    showView(el('basket').hidden);
+    (el('basket').hidden ? el('shopping') : el('browse')).focus();
+  });
 
   function benefits(detail, stage) {
     if (!stage) return;
@@ -414,7 +409,11 @@ async function start() {
     open:openStation,
     exit:() => {if (!panel.open) setMode('overview');}
   });
-  controls = window.createHideoutControls(el('toolbar'), stations, state, () => {updateWorld(); save();});
+  controls = window.createHideoutControls(el('toolbar'), stations, state, () => {updateWorld(); save();}, {
+    enterRoomPreview(surface, station) { scene.previewFinish(surface, station); requestAnimationFrame(scene.resize); },
+    exitRoomPreview() { scene.endFinishPreview(); requestAnimationFrame(scene.resize); },
+    setPreviewLighting(value) { previewLighting = value; scene.update(value ? {...state,lighting:value} : state); }
+  });
   setMode('overview');
   showView(false);
   renderShopping();

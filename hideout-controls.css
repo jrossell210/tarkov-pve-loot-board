@@ -125,3 +125,37 @@
 .hc-reference-section{margin:16px 0 0;padding:12px;border:1px solid var(--hc-line);border-radius:4px;background:#1b211e}
 .hc-reference-section summary{font:600 14px/1.3 system-ui,sans-serif;color:var(--hc-muted)}
 .hc-reference-section[open] summary{margin-bottom:12px}
+/* The live room occupies the flexible column; the inspector scrolls independently. */
+.hc-dialog[hidden],.hc-room-toggle[hidden]{display:none!important}
+.hc-editing:not(.hc-room-only){display:grid;grid-template-columns:minmax(0,1fr) clamp(295px,27vw,390px)}
+.hc-editing .hc-dialog{
+  display:flex;flex-direction:column;position:relative;inset:auto;z-index:4;
+  align-self:stretch;width:100%;height:100%;min-height:0;max-height:none;
+  margin:0;border:0;border-left:1px solid #4f5c50;border-radius:0 6px 0 0;
+  overflow:hidden;box-shadow:none;background:#1c2420
+}
+.hc-editing #overview{min-width:0}
+.hc-dialog-head{padding:13px 14px 8px}
+.hc-dialog h2{font-size:20px}
+.hc-dialog .hc-content{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;scrollbar-gutter:stable}
+.hc-dialog .hc-tabs{gap:0;padding:0 5px}
+.hc-dialog .hc-tab{flex:1;gap:3px;padding:4px 1px;font-size:12px}
+.hc-preview-tools{display:flex;align-items:end;gap:8px;padding:0 12px 8px}
+.hc-preview-tools .hc-field{flex:1;min-width:0;font-size:11px}
+.hc-preview-tools select{padding:5px;font-size:12px}
+.hc-show-room,.hc-room-toggle{padding:7px 9px;border:1px solid #8b947c;color:#e3e9d5;background:#303c31;border-radius:4px;cursor:pointer}
+.hc-room-toggle{display:inline-flex;align-items:center;gap:7px;position:absolute;bottom:12px;right:12px;z-index:5;min-height:40px}
+.hc-room-toggle svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none}
+.hc-room-toggle:focus-visible{outline:2px solid #edbe78;outline-offset:2px}
+.hc-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hc-choice-name{padding:5px;font-size:11px}
+@media(max-width:740px){
+  .hc-editing:not(.hc-room-only){display:block}
+  .hc-editing .hc-dialog{position:absolute;inset:auto 0 0;max-height:72%;height:440px;border:0;border-top:1px solid #718075;border-radius:0}
+  .hc-preview-tools{padding-bottom:5px}
+  .hc-dialog h2{font-size:17px}
+  .hc-dialog .hc-dialog-head{padding:8px 11px 5px}
+  .hc-dialog .hc-tab svg{width:14px;height:14px}
+  .hc-dialog .hc-content{padding:8px}
+  .hc-dialog .hc-choices{grid-template-columns:repeat(auto-fill,minmax(65px,1fr))}
+}

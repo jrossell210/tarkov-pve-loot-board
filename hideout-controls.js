@@ -54,7 +54,7 @@
     btn.addEventListener('click',action);
     return btn;
   }
-  window.createHideoutControls=function(container,stations,state,onChange) {
+  window.createHideoutControls=function(container,stations,state,onChange,preview={}) {
     const levels=()=>state.built || {};
     const canLight=option=>!option.station || Number(levels()[option.station] || 0)>=option.level;
     state.finishes ||= {};
@@ -103,39 +103,91 @@
       b.append(lightIcon,name,lock);lightMenu.append(b);
       return b;
     });
-    const dialog=element('dialog','hc-dialog');
+    const shell=container.closest('.scene-shell') || container.parentElement;
+    const dialog=element('aside','hc-dialog');
+    dialog.hidden=true;
     dialog.setAttribute('aria-labelledby','hc-heading');
-    document.body.append(dialog);
-    const edit=tool('Customize','finishes',()=>{
+    shell.append(dialog);
+    let comparing=false, roomOnly=false;
+    function showInspector(visible){
+      roomOnly=!visible;
+      dialog.hidden=!visible;
+      shell.classList.toggle('hc-room-only',roomOnly);
+      roomToggle.hidden=visible;
+      if(visible) title.focus({preventScroll:true});
+      else roomToggle.focus({preventScroll:true});
+    }
+    function closeRoomPreview(){
+      if(!comparing)return false;
+      comparing=false;roomOnly=false;dialog.hidden=true;roomToggle.hidden=true;
+      shell.classList.remove('hc-editing','hc-room-only');
+      preview.setPreviewLighting?.(null);
+      preview.exitRoomPreview?.();
+      edit.focus({preventScroll:true});
+      return true;
+    }
+    function enterRoom(){
+      if(!levels()[bay.id]){bay=bays.find(place=>levels()[place.id]>0) || bays[0];slot=0;}
       setExpanded(false);
-      if(!levels()[bay.id]) {bay=bays.find(place=>levels()[place.id]>0) || bays[0];slot=0;}
-      renderEditor();dialog.showModal();
+      if(!comparing){
+        comparing=true;shell.classList.add('hc-editing');
+        // Give new hideouts a lit material inspection without changing owned station levels.
+        previewLamp.value=state.lighting==='off'?'tubes':'installed';
+        preview.setPreviewLighting?.(previewLamp.value==='installed'?null:previewLamp.value);
+      }
+      renderEditor();showInspector(true);
+      preview.enterRoomPreview?.(tab,tab==='posters'?bay.id:null);
       if(!catalog && !loading) loadCatalog();
-    });
+    }
+    const edit=tool('Customize','finishes',enterRoom);
+    edit.title='Compare finishes in the room';
     dock.append(night,lightWrap,edit);
-    const title=element('h2','','Customize hideout');title.id='hc-heading';
+    const roomToggle=button('hc-room-toggle','Compare finishes',()=>{
+      showInspector(true);preview.enterRoomPreview?.(tab,tab==='posters'?bay.id:null);
+    });
+    roomToggle.append(icon('finishes'),element('span','','Compare finishes'));
+    roomToggle.hidden=true;shell.append(roomToggle);
+    const title=element('h2','','Compare finishes');title.id='hc-heading';title.tabIndex=-1;
     const heading=element('div','hc-dialog-head');
-    const close=button('hc-close','Close customization',()=>dialog.close());
-    close.append(icon('close'));heading.append(title,close);
+    const close=button('hc-close','Close customization',closeRoomPreview);
+    close.title='Close customization';close.append(icon('close'));heading.append(title,close);
+    const toolsRow=element('div','hc-preview-tools');
+    const lightField=element('label','hc-field','Preview lighting');
+    const previewLamp=element('select');previewLamp.setAttribute('aria-label','Preview lighting');
+    function labelLights(){
+      const installed=lighting.find(lamp=>lamp.id===state.lighting);
+      const value=previewLamp.value || 'installed';
+      previewLamp.replaceChildren(new Option('Installed · '+(installed?.name || 'Lights off'),'installed'));
+      for(const lamp of lighting)previewLamp.add(new Option(lamp.name+' · Preview',lamp.id));
+      previewLamp.value=value;
+    }
+    labelLights();
+    previewLamp.onchange=()=>{
+      preview.setPreviewLighting?.(previewLamp.value==='installed'?null:previewLamp.value);
+    };
+    lightField.append(previewLamp);
+    const roomButton=button('hc-show-room','View in room',()=>showInspector(false));
+    roomButton.textContent='View in room';toolsRow.append(lightField,roomButton);
     const tabs=element('div','hc-tabs');
     tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Customization category');
     const tabButtons={};
     for(const [id,label] of Object.entries(tabNames)){
-      const btn=button('hc-tab',label,()=>{tab=id;renderEditor();});
+      const btn=button('hc-tab',label,()=>{
+        tab=id;renderEditor();
+        preview.enterRoomPreview?.(tab,tab==='posters'?bay.id:null);
+      });
       btn.append(icon(id),element('span','',label));tabs.append(btn);tabButtons[id]=btn;
     }
     const content=element('div','hc-content');
-    dialog.append(heading,tabs,content);
-    dialog.addEventListener('click',e=>{
-      if(e.target!==dialog)return;
-      const r=dialog.getBoundingClientRect();
-      if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)dialog.close();
-    });
-    dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
-    dialog.addEventListener('close',()=>edit.focus({preventScroll:true}));
+    dialog.append(heading,toolsRow,tabs,content);
+    window.addEventListener('keydown',e=>{
+      if(e.key!=='Escape' || !comparing || document.querySelector('dialog[open]'))return;
+      if(e.target?.matches?.('select:open'))return;
+      e.preventDefault();e.stopImmediatePropagation();closeRoomPreview();
+    },true);
     async function loadCatalog(){
       loading=true;failed=false;
-      if(dialog.open) renderEditor();
+      if(comparing && !roomOnly) renderEditor();
       try{
         const response=await fetch('assets/hideout-finishes.json');
         if(!response.ok) throw new Error('Catalog unavailable');
@@ -158,7 +210,7 @@
         failed=true;
       }finally{
         loading=false;
-        if(dialog.open) renderEditor();
+        if(comparing && !roomOnly) renderEditor();
       }
     }
     function originalFinish(group){
@@ -239,7 +291,7 @@
         const used=(state.posters[place.id]||[]).filter(Boolean).length;
         select.add(new Option(place.name+' · '+used+'/'+place.slots+(levels()[place.id]?'':' · Locked'),place.id,false,place.id===bay.id));
       }
-      select.onchange=()=>{bay=bays.find(place=>place.id===select.value);slot=0;renderEditor();content.querySelector('select').focus();};
+      select.onchange=()=>{bay=bays.find(place=>place.id===select.value);slot=0;renderEditor();preview.enterRoomPreview?.(tab,bay.id);content.querySelector('select').focus();};
       stationLabel.append(select);fields.append(stationLabel);
       const slotLabel=element('label','hc-field','Poster slot');
       const slotSelect=element('select');slotSelect.setAttribute('aria-label','Poster slot');
@@ -279,6 +331,7 @@
         state.lighting='off';
         onChange();
       }
+      if(comparing && previewLamp.options[0].textContent!=='Installed · '+(lighting.find(lamp=>lamp.id===state.lighting)?.name || 'Lights off')) labelLights();
       night.setAttribute('aria-pressed',String(!!state.night));
       night.title=state.night?'Disable night vision':'Enable night vision';
       lightTrigger.title='Lighting · '+(lighting.find(option=>option.id===state.lighting)?.name || 'Lights off');
@@ -294,6 +347,6 @@
     if(!lighting.some(option=>option.id===state.lighting && canLight(option)))state.lighting='off';
     update();
     loadCatalog();
-    return {update};
+    return {update,closeRoomPreview};
   };
 })();

@@ -73,3 +73,21 @@ footer{margin:16px 0}footer span{margin-inline:8px}
 .bunker-viewport[data-panorama=true] .bunker-pin>svg{opacity:0}
 .bunker-viewport[data-panorama=true] .bunker-pin em{bottom:-2px;right:-4px}
 .bunker-viewport[data-panorama=true] .bunker-pin:hover,.bunker-viewport[data-panorama=true] .bunker-pin:focus-visible{outline:1px solid #d7c69c;box-shadow:0 0 12px #d7c69c77}
+
+/* Use the whole browser window as the hideout stage. */
+body[data-view=scene]{overflow:hidden;background:#060807}
+body[data-view=scene] main{max-width:none;margin:0;padding:0}
+body[data-view=scene] #catalog,body[data-view=scene] .scene-shell{position:fixed;inset:0;margin:0;border:0;border-radius:0}
+body[data-view=scene] #overview{width:100%;height:100vh;height:100dvh;min-width:0;border-radius:0}
+body[data-view=scene] .mast{position:fixed;z-index:5;inset:12px 14px auto auto;margin:0;gap:8px}
+body[data-view=scene] .mast h1,body[data-view=scene] .mast #browse,body[data-view=scene] footer{display:none}
+body[data-view=scene] .identity a{background:#101715e8;border-radius:4px;padding:8px}
+body[data-view=scene] .scene-foot{position:fixed;z-index:3;bottom:max(14px,env(safe-area-inset-bottom));left:14px;background:#0d1411db;border:1px solid #48534b;border-radius:5px;padding:5px 9px;max-width:calc(100vw - 120px)}
+body[data-view=scene]:has(.hc-editing) .mast,body[data-view=scene]:has(.hc-editing) .scene-foot{visibility:hidden}
+@media(max-width:700px){body[data-view=scene] #mode-hint,body[data-view=scene] .identity{display:none}body[data-view=scene] .mast{right:8px;top:8px}body[data-view=scene] .scene-foot{bottom:12px;left:8px}}
+body[data-view=shopping] main{width:100%;max-width:none;min-height:100dvh;padding:clamp(12px,2vw,28px)}
+body[data-view=shopping] #basket{max-width:none;min-height:calc(100dvh - 135px)}
+
+.bunker-viewport[data-panorama=true] .planner-pin{width:clamp(19px,2.1vw,30px);height:clamp(19px,2.1vw,30px);min-width:0;min-height:0;background:#131713ec;color:#dfd9c4;border:1px solid #71644d;border-radius:33%;box-shadow:0 1px 6px #000;padding:3px}
+.bunker-viewport[data-panorama=true] .planner-pin>svg{opacity:1}
+body[data-view=scene] .bunker-interact{bottom:70px}
