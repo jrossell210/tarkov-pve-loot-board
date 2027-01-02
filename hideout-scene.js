@@ -22,16 +22,18 @@
   const rubbleHeights=atob('fH6CgImPeXh6f3iJfoN7gJefh4GBlq+ZeIqLmIt4c3SBeW2Cm4OPiIeSipKbjIKBfYWPdW5xcHiLg3eAcXuFgoaPjX+BnbCmqJ+Ng4OEeXtwfnhtcXqZpIeBh4mQjHt7b3l6hmVaZ3SCc3Vybmd+g5aQf5CRiqSystDDnX96gXl2goFoaHSFlIp7gH+Ggnd0dXyJlHRdZ4x9c3p9gWR2mcSeoal3cZC8rpOtln99gXd1b2dra4GEmqmBfotuc3Zrf4uTeWpda5mTdHiNiHGAnq2auKJyg4B2kXJffXBmgYhsXFxzgnWHwJaCZGNMZ3NtcW1iWndSa4WLiIWPfXqEenSTp+qxfGFPkJRoY1lcdYh8XVZ8kGaRpo1kWF9XW3FyZ1l0YmRTaYCMjoFvdo6ShMCtlMKilJd5fHBwW0lzh2VcVlRjeIR9bIJrf39gbXdxa19cXVRdanWDhH5ycXyMi8Kcj4F6goqdj5eQaFhccl9PUk9WbIKFcW98h3xnaGdxa2lVbF9fb3OAmH14bnF6g3yTmGh+ioOMn5ODel9ef3FYVl5xbGSFfXBzdnd5a2lqbmdXWExsbnB8lZCFfIqJjZWNgnmRfINwlIWGcGBsVFpiZG5we3ZpbG5nbm6Cd3dydnZlRXqEanlogYp6fYSepJp/Zn+RcV+FfHV+bl5XWltcZ2d3j5B8dWVhZm9/iHJ3bGdsanSCiYd7kHBueYqUhnZ9amF4bXiHc3WBfGZgZGlta4SLl4F2ZmltbHOBjXVzYmd0cVVnc2tzhnhpbZGRk6B2cYVpbGNtaHRsc3RsYXB+e5ducHGNgmdzd3lqZGxtaYKHgW5jgZJsZ2BfcH2esKSOXXGOiGdYU2BhZ11qbGhsen1kmaqPj35kgn9ubXN0dHFylXtqkY19Z11neXSIj46glF9th3ZTWl5gcGxjcn1/eHlsgZhtdp94h3x+gHltdXRomJV6cm5qdHF3dYJyfX2JjXuGY2BPVGRZbmpcaXZrdneGbmZ9gXh9gX97dnx4hnxyh6KMc21yfnhtboaFgpJyb3uCkXdhYGdWdGBdbnN0gHOJe3V9eoR1fol/eX+AhYGOaIeEdXt8goJ4cniCkoFxc3lsb4R+emt1eY17goyEgYl6gX14f3dvf4mHgoCDgYV8bnWJoKZ+jpeBdYGNmYqBgnpod2t/kHtyb3d8eHKLmpWQgXh6fWxhdX+Kf4CBfY+NlYeQr55zh5mLhHmGjYiDkYBmZltWfHtvXmBqdH2tkml+em5re5OGfXiEeXyBgIeglINse398hHyIfpe2kX6CmJGJc2dpbmJjUWt3cH2Qf3t5c3pqcqSkeX54e4FzdoSdm4WAaXJsaWN0e5yzin+HmaKNf29zcWdTR3eOmH6DjHZ1b3htiZKJhn2Ag4N4fHh7jIGChHtbXVZri5qTnZmMl56khoZgWXNZV3tmjYx8e3Zma2Fpe356gXqBhYmAdXZ5cX2GfmFTVFZ/lZF/k5ePgoKGh2VdZmxeaXqHem14ZYJ7eH5vZ36Ad4GHiIF3aWhncHpmjGtPS190hnR0Z3Z6hnB7bmd7cGt+bHR/gpuWX4Sbo7lzcoZ0e4CDgntubWJZYV5dV1hLSG+Ab2BybWZubm+QdlVmWWNxd39rc5OOgKKfmbOLgnJqc3qIiH91dolxVWBgVE5cXWxzZF9sbHdranJzZ1hRU2CBgI+VaZycg6DEr4yAf4BoaIqRjoaBfZ+AYVlFS1JtbFlVW19YbqVzZWJchW1TVmqakYuVjJGadorIt4Rmj7WFgJqPfYaAdWxyZDl/eoeKfWpvdW5oYm1+Z1dxaGRUXXmUjo14foaAioGAiItvjpWHmKWOin1wf2Z0ZW93gbKUgFt5nXt4bWV5clNnaHJrYXOMe4Bxi3yDg4F6hKB/sLWIg4yIjJB8eHptcmpWY2VneUxpelxxaGleW15wcmxubWtfZm58e4OBd4aIoKuFlJ+Jh3t/fH99cW5ndV9ifHNueHuUfFdgYWNsX155bGB9cl1ZY3V0hoF9n5F7gXl9gIeRlpeAd3JuZ25zXmFsf355d32NiHFtYG2AbW9baW6MVlhpan10ipOJjXyEdnSAhouYqZ+EfHRxcWZcVmVtcn17f351eXl2ZmZiXWtma21wXmFsg4F0dISBiXp5dX18gpadmoGJiIV5cnFjWG9ygIh+e397dHF1a2lpcVhRW2mDg2x5jpR9cHF3eXR4iId8iJ2Zg4iSi4N3dG1gYW5qgXqIgnqAd3FsdnB7h1xUaXN1eX5+h5B4eHh1c4KVjI+AjaOcg4eKiYB5b2xyZV1td4WHgHZuY2V0fndvbWVda3p5hIF/h5iEe3x5f36Bfn+EgISHfn+GgXR3a4p/dH94coSFd21oYHV3fHl1amFdcYqWlIGXoJSUcXl6fpaTjY+NhHlwcnt7gXJxe5STfIiEeIWBdm1pcIN6hoaId2dsgZ+tlHuNlHtkbnt3eoqRj5GKg3ptcX1xc3qCeYiBdYSGfHeHgHBkamdvg5OOgnqDjI+Whnt+fXl1fH93d4KJjIuJi4CEf3pscH+Ei36FqqOehn2PenZucHV3e42VgXt6eXR8g4KIiIJ/fYF8fouPiIGIhnt5eHaIaWtysqKMqaiOcoSJl5WDfn+CeoiCeHNlVGVxeIKMioeIjIN7g4uPinyAkHh9hYp4dG5yg5mDpa1/m5qJrqmEgZSbdHeCfHtjU2ZucoKEgo6UioiDgoiCfICCh4+LeneMlHV2d3eTlZCVuJ2RmqGZmIt/kXWIfHxvZG98en6ag4eMhoWFiZGLfHuQgop+eIpzbIGLiJCai5muqp6SmKWykWOAjXyJgHhrcHdwd4CacnaIkXx3gIWGgX99jJihcHmBfYSOhpaaoaaot7iaj4+mjnZucoZ+fHmAg4B+fYJuVW6Fi393dXppe4mNkpq6h5Olm4uTf4iemqGcoLGXkYuGfYN+gYF+iYaCc5KniJKHeHd8gIWEeYFrjImKjp2toaGnl4yNg4CLjJ2afoGLi4t3hIx8gJOYkZB1ZoWTfY+NhoGFh5KDgpFvh3R+jI+Wnpyek4CB');
   function meshBuilder(materials){
     const batches = new Map(), faces = [];
-    let transform=null;
+    let transform=null,rotateNormal=null;
     function space(x,z,angle,draw){
-      const previous=transform,cs=Math.cos(angle),sn=Math.sin(angle);
+      const previous=transform,previousNormal=rotateNormal,cs=Math.cos(angle),sn=Math.sin(angle);
+      rotateNormal=([u,y,v])=>[cs*u-sn*v,y,sn*u+cs*v];
       transform=([u,y,v])=>{
         const wz=z+u*sn+v*cs;
         return [x+u*cs-v*sn,y+deckHeight(wz),wz];
       };
-      try{draw();}finally{transform=previous;}
+      try{draw();}finally{transform=previous;rotateNormal=previousNormal;}
     }
-    function face(points,color,material=0,portraitUV){
+    function face(points,color,material=0,portraitUV,normals){
+      if(normals&&rotateNormal)normals=normals.map(rotateNormal);
       if(transform)points=points.map(transform);
       const [a,b,c]=points, u=b.map((n,i)=>n-a[i]), v=c.map((n,i)=>n-a[i]);
       const normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
@@ -49,7 +51,7 @@
       });
       if(!batches.has(src))batches.set(src,[]);
       const triangles=batches.get(src);
-      for(let i=1;i<points.length-1;i++)for(const k of [0,i,i+1])triangles.push(...points[k],...normal,...tint,material,...uv[k]);
+      for(let i=1;i<points.length-1;i++)for(const k of [0,i,i+1])triangles.push(...points[k],...(normals?.[k]||normal),...tint,material,...uv[k]);
       faces.push({points,color:tint,normal,material,src,uv});
     }
     function box(x,y,z,w,h,d,color,material=0){
@@ -67,7 +69,11 @@
         let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;
         const p=[x+r*Math.cos(a),y,z+r*Math.sin(a)],q=[x+r*Math.cos(b),y,z+r*Math.sin(b)];
         const s=[x+tip*Math.cos(a),y+h,z+tip*Math.sin(a)],t=[x+tip*Math.cos(b),y+h,z+tip*Math.sin(b)];
-        face([p,s,t,q],color,material);cap.push(s);
+        const slope=(r-tip)/h,scale=Math.hypot(1,slope);
+        const side=k=>[Math.cos(k)/scale,slope/scale,Math.sin(k)/scale];
+        const repeat=Math.max(1,Math.round(Math.PI*2*r/.85));
+        const ua=i*repeat/n,ub=(i+1)*repeat/n;
+        face([p,s,t,q],color,material,[[ua,-y],[ua,-y-h],[ub,-y-h],[ub,-y]],[side(a),side(a),side(b),side(b)]);cap.push(s);
       }
       if(tip>0)face(cap.reverse(),color,material);
     }
@@ -81,7 +87,10 @@
       const ring=Array.from({length:steps+1},(_,i)=>u.map((x,k)=>r*(x*Math.cos(i/steps*Math.PI*2)+v[k]*Math.sin(i/steps*Math.PI*2))));
       for(let i=0;i<steps;i++){
         const point=(base,j)=>base.map((x,k)=>x+ring[j][k]);
-        face([point(from,i),point(from,i+1),point(to,i+1),point(to,i)],color);
+        const radial=j=>ring[j].map(value=>value/r);
+        face([point(from,i),point(from,i+1),point(to,i+1),point(to,i)],color,0,
+          [[i/steps,0],[(i+1)/steps,0],[(i+1)/steps,len],[i/steps,len]],
+          [radial(i),radial(i+1),radial(i+1),radial(i)]);
       }
     }
     // Height samples from the same two-metre Poly Haven rubble scan as the colour and normal maps.
@@ -204,7 +213,8 @@
         crate(-.73,.36,-.07,.6);break;
       case 'weapon-rack':case 'gear-rack':box(0,.1,-.45,3.7,2,.17,shell);for(let j=0;j<6;j++){box(-1.45+j*.58,.55,-.29,.09,1.35,.12,steel);box(-1.45+j*.58,.94,-.17,.29,.18,.21,brass);}break;
       case 'shooting-range':bench(2.6);for(const dx of [-1.3,0,1.3]){box(dx,.06,-.98,.1,1.85,.1,timber);box(dx,1.38,-1,.68,.94,.07,'#ccbfa2');box(dx,1.61,-.95,.34,.45,.04,'#46463a');}break;
-      case 'stash':case 'scav-case':case 'hall-of-fame':for(let j=0;j<3;j++)crate(-1.34+j*1.34,.08,0,1.25,id==='hall-of-fame'?'#866e4b':timber);crate(-.8,.99,-.04,.94);if(id==='hall-of-fame')tube(.5,1,0,.23,.69,brass,8,.34);break;
+      case 'stash':break;
+      case 'scav-case':case 'hall-of-fame':for(let j=0;j<3;j++)crate(-1.34+j*1.34,.08,0,1.25,id==='hall-of-fame'?'#866e4b':timber);crate(-.8,.99,-.04,.94);if(id==='hall-of-fame')tube(.5,1,0,.23,.69,brass,8,.34);break;
       case 'intelligence-center':bench();screen(-.62,1.18,0);screen(.65,1.18,0);box(0,1.18,.4,.8,.04,.25,steel);break;
       case 'bitcoin-farm':for(const dx of [-1,0,1]){cabinet(dx,.91,2,dark);for(let j=0;j<5;j++)box(dx-.23,.35+j*.31,.155,.15,.045,.035,'#7cba9a',5);}break;
       case 'defective-wall':{
@@ -237,7 +247,16 @@
       }
       // Additional levels expand the physical bay with storage and wired equipment.
       if(level>=2){cabinet(2.08,.65,1.42);box(0,2.27,-1.08,3.5,.09,.48,steel);crate(.92,2.36,-1.06,.4);}
-      if(level>=3){screen(-2.02,1.66,-.88,.86,.48);box(-2.03,.05,-.88,.12,1.69,.12,steel);box(0,2.79,-1.02,3.8,.08,.16,'#ece6c6',5);}
+      if(level>=3 && id!=='stash'){
+        screen(-2.02,1.66,-.88,.86,.48);
+        box(-2.03,.05,-.88,.12,1.69,.12,steel);
+        box(0,2.81,-1.02,1.56,.062,.19,steel);
+        for(const end of [-.75,.75]){
+          box(end,2.75,-1.02,.064,.064,.19,dark);
+          box(end,2.82,-1.18,.052,.058,.29,steel);
+        }
+        for(const rail of [-1.06,-.98])mesh.conduit([-.72,2.782,rail],[.72,2.782,rail],.016,'#dfd6bf',16);
+      }
       for(let n=3;n<level;n++)crate(-2.12,.09+.39*(n-3),.55,.52);
     }
     if(level>0)(posters||[]).slice(0,5).forEach((src,j)=>{
@@ -275,7 +294,7 @@
   // chosen independently so each station has a clear approach to its equipment.
   const layout=[
     ['fabrication','workbench',4.9,'back'],['fabrication','gear-rack',-1.65,'back'],['fabrication','weapon-rack',-8.35,'back'],
-    ['fabrication','intelligence-center',5.8,'front'],['fabrication','scav-case',-.95,'front'],['fabrication','stash',-8.4,'front'],
+    ['fabrication','intelligence-center',5.8,'front'],['fabrication','scav-case',-.95,'front'],['fabrication','stash',-6.95,'front'],
     ['range','shooting-range',0,'back'],
     ['living','heating',-7.7,'back'],['living','medstation',-1.5,'back'],['living','lavatory',5.0,'back'],
     ['living','nutrition-unit',-6.8,'front'],['living','rest-space',-.2,'front'],['living','library',6.6,'front'],
@@ -320,15 +339,20 @@
   const boundary=enclosure();
   const lightSpecs=[['hall',-2,-2.7],['fabrication',-8,-2.15],['fabrication',3.2,1.95],
     ['range',2,-3.8],['living',-4,-2.7],['living',6.6,2.8],['plant',-2.22,1.60],
-    ['gate',1.55,1.8],['ramp',1.35,.8],['vault',-4.6,-3.45],['vault',5.8,3.7]];
+    ['gate',.12,-.48],['ramp',1.35,.8],['vault',-4.6,-3.45],['vault',5.8,3.7]];
+  const shelfLampIndex=window.hideoutShelfLamp ? lightSpecs.length : -1;
+  if(window.hideoutShelfLamp)lightSpecs.push(['vault',window.hideoutShelfLamp.x,window.hideoutShelfLamp.z]);
+  const stashLight=lightSpecs.push(['fabrication',-7.61,2.10])-1;
   const fixtures=lightSpecs.map(([id,u,v])=>({...world(area[id],u,v),room:id}));
   // Floor-mounted service floods, one battery marker, and independent candle cups.
   // Each flood aims across its own bay; the lamp does not floodlight the entire wing.
   const workLights=new Set([0,1,3,7,9]);
   const standHeight=i=>i===0?.10:i%3===0?.82:.32;
   function fixtureAim(i){
+    if(i===stashLight)return [-.18,-.09,.98];
     if(i===0)return [-.10,.14,-.985];
     if(i===6)return [-.43,.12,.89];
+    if(i===7)return [-.86,.12,-.49];
     const [id,,v]=lightSpecs[i],r=area[id],s=Math.sign(v);
     const u=i%2?.57:-.57,across=s*.80;
     return [u*r.cs-across*r.sn,.38,u*r.sn+across*r.cs];
@@ -347,16 +371,44 @@
       box(u,h,z,.82,.35,.035,'#3d514e');
       for(let k=0;k<zoneNum;k++)box(u-.28+k*.12,h+.07,z+.022,.045,.19,.02,'#c7bd97');
     }
-    function arch(span,height,at,shade){
+    const girders={kind:'prop',src:'assets/hideout-materials/steel.webp',fallback:'#626a65',tile:[.85,.85]};
+    const oxide={kind:'prop',src:'assets/hideout-materials/iron.webp',fallback:'#655244',tile:[.74,.74]};
+    const cement={kind:'prop',src:'assets/hideout-materials/fracture-face.webp',fallback:'#77766b',tile:[.92,.92]};
+    // Plate girder axes follow the aisle or cross it. The narrower web leaves
+    // a real recessed channel between both flanges, visible against the ceiling.
+    function beam(x,y,z,length,across,depth=.25,width=.23){
+      const flange=.025;
+      const part=(base,h,breadth,skin)=>box(x,base,z,across?length:breadth,h,across?breadth:length,skin,4);
+      part(y,flange,width,girders);part(y+flange,depth-2*flange,.047,oxide);
+      part(y+depth-flange,flange,width,girders);
+    }
+    function basePlate(x,z,foot){
+      box(x,.022,z,foot,.075,foot*.94,cement);
+      box(x,.097,z,foot-.028,.033,foot*.92,oxide);
+      for(const dx of [-1,1])for(const dz of [-1,1]){
+        const ax=x+dx*foot*.37,az=z+dz*foot*.34;
+        tube(ax,.129,az,.030,.011,girders,8);tube(ax,.140,az,.021,.025,oxide,6);
+      }
+    }
+    function arch(span,height,at){
       const half=span/2;
       for(const s of [-1,1]){
-        box(at,.02,s*(half-.20),.27,height-.49,.23,shade);
-        // Chamfer the top corners of each supporting frame.
-        const x=at-.14,z=s*(half-.15),inner=s*(half-.86);
-        mesh.face([[x,height-.74,z],[x,height-.27,inner],[x,height-.02,inner],[x,height-.02,z]],shade);
-        mesh.face([[x+.28,height-.74,z],[x+.28,height-.02,z],[x+.28,height-.02,inner],[x+.28,height-.27,inner]],shade);
+        const z=s*(half-.26),top=height-.22;
+        basePlate(at,z,.42);
+        box(at,.13,z,.046,top-.13,.21,oxide);
+        for(const side of [-1,1])box(at,.13,z+side*.11,.23,top-.13,.025,girders);
+        box(at,top-.05,z,.31,.05,.34,girders);
+        // Riveted triangular knee plates bridge the column and girder.
+        for(const side of [-1,1]){
+          const x=at+side*.094;
+          const poly=[[x,top-.53,z],[x,top,z-s*.54],[x,top,z]];
+          mesh.face(side*s<0?poly:poly.reverse(),oxide);
+          for(const offset of [.09,.22]){
+            mesh.conduit([x,top-offset,z-s*.06],[x+side*.012,top-offset,z-s*.06],.019,girders,6);
+          }
+        }
       }
-      box(at,height-.22,0,.3,.20,span-.48,shade,4);
+      beam(at,height-.22,0,span-.29,false,.21,.28);
     }
     function wallDecor(r,kind,index){
       const decal=materials.get(colors[kind]?.src)?.accent;if(!decal)return;
@@ -388,13 +440,30 @@
         }
         if(['fabrication','living','plant','vault','range'].includes(r.id)){
           const count=Math.ceil(r.w/6.2);
-          for(let n=0;n<count;n++)arch(r.d,r.h,(-.5+(n+.5)/count)*r.w,index%2?'#58605a':'#666351');
+          for(let n=0;n<count;n++)arch(r.d,r.h,(-.5+(n+.5)/count)*r.w);
           for(const side of [-1,1]){
             const z=side*(r.d/2-.44),start=-r.w/2+.35,end=r.w/2-.35;
             // Parallel rusted service runs, bolted expansion collars, and bent downpipes.
             mesh.conduit([start,r.h-.56,z],[end,r.h-.56,z],.112,'#7c664f');
             mesh.conduit([start,r.h-.36,z-side*.29],[end,r.h-.36,z-side*.29],.074,'#57665f');
-            for(let u=start+1.12;u<end;u+=3.5)mesh.conduit([u,r.h-.56,z],[u+.09,r.h-.56,z],.147,'#766e5e');
+            for(let u=start+1.12;u<end;u+=3.5){
+              // Two threaded drops hold each pipe rack to expansion anchors.
+              const far=z-side*.46,near=z+side*.17,y=r.h-.695;
+              for(const supportZ of [far,near]){
+                box(u,r.h-.033,supportZ,.13,.031,.11,oxide,4);
+                tube(u,y,supportZ,.012,r.h-.033-y,girders,6);
+                tube(u,y-.018,supportZ,.025,.024,oxide,6);
+              }
+              box(u,y,(near+far)/2,.067,.036,.68,girders,4);
+              // Thin strap and side nuts keep the larger run seated on the shoe.
+              const crown=Array.from({length:9},(_,n)=>{
+                const a=n*Math.PI/8;
+                return [u,r.h-.56+.122*Math.sin(a),z+.122*Math.cos(a)];
+              });
+              for(let j=1;j<crown.length;j++)mesh.conduit(crown[j-1],crown[j],.012,oxide,6);
+              mesh.conduit([u-.055,r.h-.56,z],[u-.026,r.h-.56,z],.131,oxide);
+              mesh.conduit([u+.026,r.h-.56,z],[u+.055,r.h-.56,z],.131,oxide);
+            }
             const tap=start+1.5+(side>0?2.05:0);
             mesh.conduit([tap,r.h-.55,z],[tap,r.h-1.05,z],.09,'#79634e');
             mesh.conduit([tap,r.h-1.05,z],[tap,.40,z],.068,'#766c5b');
@@ -402,6 +471,32 @@
           }
         }
         if(r.id==='fabrication'){
+          const y=r.h-.58,z=r.d*.26,radius=.215;
+          const metal={kind:'prop',src:'assets/hideout-materials/enamel.webp',fallback:'#74776a'};
+          const section=(a,b,rad,mat=metal)=>mesh.conduit([a,y,z],[b,y,z],rad,mat,32);
+          section(-11,10,radius);
+          for(let x=-10.9;x<10;x+=.37)section(x,x+.012,radius+.003);
+          for(let x=-10.7;x<10;x+=2.9){
+            section(x,x+.045,radius+.025,oxide);
+            for(let j=0;j<8;j++){
+              const a=j*Math.PI/4,by=y+.233*Math.cos(a),bz=z+.233*Math.sin(a);
+              mesh.conduit([x-.008,by,bz],[x+.056,by,bz],.012,steel,6);
+            }
+            box(x,r.h-.04,z,.2,.036,.33,girders,4);
+            for(const side of [-1,1])mesh.conduit([x,r.h-.04,z+side*.223],[x,y,z+side*.223],.014,steel,8);
+          }
+          for(const x of [-8.3,-1.2,6.5]){
+            box(x,y-.145,z-.18,.64,.29,.12,girders);
+            box(x,y-.12,z-.246,.58,.24,.028,dark);
+            for(let blade=0;blade<7;blade++){
+              const h=y-.102+blade*.032;
+              mesh.face([[x-.269,h,z-.27],[x+.269,h,z-.27],[x+.269,h+.018,z-.254],[x-.269,h+.018,z-.254]],metal);
+            }
+          }
+          for(let j=0;j<10;j++){
+            const point=k=>{const a=k*Math.PI/20;return [-11-.52*Math.sin(a),y,z-.52*(1-Math.cos(a))]};
+            mesh.conduit(point(j),point(j+1),radius,metal,32);
+          }
           for(const dx of [-9.1,-1.6,5.2]){box(dx,.035,.5,2.2,.02,.51,'#41473f');for(let j=0;j<9;j++)box(dx-.93+j*.23,.058,.5,.07,.015,.43,'#262c29');}
           // A trolley rail and suspended hook break the industrial wing's skyline.
           box(-1,r.h-.56,0,18,.17,.2,'#756650',4);box(2,r.h-.76,0,.5,.23,.35,steel);
@@ -432,7 +527,14 @@
             }
           }
         }else if(r.id==='plant'){
-          for(let j=0;j<2;j++){tube(-3+j*1.25,.04,2.2,.45,1.53,'#576d68',14);tube(-3+j*1.25,1.57,2.2,.45,.24,'#798780',14,.24);}
+          const enamel={kind:'prop',src:'assets/hideout-materials/enamel.webp',fallback:'#5b6357'};
+          for(const x of [-3,-1.75]){
+            tube(x,.04,2.2,.45,1.53,enamel,56);
+            for(let band=0;band<9;band++){
+              const a=band*Math.PI/20,b=(band+1)*Math.PI/20;
+              tube(x,1.57+.23*Math.sin(a),2.2,.45*Math.cos(a),.23*(Math.sin(b)-Math.sin(a)),enamel,56,.45*Math.cos(b));
+            }
+          }
           // Loop the return manifold over both vessels. The inspection light rakes
           // the fittings, valve spokes and cooling ribs from below.
           const pipe=(a,b,r=.048,mat=steel)=>mesh.conduit(a,b,r,mat,12);
@@ -442,24 +544,38 @@
             for(const y of [.19,.78,1.39])tube(x,y,2.2,.465,.033,steel,32);
             pipe([x,.85,2.02],[x,.85,1.49],.073);
             pipe([x,.85,1.80],[x,.85,1.73],.122);
-            for(let k=0;k<12;k++){
-              const a=k*Math.PI/6,b=(k+1)*Math.PI/6;
+            for(let k=0;k<36;k++){
+              const a=k*Math.PI/18,b=(k+1)*Math.PI/18;
               const rim=t=>[x+.17*Math.cos(t),.85+.17*Math.sin(t),1.46];
               pipe(rim(a),rim(b),.015,brass);
-              if(k%3===0)pipe([x,.85,1.46],rim(a),.009,steel);
+              if(k%9===0)pipe([x,.85,1.46],rim(a),.009,steel);
             }
           }
           pipe([-2.97,.20,2.2],[-2.97,.20,1.62],.067);
           pipe([-2.97,.20,1.62],[-1.61,.20,1.62],.067);
         }else if(r.id==='hall'){
-          for(const dx of [-2.75,2.75]){box(dx,3.55,0,.32,.25,7.4,steel,4);box(dx,3.79,0,.62,.07,7.45,dark,4);}
+          for(const dx of [-2.75,2.75]){
+            beam(dx,3.55,0,7.45,false,.31,.32);
+            for(const vz of [-2.85,0,2.85]){
+              const seat=r.h-.054;
+              box(dx,seat,vz,.34,.052,.29,oxide,4);
+              for(const side of [-1,1]){
+                mesh.conduit([dx+side*.104,seat,vz],[dx+side*.104,3.85,vz],.027,girders);
+                box(dx+side*.09,3.59,vz,.15,.23,.029,oxide,4);
+              }
+            }
+          }
           box(0,.026,1.15,3.2,.028,1.22,'#393f3b');
           for(let j=0;j<12;j++)box(-1.45+j*.26,.06,1.15,.068,.02,1.12,'#242a28');
           // A slatted inspection hatch at the junction is visible from the entrance.
           plaques(-.75,-4.4,2.15,1);
           // An emergency wall cabinet and striped indicator below the exposed headers.
           box(2.55,.63,-4.45,.61,.96,.24,'#755247');
-          box(2.55,.69,-4.30,.51,.83,.075,'#956856');
+          const panelSkin={kind:'prop',src:'assets/hideout-materials/enamel.webp',fallback:'#546156'};
+          box(2.55,.69,-4.30,.51,.83,.075,panelSkin);
+          for(const y of [.80,1.34])tube(2.79,y,-4.25,.014,.092,steel,12);
+          for(let j=0;j<6;j++)box(2.55,.80+j*.033,-4.258,.29,.009,.021,dark);
+          mesh.conduit([2.37,.98,-4.24],[2.37,1.14,-4.24],.015,steel,12);
           box(2.35,1.01,-4.24,.045,.19,.049,steel);
           box(2.56,1.28,-4.245,.34,.089,.035,'#bfb18e');
           mesh.conduit([2.41,1.59,-4.45],[2.41,3.61,-4.45],.045,steel);
@@ -501,11 +617,16 @@
             for(const vz of [-3.1,-.5,2.6])box(side*1.49,.02,vz,.08,.9,.08,steel);
           }
         }else if(r.id==='vault'){
-          for(const dx of [-5,5])for(const vz of [-1.9,1.9]){
-            box(dx,0,vz,.51,.22,.54,'#79796a');box(dx,.22,vz,.28,3.39,.3,'#68736b');
-            box(dx,1.05,vz,.30,.16,.32,'#ac965e');box(dx,3.61,vz,.59,.28,.6,steel);
+          for(const dx of [-5,5]){
+            for(const vz of [-1.9,1.9]){
+              basePlate(dx,vz,.56);
+              box(dx,.13,vz,.054,3.23,.26,oxide);
+              for(const s of [-1,1])box(dx,.13,vz+s*.14,.29,3.23,.028,girders);
+              box(dx,3.36,vz,.45,.042,.43,girders);
+            }
+            beam(dx,3.403,0,4.4,false,.215,.27);
           }
-          box(0,3.62,0,14.2,.2,.3,'#55665f',4);
+          beam(0,3.62,0,14.2,true,.275,.31);
         }
       });
       if(['fabrication','living','vault','range','plant'].includes(r.id))for(const kind of ['walls','floor','ceiling'])wallDecor(r,kind,index);
@@ -575,10 +696,18 @@
       });
     });
     for(const [index,f] of fixtures.entries()){
+      if(index===shelfLampIndex)continue; // attached to the vault shelf itself
       const r=area[f.room];
       space(f.x,f.z,r.a,()=>{
         // Permanent bulkhead lanterns provide navigation even before Illumination is built.
         const support=standHeight(index);
+        if(index===stashLight){
+          const y=2.47;
+          box(0,y+.035,0,.32,.036,.12,steel);
+          for(const u of [-.14,.14])mesh.conduit([u,y+.07,0],[u,r.h,0],.009,dark,6);
+          box(0,y-.01,.041,.26,.044,.055,'#af915c',5);
+          return;
+        }
         if(workLights.has(index)){
           const direction=Math.sign(lightSpecs[index][2]);
           const casing={kind:'prop',src:'assets/hideout-materials/iron.webp',fallback:'#655746',tile:[.42,.42]};
@@ -628,8 +757,16 @@
             // A battery-backed amber telltale marks the opening past the portable lamp.
             const wire=[[-2.5,r.h-.10,.80],[-1.80,r.h-.24,.82],[-1.25,r.h-.26,.84],[-.5,r.h-.13,.86]];
             for(let j=1;j<wire.length;j++)mesh.conduit(wire[j-1],wire[j],.011,'#272824',5);
-            tube(-1.25,r.h-.42,.84,.037,.16,'#3a372c');
-            tube(-1.25,r.h-.49,.84,.042,.07,'#f2a04d',8,.046,5);
+            const socketY=r.h-.38;
+            tube(-1.25,socketY,.84,.052,.047,oxide,12,.034);
+            tube(-1.25,socketY-.019,.84,.058,.021,girders,12);
+            tube(-1.25,socketY-.094,.84,.027,.032,'#efbb65',12,.039,5);
+            tube(-1.25,socketY-.062,.84,.039,.046,'#efbb65',12,.032,5);
+            for(let j=0;j<4;j++){
+              const angle=j*Math.PI/2,dx=Math.cos(angle),dz=Math.sin(angle);
+              const bar=[[-1.25+.053*dx,socketY-.015,.84+.053*dz],[-1.25+.050*dx,socketY-.081,.84+.050*dz],[-1.25+.016*dx,socketY-.110,.84+.016*dz]];
+              for(let n=1;n<bar.length;n++)mesh.conduit(bar[n-1],bar[n],.005,oxide,5);
+            }
           }
         }else if(index===6){
           // A portable shielded inspection lamp lies beside the pump.
@@ -667,8 +804,29 @@
           tube(0,support+.185,0,.013,.039,'#ffd882',9,.001,6);
         }
         if((state.built?.illumination||0)>=2){
-          box(0,r.h-.62,0,.035,.62,.035,dark);tube(0,r.h-.71,0,.3,.14,'#697067',12,.11);
-          tube(0,r.h-.83,0,.105,.12,'#e0c18d',9,.065,10);
+          // Pressed-steel pendant, enamel reflector and wire-supported bulb.
+          tube(0,r.h-.040,0,.103,.04,oxide,16,.085);
+          mesh.conduit([0,r.h-.04,0],[.025,r.h-.28,.012],.010,dark);
+          mesh.conduit([.025,r.h-.28,.012],[0,r.h-.48,0],.010,dark);
+          tube(0,r.h-.542,0,.051,.064,girders,14,.036);
+          const radii=[.049,.104,.232,.269,.273,.263,.224,.105,.044];
+          const drop=[.533,.550,.627,.676,.689,.693,.643,.569,.550];
+          const shades=[oxide,girders,girders,oxide,oxide,'#b3afa1','#c5c2af','#b3afa1'];
+          const shellPoint=(n,j)=>{
+            const a=j*2*Math.PI/20;
+            return [radii[n]*Math.cos(a),r.h-drop[n],radii[n]*Math.sin(a)];
+          };
+          for(let n=0;n<shades.length;n++)for(let j=0;j<20;j++){
+            mesh.face([shellPoint(n,j),shellPoint(n,j+1),shellPoint(n+1,j+1),shellPoint(n+1,j)],shades[n],4);
+          }
+          tube(0,r.h-.650,0,.042,.095,'#a9a18b',14);
+          tube(0,r.h-.716,0,.054,.066,'#e0c18d',16,.031,10);
+          tube(0,r.h-.760,0,.040,.045,'#e0c18d',16,.055,10);
+          tube(0,r.h-.782,0,.011,.022,'#e0c18d',16,.040,10);
+          for(const side of [-1,1]){
+            const wire=[[side*.138,r.h-.616,0],[side*.083,r.h-.753,0],[side*.033,r.h-.793,0],[0,r.h-.796,0]];
+            for(let j=1;j<wire.length;j++)mesh.conduit(wire[j-1],wire[j],.0045,oxide,5);
+          }
         }
         if((state.built?.illumination||0)>=3){
           box(.65,r.h-.14,0,1.15,.1,.26,steel,4);
@@ -814,6 +972,8 @@
         return vec3(0.,1.,0.);
       }
       vec3 lampTint(float id,float seed){
+        if(id==${stashLight}.)return vec3(1.,.71,.42);
+        if(id==${shelfLampIndex}.)return vec3(1.,.89,.73);
         if(lightMode<1.5){
           if(id==6.)return vec3(.14,1.,.065);
           if(id==0.)return vec3(.91,1.,.94);
@@ -825,9 +985,12 @@
         return mix(vec3(.36,.89,.65),vec3(1.,.50,.24),step(.47,seed));
       }
       float lampEnergy(float id,float seed){
+        if(id==${stashLight}.)return lightMode<1.5?2.4:3.2;
+        if(id==${shelfLampIndex}.)return 2.1;
         if(lightMode<1.5){
           if(id==6.)return 4.6;
           if(id==0.)return 27.;
+          if(id==7.)return 6.5;
           if(flood(id))return 15.+8.*seed;
           return lightMode<.5?.075:2.85+seed*1.3;
         }
@@ -839,7 +1002,11 @@
         float ndl=max(0.,dot(n,l));
         float seed=fract(lamp.w),id=floor(lamp.w);
         float falloff=lampEnergy(id,seed)/(.36+d*d);
-        if(lightMode<1.5&&flood(id)){
+        if(id==${shelfLampIndex}.){
+          falloff*=smoothstep(.08,.55,dot(-l,normalize(vec3(-.42,-.62,-.68))))*(1.-smoothstep(1.8,3.2,d));
+        }else if(id==${stashLight}.){
+          falloff*=smoothstep(.08,.82,dot(-l,normalize(vec3(.08,-.58,.81))))*(1.-smoothstep(2.3,4.,d));
+        }else if(lightMode<1.5&&flood(id)){
           float beam=dot(-l,normalize(aim(id)));
           falloff*=.022+.978*smoothstep(id==0.?.58:.41,.94,beam);
         }else if(lightMode<1.5&&id==6.){
@@ -999,6 +1166,8 @@
       [[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]
     ];
     const lightsByMode=Array.from({length:5},(_,mode)=>new Float32Array(fixtures.flatMap((f,i)=>{
+      if(i===shelfLampIndex)return [f.x,deckHeight(f.z)+window.hideoutShelfLamp.y,f.z,i+.47];
+      if(i===stashLight)return [f.x,deckHeight(f.z)+2.47,f.z,i+.29];
       const r=area[f.room],low=i===6?.29:standHeight(i)+(workLights.has(i)?.13:.22);
       const y=deckHeight(f.z)+(mode>=2?r.h-.80:low)+(mode===3?.60:0);
       const seed=Math.min(.99,(i*37+17)%101/100);
@@ -1062,7 +1231,7 @@
         for(const [src,batch] of mesh.batches){
           const material=mesh.materials.get(src);
           const normalChannel=material?.property==='_MainTex0'?'_BumpMap0':'_BumpMap';
-          const propRelief={'assets/hideout-materials/masonry-debris.webp':'masonry-debris','assets/hideout-materials/loose-aggregate.webp':'loose-aggregate','assets/hideout-materials/steel.webp':'ceiling_story_01_and_survived','assets/hideout-materials/iron.webp':'ceiling_story_01_and_survived','assets/hideout-materials/wood.webp':'floor_woodplane'};
+          const propRelief={'assets/hideout-materials/repair-ticking.webp':'repair-ticking','assets/hideout-materials/compressor.webp':'compressor','assets/hideout-materials/enamel.webp':'enamel','assets/hideout-materials/masonry-debris.webp':'masonry-debris','assets/hideout-materials/loose-aggregate.webp':'loose-aggregate','assets/hideout-materials/steel.webp':'ceiling_story_01_and_survived','assets/hideout-materials/iron.webp':'ceiling_story_01_and_survived','assets/hideout-materials/wood.webp':'floor_woodplane'};
           const reliefId=material?.channels?.[normalChannel]?material.id:propRelief[src];
           const relief=reliefId?'assets/hideout-relief/'+reliefId+'.webp':null;
           load(relief);

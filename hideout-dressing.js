@@ -157,6 +157,22 @@
     }
     return casingMaterial={kind:'prop',src:c.toDataURL('image/webp',.9),fallback:'#41443a'};
   };
+  let compressorGeometry;
+  function compressorParts(){
+    if(compressorGeometry)return compressorGeometry;
+    if(!window.hideoutCompressorMesh)return null;
+    const decoded=window.hideoutCompressorMesh.map(data=>Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
+    const tuples=(values,width,divisor)=>Array.from({length:values.length/width},(_,i)=>
+      Array.from(values.subarray(i*width,(i+1)*width),v=>v/divisor));
+    compressorGeometry={
+      positions:tuples(new Int16Array(decoded[0]),3,20000),
+      normals:tuples(new Int8Array(decoded[1]),3,127),
+      uv:tuples(new Uint16Array(decoded[2]),2,65535),
+      indices:new Uint16Array(decoded[3]),
+      material:{kind:'prop',src:'assets/hideout-materials/compressor.webp',fallback:'#535447'}
+    };
+    return compressorGeometry;
+  }
   window.dressHideoutEnvironment = (mesh,areas,slots,state) => {
     const {box,tube,face,space,conduit}=mesh,{paint,shadow}=surfaces();
     const steel='#747a70',dark='#323a34',rubber='#302f2b',zinc='#aba697',oak='#8c7353',rust='#885b40',brass='#b39b63';
@@ -237,6 +253,23 @@
         wire([[x-.073,y+h*.62,f+.083],[x-.051,y+h*.58,f+.105],
           [x+.048,y+h*.58,f+.108],[x+.073,y+h*.62,f+.082]],.013,'#403a2c',8);
       }
+      // On a small tool chest, the lid lifts separately from the frame.
+      if(w<.72){
+        const hingeMetal=window.hideoutCasingSteel();
+        for(const side of [-1,1]){
+          const cx=x+side*w*.28,back=z-d/2-.004;
+          box(cx,y+h-.048,back,.067,.074,.014,hingeMetal);
+          conduit([cx-.041,y+h+.012,back-.012],[cx+.041,y+h+.012,back-.012],.010,patina.iron,9);
+          for(const v of [-1,1]){
+            const ex=x+side*w*.502,ez=z+v*d*.27;
+            face([[ex,y+.089,ez-.04],[ex,y+.092,ez+.04],[ex,y+.222,ez+.031],[ex,y+.218,ez-.034]],hingeMetal);
+          }
+        }
+        const cx=x+w*.26,fz=f+.058;
+        box(cx,y+h-.051,fz,.047,.096,.013,hingeMetal);
+        wire([[cx-.015,y+h-.02,fz+.008],[cx-.016,y+h-.032,fz+.029],
+          [cx+.016,y+h-.032,fz+.029],[cx+.015,y+h-.018,fz+.008]],.006,patina.iron,7);
+      }
       // A flat diagonal cleat on the front face, with bevelled ends.
       panel([[x-w*.33,y+.085,f+.043],[x-w*.24,y+.078,f+.043],
         [x+w*.33,y+h-.079,f+.043],[x+w*.22,y+h-.072,f+.043]],'bench');
@@ -248,38 +281,16 @@
     };
     // Revolved castings with domed ends. Axis runs along X, which keeps the tank,
     // its rolling hoops and the offset drive motor on the same service frame.
-    function casting(x,y,z,sections,material,n=24){
-      for(let k=1;k<sections.length;k++){
-        const [p,r]=sections[k-1],[q,s]=sections[k];
-        const point=(xx,rad,i)=>[x+xx,y+rad*Math.cos(i*2*Math.PI/n),z+rad*Math.sin(i*2*Math.PI/n)];
-        for(let i=0;i<n;i++){
-          face([point(p,r,i),point(p,r,i+1),point(q,s,i+1),point(q,s,i)],material);
-        }
-      }
-    }
     function compressor(x,z){
-      contact(x,z,1.64,1.05);
-      for(const u of [-.37,.37]){
-        box(x+u,.054,z,.13,.045,.57,rubber);
-        plank(x+u,.099,z,.088,.11,.49,'iron',dark);
+      const scan=compressorParts();
+      if(!scan)return;
+      contact(x,z,1.77,.80);
+      const points=scan.positions.map(([u,y,v])=>[x+u,y+.044,z+v]);
+      for(let j=0;j<scan.indices.length;j+=3){
+        const a=scan.indices[j],b=scan.indices[j+1],c=scan.indices[j+2];
+        face([points[a],points[b],points[c]],scan.material,0,
+          [scan.uv[a],scan.uv[b],scan.uv[c]],[scan.normals[a],scan.normals[b],scan.normals[c]]);
       }
-      casting(x,.43,z,[[-.67,.004],[-.65,.10],[-.61,.19],[-.55,.246],[-.47,.275],[-.41,.28],[.41,.28],[.47,.275],[.55,.246],[.61,.19],[.65,.10],[.67,.004]],window.hideoutCasingSteel(),32);
-      for(const u of [-.408,.406])casting(x+u,.43,z,[[-.014,.278],[-.008,.287],[.008,.287],[.014,.278]],patina.iron,32);
-      plank(x,.694,z,.76,.045,.35,'iron',dark);
-      casting(x-.24,.855,z,[[-.26,.035],[-.22,.108],[-.17,.125],[.16,.125],[.20,.095],[.22,.058]],patina.iron);
-      for(let n=0;n<5;n++)casting(x-.32+n*.049,.855,z,[[-.008,.123],[-.005,.14],[.005,.14],[.008,.123]],patina.steel);
-      tube(x+.16,.74,z,.095,.245,patina.iron,14,.075);
-      for(let i=0;i<6;i++)tube(x+.16,.81+i*.035,z,.112,.013,patina.steel,16,.109);
-      tube(x+.16,1.007,z,.077,.038,patina.iron,11);
-      wire([[x+.16,1.045,z],[x+.16,1.08,z+.08],[x+.29,1.08,z+.13],[x+.33,1.04,z+.13],[x+.33,.70,z+.13]],.017,'#857153',8);
-      // Cast flywheel, belt and a pipe grab-handle give readable open silhouettes.
-      const hub=[x+.15,.84,z+.167], ring=[];
-      for(let n=0;n<=18;n++){const a=2*Math.PI*n/18;ring.push([hub[0]+.183*Math.cos(a),hub[1]+.183*Math.sin(a),hub[2]]);}
-      wire(ring,.021,patina.iron,7);
-      for(let n=0;n<18;n+=3)wire([hub,ring[n]],.013,patina.steel,6);
-      wire([[x-.35,.934,z+.17],[x+.12,1.024,z+.17]],.014,rubber,6);
-      wire([[x-.35,.79,z+.17],[x+.12,.657,z+.17]],.014,rubber,6);
-      wire([[x+.52,.45,z-.15],[x+.65,.66,z-.15],[x+.70,.93,z-.15],[x+.70,.96,z-.10],[x+.70,.96,z+.14],[x+.70,.91,z+.16],[x+.53,.46,z+.16]],.023,patina.steel,8);
     }
     function switchgear(x,y,z){
       // Open-backed service panel. Leads enter porcelain bushings from below.
@@ -352,10 +363,55 @@
     }
     function ragTable(x,z){
       contact(x,z,2.6,1.35);
-      for(const a of [-1,1])for(const b of [-1,1])box(x+a*.91,.035,z+b*.29,.049,.86,.05,dark);
-      box(x,.22,z-.29,1.86,.055,.07,steel);box(x,.85,z,2,.08,.72,dark);
-      for(let j=0;j<3;j++)plank(x,.93,z-.24+j*.24,2.06,.061,.234,'bench',oak);
-      cloth(x-.47,1.015,z+.37,.78,.66,.27);
+      const frame=window.hideoutCasingSteel();
+      // Welded angle stock leaves open channels along each leg and apron.
+      for(const a of [-1,1])for(const b of [-1,1]){
+        const lx=x+a*.91,lz=z+b*.29;
+        box(lx,.035,lz,.046,.865,.009,frame);
+        box(lx-a*.019,.035,lz-b*.018,.008,.865,.044,frame);
+        box(lx,.03,lz,.083,.012,.08,patina.iron);
+        const side=lz+b*.014;
+        face([[lx,.87,side],[lx-a*.148,.87,side],[lx-a*.008,.725,side]],frame);
+        conduit([lx-a*.042,.841,side-b*.008],[lx-a*.042,.841,side+b*.009],.012,zinc,6);
+      }
+      for(const v of [-.29,.29]){
+        box(x,.844,z+v,1.86,.078,.012,frame);
+        box(x,.913,z+v-Math.sign(v)*.018,1.86,.012,.047,frame);
+      }
+      for(const side of [-1,1])box(x+side*.91,.85,z,.015,.066,.59,frame);
+      wire([[x-.91,.205,z-.29],[x+.91,.205,z-.29]],.018,patina.iron,8);
+      wire([[x-.88,.225,z-.29],[x+.23,.835,z-.29]],.012,frame,7);
+      const timber={kind:'prop',src:'assets/hideout-materials/wood.webp',fallback:'#69513c'};
+      for(let j=0;j<3;j++){
+        const front=z-.12+j*.24,back=front-.233,top=.992-.002*(j%2);
+        const notch=j===2?.035:.009,left=x-1.026+(j===1?.014:0),right=x+1.027;
+        const shape=[[left+.009,back],[right-.015,back+.002],[right,back+.022],[right,front-.014],
+          [right-.015,front],[x+.69,front-.001],[x+.67,front-notch*.42],[x+.60,front-notch],
+          [x+.57,front-.003],[x-.69,front+.002],[left+.014,front-.002],[left,front-.024],[left,back+.019]];
+        const mid=[x,top,z-.235+j*.24];
+        const grainStart=.027+j*.282;
+        const woodUV=([xx,yy,zz])=>[grainStart+(zz-back)*.36,.045+(xx-left)*.445];
+        for(let i=0;i<shape.length;i++){
+          const a=shape[i],b=shape[(i+1)%shape.length];
+          const lift=([xx,zz],yy)=>[xx,yy,zz];
+          const aa=lift(a,top),bb=lift(b,top),lowerA=lift(a,.93),lowerB=lift(b,.93);
+          const inset=v=>[v[0]+(x-v[0])*.002,top+.003,v[2]+(mid[2]-v[2])*.029];
+          const ia=inset(aa),ib=inset(bb);
+          const crown=[mid,ib,ia],lip=[aa,ia,ib,bb],side=[lowerA,aa,bb,lowerB];
+          face(crown,timber,0,crown.map(woodUV));face(lip,timber,0,lip.map(woodUV));
+          face(side,timber,0,side.map(([xx,yy,zz])=>[grainStart+(top-yy)*.74,.045+(xx-left)*.445+(zz-back)*.08]));
+        }
+        for(const u of [-.90,.90]){
+          tube(x+u,top+.003,mid[2],.008,.0025,dark,10);
+          box(x+u,top+.0056,mid[2],.009,.0008,.0018,steel);
+        }
+      }
+      // Shallow parallel tool scores catch the lamp only at the exposed front edge.
+      for(let j=0;j<9;j++){
+        const sx=x+.20+j*.028,sz=z+.316+Math.sin(j*1.9)*.017;
+        face([[sx,.996,sz],[sx+.0018,.996,sz+.003],[sx+.031+j*.002,.996,sz-.042]],'#695943');
+      }
+      cloth(x-.47,.998,z+.354,.72,.64,.245);
       // A squat oil tin with a folded handle and angled brass spout.
       const tin=window.hideoutCasingSteel(),cx=x+.70,cz=z-.04;
       for(const [base,rad,height,tip] of [[1,.084,.009,.088],[1.009,.088,.012,.085],
@@ -400,7 +456,7 @@
     }
     inRoom('gate',()=>{
       // Instruments face the approach from the sloping service entrance.
-      compressor(-2.06,-1.50);
+      compressor(-1.94,-1.50);
       rubble(-2.05,-1.02,21391,28);
       switchgear(1.91,.78,-1.758);
       const front=-1.803;
@@ -469,6 +525,7 @@
       for(const k of [0,4,8])wire([[x,y,z],ring[k]],.022,'#9d6651',6);
     });
     inRoom('living',()=>{
+      window.drawHideoutRepairCorner?.(mesh,contact);
       crate(9.07,.04,-3.21,.83,.55,.61,true);
       cloth(9.16,.65,-2.88,.57,.49,.25);
       tube(8.64,.05,-2.54,.107,.31,'#8d9790',11);
@@ -500,6 +557,48 @@
         cushion(0,.535,0,3.10,1.32,.23);
         cushion(-1.02,.765,-.024,.72,1.04,.17);
         cloth(.67,.77,.643,1.38,1.23,.22);
+      });
+    }
+    if(state.built?.stash){
+      const slot=slots.find(station=>station.id==='stash');
+      space(slot.x,slot.z,slot.a,()=>{
+        const level=state.built.stash;
+        const rack=(x,w)=>{
+          for(const dx of [-1,1])for(const dz of [-.91,-.27]){
+            plank(x+dx*w/2,.028,dz,.037,1.78,.045,'iron',steel);
+            for(let n=0;n<9;n++)box(x+dx*w/2,.14+n*.17,dz+.024,.011,.025,.003,dark);
+          }
+          for(const y of [.15,.69,1.24,1.79])plank(x,y,-.59,w+.06,.043,.71,'iron',steel);
+          wire([[x-w/2,.24,-.92],[x+w/2,1.71,-.92]],.012,steel);
+          wire([[x+w/2,.24,-.92],[x-w/2,1.71,-.92]],.012,steel);
+        };
+        rack(-.70,1.43);
+        crate(-.76,.735,-.68,.71,.29,.38,true);
+        window.dressStashCargo?.(mesh,level);
+        crate(.73,.027,.31,.87,.42,.66,true);
+        if(level>=2){
+          rack(.91,1.32);
+          for(let j=0;j<3;j++){
+            const px=.48+j*.29;
+            plank(px,.195,-.56,.254,.22,.22,'green',dark);
+            sign(px,.238,-.443,.164,.096,'warning');
+            for(const side of [-1,1])tube(px+side*.07,.415,-.56,.02,.034,zinc,8);
+          }
+          crate(1.15,1.834,-.59,.74,.38,.49,true);
+        }
+        if(level>=3){
+          for(let j=0;j<4;j++){
+            const px=.43+j*.19;
+            tube(px,.735,-.46,.078,.168,patina.iron,24);
+            tube(px,.896,-.46,.080,.011,zinc,24);
+          }
+          crate(.82,.49,.28,.70,.29,.52,true);
+        }
+        if(level>=4){
+          crate(-.98,1.835,-.61,.82,.42,.49,true);
+          plank(.86,1.285,-.61,.72,.25,.40,'green',dark);
+          wire([[.67,1.53,-.61],[.67,1.60,-.61],[.99,1.60,-.61],[.99,1.53,-.61]],.015,rubber);
+        }
       });
     }
     if(state.built?.security){
@@ -543,5 +642,6 @@
         }
       });
     }
+    window.dressVaultShelf?.(mesh,areas.vault);
   };
 })();
