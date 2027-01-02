@@ -1,15 +1,46 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171e20"><title>Hideout checklist · Tarkov PvE</title>
-<style>
-@font-face{font-family:Bender;src:url(assets/bender.woff2)}*{box-sizing:border-box}body{margin:0;background:#161c1e;color:#eff0e9;font:16px system-ui,sans-serif}main{max-width:1024px;margin:auto;padding:24px}a{color:#d8c495}h1,h2,summary{font-family:Bender,system-ui,sans-serif}h1{font-size:clamp(32px,5vw,50px);margin:18px 0 6px}p,small{color:#bdc7c7}details,section{border:1px solid #465051;border-radius:5px;background:#20282a;padding:16px;margin:18px 0}summary{font-size:22px;cursor:pointer}#stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin-top:16px}#stations label{display:grid;gap:4px}select,input[type=number]{font:inherit;color:inherit;background:#131a1c;border:1px solid #657173;border-radius:4px;padding:6px}header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h2{margin:0}ul{list-style:none;padding:0}.row{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #41494a}.row small{display:block}.row input[type=number]{width:8ch}.row input[type=checkbox]{width:18px;height:18px}.done strong{text-decoration:line-through;color:#a2aaa8}footer{margin:20px 0}button{cursor:pointer}#prereqs p{margin:6px 0}label:focus-within{outline-color:#ebcb88}.station select{font:inherit;color:#f0dba5;background:#172020;border:1px solid #667475;padding:5px}.station details{padding:10px 14px;border-top:1px solid #414a4c}.station summary{cursor:pointer}</style><style>
-main{max-width:1200px}.tabs,.tiers{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button,.tiers button,.track{font:inherit;border:1px solid #5a6567;background:#242d30;color:#e4e9e8;padding:8px 14px;border-radius:4px}.tabs button[aria-pressed=true],.tiers button[aria-pressed=true],.track[aria-pressed=true]{background:#d8c495;color:#172020;border-color:#d8c495}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-items:start}.station{background:#222b2e;border:1px solid #4b5658;border-radius:6px;overflow:hidden}.station header{background:#2c373a;padding:14px}.station h2{font-size:22px}.station ul{margin:0}.material{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:66px;padding:5px 12px;border-top:1px solid #414a4c}.item-icon{width:56px;height:56px;object-fit:contain;background:#171e20;border:1px solid #546063;border-radius:3px}.amount{color:#f0dba5;font:700 19px Bender,system-ui,sans-serif;white-space:nowrap}.track{font-size:13px;padding:6px 9px}.station p{margin:10px 14px;font-size:13px}.row{grid-template-columns:20px 56px 1fr auto}.row .amount{margin-left:8px}button:focus-visible{outline:2px solid #fff}section[hidden],div[hidden],details[hidden]{display:none}@media(max-width:520px){main{padding:14px}.row{gap:6px}.row label{font-size:13px}.row input[type=number]{width:6ch}.tabs button{flex:1}}
-</style><style>
-#overview{position:relative;background:#080a09;margin:16px 0 24px}#overview>img{display:block;width:100%}.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(26px,4.3%,50px);aspect-ratio:1;border:0;clip-path:polygon(50% 0,94% 24%,94% 76%,50% 100%,6% 76%,6% 24%);background:#8e6842;color:#fff;font-weight:bold}.pin.built{background:#37554b}.pin:hover,.pin:focus-visible{background:#a17435}.station-choice{display:flex;justify-content:space-between;align-items:center;border:1px solid #46504d;border-radius:4px;padding:12px;background:#252e2e;color:#eee;font:inherit;text-align:left}.station-choice small{color:#ccbc9f}#gallery{margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-#panel{color:#eee;background:#1b2223;border:1px solid #6a706c;width:min(580px,94vw);max-height:85vh;padding:20px}#panel::backdrop{background:#050908cc}#close{float:right;background:none;border:0;color:#ddd;font-size:24px}#detail h2{margin-bottom:6px}#detail select{margin:12px 0}#detail .actions{display:flex;gap:8px;flex-wrap:wrap}#detail summary{font-size:16px}
-</style></head>
-<body><main><a href="./">← Loot board</a><h1>Hideout checklist</h1>
-<nav class="tabs" aria-label="Checklist views"><button id="browse">Upgrade materials</button><button id="shopping">My shopping list</button></nav>
-<div id="catalog"><div id="overview"><img src="assets/hideout-overview.jpg" alt="Bird’s-eye view of the hideout"></div><h2>Stations</h2><div id="gallery"></div><dialog id="panel" aria-labelledby="station-name"><button id="close" aria-label="Close station">×</button><div id="detail"></div></dialog></div>
-<section id="basket" hidden><header><h2>My shopping list</h2><label><input type="checkbox" id="missing"> Missing only</label></header><p id="status" role="status">Loading…</p><ul id="list"></ul>
-<details id="prereqs"><summary>Upgrade prerequisites</summary><div></div></details></section>
-<footer><small>Saved in this browser · <a href="https://json.tarkov.dev/pve/hideout">PvE requirements and item icons from tarkov.dev</a></small></footer></main><script src="hideout-checklist.js?v=station-2"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101715">
+  <title>Hideout · Tarkov PvE Loot Board</title>
+  <link rel="stylesheet" href="hideout.css?v=workshop-1">
+  <link rel="stylesheet" href="hideout-controls.css?v=workshop-1">
+</head>
+<body>
+  <main>
+    <header class="mast">
+      <div class="identity"><a href="./">← Loot board</a><h1>Hideout</h1></div>
+      <nav class="tabs" aria-label="Hideout views">
+        <button id="browse" aria-pressed="true">Overview</button>
+        <button id="shopping" aria-pressed="false">My shopping list</button>
+      </nav>
+    </header>
+    <div id="catalog">
+      <div class="scene-shell">
+        <div id="overview" aria-label="Interactive hideout"></div>
+        <div id="toolbar"></div>
+      </div>
+      <div class="scene-foot">
+        <button id="walk" class="primary">Enter hideout</button>
+        <p id="mode-hint">WASD to move · Scroll to zoom · Select a station</p>
+      </div>
+      <details class="directory"><summary>Station directory</summary><div id="gallery"></div></details>
+      <dialog id="panel" aria-labelledby="station-name">
+        <button id="close" aria-label="Close station">×</button>
+        <div id="detail"></div>
+      </dialog>
+    </div>
+    <section id="basket" hidden>
+      <header><h2>My shopping list</h2><label><input type="checkbox" id="missing"> Missing only</label></header>
+      <p id="status" role="status">Loading…</p><ul id="list"></ul>
+      <details id="prereqs"><summary>Upgrade prerequisites</summary><div></div></details>
+    </section>
+    <footer>Progress saved in this browser <span>·</span> <a href="https://json.tarkov.dev/pve/hideout">PvE requirements</a></footer>
+  </main>
+  <script src="hideout-scene.js?v=workshop-1"></script>
+  <script src="hideout-controls.js?v=workshop-1"></script>
+  <script src="hideout-checklist.js?v=workshop-1"></script>
+</body>
+</html>
