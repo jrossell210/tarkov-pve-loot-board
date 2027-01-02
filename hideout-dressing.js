@@ -107,6 +107,56 @@
     return [[x,y+h],[x+w,y+h],[x+w,y],[x,y]];
   };
 
+  let linenMaterial;
+  function linen(){
+    if(linenMaterial)return linenMaterial;
+    const c=document.createElement('canvas');c.width=c.height=384;
+    const ctx=c.getContext('2d'),img=ctx.createImageData(384,384);
+    let seed=6703;
+    const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+    const warp=Array.from({length:384},rand),weft=Array.from({length:384},rand);
+    for(let y=0;y<384;y++)for(let x=0;x<384;x++){
+      const i=(y*384+x)*4,thread=(y%4<2)===(x%4<2)?warp[x]*12:weft[y]*13;
+      const grain=thread+Math.sin(x*1.59)*2+Math.cos(y*1.6)*2+rand()*5;
+      const hem=Math.min(x,383-x,y,383-y);
+      const seam=(hem===4||hem===8)&&(x+y)%7<4?15:0;
+      const stripe=(x>28&&x<32)||(x>37&&x<39)?15:0;
+      const damp=15*Math.exp(-((x-252)**2/4200+(y-135)**2/1300))+8*Math.exp(-((x-97)**2/340+(y-278)**2/6800));
+      img.data[i]=103+grain+seam-stripe-damp;img.data[i+1]=104+grain+seam-stripe-damp;
+      img.data[i+2]=88+grain+seam-stripe-damp;img.data[i+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+    linenMaterial={kind:'dressing',src:c.toDataURL('image/webp',.94),fallback:'#8a8874'};
+    return linenMaterial;
+  }
+  let casingMaterial;
+  window.hideoutCasingSteel=()=>{
+    if(casingMaterial)return casingMaterial;
+    const c=document.createElement('canvas');c.width=c.height=256;
+    const ctx=c.getContext('2d'),im=ctx.createImageData(256,256);
+    let seed=83;
+    const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+    const broad=Array.from({length:16*16},rand);
+    function mottling(x,y){
+      const x0=x>>4,y0=y>>4,u=(x&15)/16,v=(y&15)/16;
+      const sample=(a,b)=>broad[(a&15)+(b&15)*16];
+      return (sample(x0,y0)*(1-u)+sample(x0+1,y0)*u)*(1-v)+(sample(x0,y0+1)*(1-u)+sample(x0+1,y0+1)*u)*v;
+    }
+    for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+      const t=mottling(x,y),rust=Math.max(0,(t-.64)*3.3);
+      const noise=(rand()-.5)*12+(t-.5)*29;
+      const i=4*(256*y+x);
+      im.data[i]=61+noise+rust*33;im.data[i+1]=65+noise+rust*4;im.data[i+2]=57+noise-rust*8;im.data[i+3]=255;
+    }
+    ctx.putImageData(im,0,0);
+    for(let i=0;i<240;i++){
+      const x=rand()*256,y=rand()*256;
+      ctx.strokeStyle=i%5?'rgba(26,29,25,.30)':'rgba(175,166,144,.37)';
+      ctx.lineWidth=.4+rand()*.6;ctx.beginPath();ctx.moveTo(x,y);
+      ctx.lineTo(x+rand()*6-2,y-rand()*12);ctx.stroke();
+    }
+    return casingMaterial={kind:'prop',src:c.toDataURL('image/webp',.9),fallback:'#41443a'};
+  };
   window.dressHideoutEnvironment = (mesh,areas,slots,state) => {
     const {box,tube,face,space,conduit}=mesh,{paint,shadow}=surfaces();
     const steel='#747a70',dark='#323a34',rubber='#302f2b',zinc='#aba697',oak='#8c7353',rust='#885b40',brass='#b39b63';
@@ -117,6 +167,17 @@
     function plank(x,y,z,w,h,d,tile,edge){
       box(x,y,z,w,h,d,edge);
       const l=x-w/2,r=x+w/2,b=z-d/2,f=z+d/2,t=y+h;
+      if(tile==='ply'||tile==='bench'){
+        const mat={kind:'prop',src:'assets/hideout-materials/wood.webp',fallback:'#79664e'};
+        const index=Math.abs(Math.round((x+11*z+17*y)*29))%11;
+        const u=index*.09+.009,lo=(Math.sin(x+y)*.5+.5)*.15;
+        const uv=(width,run)=>[[u,lo],[u,lo+run],[u+width,lo+run],[u+width,lo]];
+        const across=Math.min(.079,h*.38),along=Math.min(.83,w*.46);
+        face([[l,y,f+.001],[r,y,f+.001],[r,t,f+.001],[l,t,f+.001]],mat,0,uv(across,along));
+        face([[l,t+.001,f],[r,t+.001,f],[r,t+.001,b],[l,t+.001,b]],mat,0,uv(Math.min(.079,d*.41),along));
+        for(const xx of [l-.001,r+.001])face([[xx,y,b],[xx,y,f],[xx,t,f],[xx,t,b]],mat,0,uv(across,Math.min(.9,d*.55)));
+        return;
+      }
       sign(x,y,f+.001,w,h,tile);
       panel([[r,y,b-.001],[l,y,b-.001],[l,t,b-.001],[r,t,b-.001]],tile);
       panel([[l,y,b],[l,y,f],[l,t,f],[l,t,b]].map(([xx,yy,zz])=>[xx-.001,yy,zz]),tile);
@@ -154,9 +215,27 @@
         plank(u,y+.035,f+.02,.11,h-.02,.046,'bench',oak);
         box(u,y+.012,z,.108,.048,d+.08,metal);
         box(u,y+h+.04,z,.084,.013,d+.082,metal);
-        box(u,y+.04,f+.053,.08,.105,.016,metal);
-        box(u,y+h-.085,f+.053,.084,.14,.016,metal);
-        frontBolts(u,y+.13,f+.062,.038,.081);
+        // Sheet metal straps fold over the lid. Pressed rivets sit flush with the plate.
+        const plate=(v,height)=>{
+          const p=f+.064,half=.040,cut=.012;
+          face([[u-half,v,p],[u+half,v,p],[u+half,v+height-cut,p],
+            [u+half-cut,v+height,p],[u-half+cut,v+height,p],[u-half,v+height-cut,p]],window.hideoutCasingSteel());
+          for(const delta of [-.021,.021]){
+            const ring=[],ry=v+height*.38;
+            for(let j=0;j<8;j++){const a=j*Math.PI/4;ring.push([u+delta+.009*Math.cos(a),ry+.009*Math.sin(a),p+.002]);}
+            face(ring,'#9b9684');
+          }
+        };
+        plate(y+.04,.087);plate(y+h-.055,.09);
+      }
+      if(w<.72){
+        // A leather lift handle fastens to two recessed stamped eyes.
+        for(const side of [-1,1]){
+          box(x+side*.09,y+h*.64,f+.034,.052,.055,.02,'#524c40');
+          conduit([x+side*.091,y+h*.66,f+.05],[x+side*.073,y+h*.62,f+.082],.011,patina.iron,8);
+        }
+        wire([[x-.073,y+h*.62,f+.083],[x-.051,y+h*.58,f+.105],
+          [x+.048,y+h*.58,f+.108],[x+.073,y+h*.62,f+.082]],.013,'#403a2c',8);
       }
       // A flat diagonal cleat on the front face, with bevelled ends.
       panel([[x-w*.33,y+.085,f+.043],[x-w*.24,y+.078,f+.043],
@@ -184,7 +263,7 @@
         box(x+u,.054,z,.13,.045,.57,rubber);
         plank(x+u,.099,z,.088,.11,.49,'iron',dark);
       }
-      casting(x,.43,z,[[-.67,.004],[-.65,.10],[-.61,.19],[-.55,.246],[-.47,.275],[-.41,.28],[.41,.28],[.47,.275],[.55,.246],[.61,.19],[.65,.10],[.67,.004]],patina.steel,32);
+      casting(x,.43,z,[[-.67,.004],[-.65,.10],[-.61,.19],[-.55,.246],[-.47,.275],[-.41,.28],[.41,.28],[.47,.275],[.55,.246],[.61,.19],[.65,.10],[.67,.004]],window.hideoutCasingSteel(),32);
       for(const u of [-.408,.406])casting(x+u,.43,z,[[-.014,.278],[-.008,.287],[.008,.287],[.014,.278]],patina.iron,32);
       plank(x,.694,z,.76,.045,.35,'iron',dark);
       casting(x-.24,.855,z,[[-.26,.035],[-.22,.108],[-.17,.125],[.16,.125],[.20,.095],[.22,.058]],patina.iron);
@@ -225,18 +304,40 @@
       for(const h of [.12,.57])tube(a,y+h,z+.035,.023,.107,patina.iron,8);
     }
     function rubble(x,z,seed,count){
+      mesh.mound(x,z,.84,.31,.052,seed);
       const next=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
       for(let i=0;i<count;i++){
         const cx=x+(next()-.5)*1.5,cz=z+(next()-.5)*.45;
         const w=.032+next()*.11,d=w*(.32+next()*.48),h=.016+next()*.06,angle=next()*6.28;
-        const rim=[],tips=[];
-        for(let j=0;j<5;j++){
-          const a=angle+j*1.2566,r=.68+next()*.32,dx=Math.cos(a)*r*w,dz=Math.sin(a)*r*d;
-          rim.push([cx+dx,.039,cz+dz]);tips.push([cx+dx*.67,.039+h*(.4+next()*.6),cz+dz*.72]);
+        const foot=[],shoulder=[],crown=[],n=7+Math.floor(next()*3);
+        const coarse=next()>.77;
+        for(let j=0;j<n;j++){
+          const a=angle+(j+.28*next())*Math.PI*2/n;
+          const r=.7+next()*.3,dx=Math.cos(a)*r*w,dz=Math.sin(a)*r*d;
+          const bevel=.75+next()*.17,cap=.44+next()*.22;
+          foot.push([cx+dx*.92,.034,cz+dz*.92]);
+          shoulder.push([cx+dx*bevel,.041+h*(.24+next()*.23),cz+dz*bevel]);
+          crown.push([cx+dx*cap+.07*w,.041+h*(.59+next()*.24),cz+dz*cap]);
         }
-        const rock=['#625d50','#898574','#746858','#59584e'][i%4];
-        face(tips.slice().reverse(),rock);
-        for(let j=0;j<5;j++)face([rim[j],rim[(j+1)%5],tips[(j+1)%5],tips[j]],rock);
+        const apex=[cx+w*(next()-.5)*.15,.039+h*(.84+.14*next()),cz+d*.1];
+        const mat={kind:'prop',src:'assets/hideout-finishes/ceiling_wallpaper.webp',fallback:'#817b6c'};
+        const offset=next()*.7,shade=coarse?'#625e55':'#8a8579';
+        function chip(poly){
+          // Millimetre-scale exposed aggregate, using a local continuous sample per chip.
+          const uv=poly.map(([x,y,z])=>[offset+(x-cx)*1.7,.13+((z-cz)*1.6+y*.55)]);
+          face(poly,mat,0,uv);
+        }
+        for(let j=0;j<n;j++){
+          const k=(j+1)%n;
+          chip([foot[j],shoulder[j],shoulder[k],foot[k]]);
+          chip([shoulder[j],crown[j],crown[k],shoulder[k]]);
+          chip([crown[j],apex,crown[k]]);
+          if(coarse&&j%3===0){
+            const [a,b,c]=[crown[j],shoulder[j],crown[k]];
+            const p=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3+.001,(a[2]+b[2]+c[2])/3];
+            face([p,[p[0]+.004,p[1]+.001,p[2]+.002],[p[0]+.002,p[1],p[2]-.003]],shade);
+          }
+        }
       }
     }
     function fixture(x,y,z){
@@ -254,12 +355,33 @@
       box(x+r+.46,.049,z+.09,.09,.047,.052,'#716859');
     }
     function cloth(x,y,z,w,d,drop){
-      const n=8;
-      for(let j=0;j<n;j++){
-        const u=x-w/2+w*j/n,v=x-w/2+w*(j+1)/n;
-        const a=Math.sin(j*2.4)*.023,b=Math.sin((j+1)*2.4)*.023;
-        panel([[u,y+a,z],[v,y+b,z],[v,y+b,z-d],[u,y+a,z-d]],'canvas');
-        panel([[u,y-drop+a*1.5,z+.045+a],[v,y-drop+b*1.5,z+.045+b],[v,y+b,z],[u,y+a,z]],'canvas');
+      // Parameterise the tabletop, rolled edge and hanging portion as one sheet.
+      // Transverse ripples gather under gravity and taper out over the flat top.
+      const edge=.029,radius=.042,arc=Math.PI*radius/2;
+      const full=d+arc+drop,cols=28;
+      const stations=[0,.18*d,.46*d,.72*d,.90*d,d];
+      for(let j=1;j<=7;j++)stations.push(d+arc*j/7);
+      for(let j=1;j<=8;j++)stations.push(d+arc+drop*j/8);
+      function pos(u,t){
+        const width=u-.5,flat=Math.min(1,t/d);
+        const curl=Math.max(0,Math.min(1,(t-d)/arc));
+        const fall=Math.max(0,(t-d-arc)/drop);
+        const wrinkle=Math.sin(13*u+.45*flat)+.37*Math.sin(22*u-1.2);
+        const skew=.025*width+.015*Math.sin(6*u);
+        let py=y+.005+(flat*flat)*(.005+.004*wrinkle);
+        let pz=z-d+t+skew;
+        if(t>d){
+          const angle=curl*Math.PI/2;
+          py=y+.01-radius*(1-Math.cos(angle))-fall*drop*(.88+.14*u+.04*Math.sin(6*u));
+          pz=z+skew+radius*Math.sin(angle)+fall*(edge+.017*wrinkle)+fall*fall*.015*Math.sin(11*u);
+        }
+        return [x+width*w+.012*flat+.012*fall*Math.sin(8*u),py,pz];
+      }
+      const mat=linen();
+      for(let j=1;j<stations.length;j++)for(let k=0;k<cols;k++){
+        const u=k/cols,v=(k+1)/cols,t=stations[j-1],n=stations[j];
+        const sample=(a,b)=>[a,b/full];
+        face([pos(u,n),pos(v,n),pos(v,t),pos(u,t)],mat,0,[sample(u,n),sample(v,n),sample(v,t),sample(u,t)]);
       }
     }
     function ragTable(x,z){
@@ -269,10 +391,18 @@
       for(let j=0;j<3;j++)plank(x,.93,z-.24+j*.24,2.06,.061,.234,'bench',oak);
       cloth(x-.47,1.015,z+.37,.78,.66,.27);
       // A squat oil tin with a folded handle and angled brass spout.
-      tube(x+.71,1.0,z-.03,.077,.145,'#955c41',9,.066);
-      tube(x+.71,1.145,z-.03,.045,.037,'#a78e61',8);
-      wire([[x+.72,1.17,z-.03],[x+.775,1.215,z-.025],[x+.84,1.24,z-.022]],.012,brass,5);
-      wire([[x+.65,1.12,z-.03],[x+.605,1.13,z-.03],[x+.6,1.055,z-.03],[x+.65,1.044,z-.03]],.009,steel,5);
+      const tin=window.hideoutCasingSteel(),cx=x+.70,cz=z-.04;
+      for(const [base,rad,height,tip] of [[1,.084,.009,.088],[1.009,.088,.012,.085],
+        [1.021,.085,.085,.082],[1.106,.082,.035,.059],[1.141,.059,.020,.035]]){
+        tube(cx,base,cz,rad,height,tin,22,tip);
+      }
+      tube(cx,1.161,cz,.032,.021,'#8b7759',16,.032);
+      for(const yy of [1.161,1.172])tube(cx,yy,cz,.033,.003,patina.iron,16);
+      wire([[cx+.013,1.179,cz],[cx+.043,1.195,cz+.006],[cx+.090,1.214,cz+.009],
+        [cx+.139,1.235,cz+.007]],.008,'#867452',9);
+      wire([[cx+.139,1.235,cz+.007],[cx+.173,1.248,cz+.006]],.0045,'#736a56',8);
+      wire([[cx-.059,1.12,cz],[cx-.097,1.128,cz],[cx-.115,1.115,cz],[cx-.112,1.071,cz],
+        [cx-.099,1.052,cz],[cx-.077,1.050,cz]],.005,patina.iron,7);
       panel([[x+.045,1.002,z+.245],[x+.43,1.002,z+.21],[x+.403,1.002,z-.075],[x+.015,1.002,z-.04]],'paperwork');
       conduit([x+.14,1.018,z+.23],[x+.39,1.018,z+.105],.009,'#a68947',5);
       crate(x+.31,.038,z,.65,.40,.48);
@@ -285,7 +415,10 @@
       plank(x,.23,z,1.07,.62,.64,'red',dark);
       for(let j=0;j<3;j++){
         box(x,.31+j*.158,z+.337,.88,.14,.032,'#774c39');
-        box(x,.404+j*.158,z+.361,.78,.022,.041,zinc);
+        const handleY=.395+j*.158;
+        wire([[x-.23,handleY,z+.354],[x-.23,handleY,z+.375],[x-.214,handleY+.007,z+.403],
+          [x-.19,handleY+.01,z+.408],[x+.19,handleY+.01,z+.408],[x+.214,handleY+.007,z+.403],
+          [x+.23,handleY,z+.375],[x+.23,handleY,z+.354]],.012,zinc,10);
       }
       box(x,.86,z,1.12,.041,.69,rubber);
       for(const u of [-.54,.54])box(x+u,.89,z,.037,.082,.68,steel);
@@ -303,21 +436,41 @@
       // Instruments face the approach from the sloping service entrance.
       compressor(-2.06,-1.50);
       rubble(-2.05,-1.02,21391,28);
-      switchgear(1.91,.78,-1.67);
-
-      for(const side of [-1,1]){
-        const x=side*1.17,front=-1.499;
-        sign(x,.035,front,.212,.92,'green');
-        sign(x,1.16,front,.212,1.08,'green');
-        box(x,.05,front+.008,.183,.24,.027,'#70766a');
-        frontBolts(x,.152,front+.027,.112,.125);
-        for(const h of [.48,1.65,2.0])box(x-.065,h,front+.009,.023,.044,.022,'#818579');
+      switchgear(1.91,.78,-1.758);
+      const front=-1.803;
+      const mortar={kind:'prop',src:'assets/hideout-finishes/ceiling_wallpaper.webp',fallback:'#858078'};
+      const brick={kind:'prop',src:'assets/hideout-materials/iron.webp',fallback:'#665248'};
+      // A stepped run of delaminated plaster at the lower corner of the reveal.
+      // Each face follows the same fracture back to the backing and sheds towards the floor.
+      const fractured=[[1.18,.79],[1.22,.754],[1.215,.69],[1.28,.68],[1.267,.559],
+        [1.35,.53],[1.394,.37],[1.47,.413],[1.51,.30],[1.57,.32],[1.59,.20],
+        [1.71,.185],[1.75,.097],[1.88,.112],[2.01,.038],[2.12,.048]];
+      for(let i=0;i<fractured.length-1;i++){
+        const [x,h]=fractured[i],[xx,hh]=fractured[i+1];
+        face([[x,.025,front],[xx,.025,front],[xx,hh,front],[x,h,front]],mortar);
+        face([[x,h,front],[xx,hh,front],[xx,hh+.014,front+.007],[x,h+.015,front+.006]],'#aaa493');
       }
-      rubble(2.0,-1.31,6273,20);
-      for(let j=0;j<2;j++)wire([[1.72+j*.15,1.795,-1.67],[1.72+j*.15,2.08,-1.67],
-        [1.79+j*.15,2.19,-1.67],[2.27+j*.15,2.19,-1.67],[2.36+j*.15,2.27,-1.67],
-        [2.36+j*.15,2.55,-1.67]],.026,'#808375',7);
-      fixture(1.91,2.12,-1.35);
+      // Thin sections of old render have broken away beside the door threshold.
+      for(const [x,y,w,h] of [[1.25,.18,.13,.061],[1.375,.241,.085,.041],[1.26,.31,.12,.04],[1.57,.073,.11,.028]]){
+        face([[x-w*.5,y,front+.002],[x+w*.33,y-.004,front+.0025],[x+w*.5,y+h*.7,front+.003],
+              [x+w*.38,y+h,front+.002],[x-w*.48,y+h*.9,front+.002]],brick);
+      }
+      // Chipped paint on the steel lip. The damage concentrates at sill and latch.
+      for(let i=0;i<12;i++){
+        const x=1.08+Math.sin(i*7.89)*.035,h=.10+i*.042+Math.sin(i*3.4)*.025,w=.005+(i%4)*.007;
+        face([[x,h,-1.783],[x+w*.3,h+.035,-1.783],[x+w,h+.046,-1.783],[x+w*.65,h+.013,-1.783]],'#8d816c');
+      }
+      // A stripped conduit sleeve trails down the right-hand wall into the fallen render.
+      wire([[2.47,1.69,front+.034],[2.46,1.25,front+.031],[2.47,.65,front+.038],
+            [2.47,.42,front+.09],[2.43,.31,front+.19]],.021,patina.steel,7);
+      wire([[2.43,.31,front+.19],[2.4,.24,front+.20],[2.39,.15,front+.19],[2.40,.082,front+.14]],
+           .009,rubber,5);
+      for(const h of [.68,1.42])box(2.47,h,front+.044,.07,.023,.041,patina.iron);
+      rubble(1.63,-1.50,6273,34);
+      for(let j=0;j<2;j++)wire([[1.72+j*.15,1.59,front+.037],[1.72+j*.15,2.08,front+.037],
+        [1.79+j*.15,2.16,front+.038],[2.27+j*.15,2.16,front+.038],[2.36+j*.15,2.26,front+.038],
+        [2.36+j*.15,2.55,front+.037]],.019,patina.iron,8);
+      fixture(1.91,2.12,-1.60);
       coil(2.01,-.58,.335,2);
     });
     inRoom('hall',()=>{
@@ -368,7 +521,7 @@
         box(.70,.81,-.334,.27,.36,.064,dark);
         sign(.70,.836,-.299,.216,.29,'iron');
         wire([[.62,1.03,-.292],[.62,1.03,-.207],[.88,1.03,-.207],[.88,1.03,-.285]],.022,zinc,8);
-        sign(-.46,1.14,-.35,.58,.27,'gate');
+
       });
     }
     if(state.built?.workbench){

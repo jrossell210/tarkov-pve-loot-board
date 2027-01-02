@@ -13,6 +13,9 @@
     iron:[brass,'#666351','#7c664f','#766e5e','#79634e','#766c5b','#756650','#87745f'],
     wood:[timber]
   })) for(const color of colors) propMaterials.set(color,{kind:'prop',src:'assets/hideout-materials/'+material+'.webp',fallback:color});
+  function surfaceImage(src){
+    return src==='assets/hideout-finishes/wall_default.webp'?'assets/hideout-materials/aged-wall.webp':src;
+  }
   function meshBuilder(materials){
     const batches = new Map(), faces = [];
     let transform=null;
@@ -34,7 +37,7 @@
       const src=surface && (surface.kind==='prop' || portraitUV || (surface.kind==='walls'?!horizontal:horizontal)) ? surface.src : '';
       const tint=rgb(surface?.fallback||color);
       const meta=materials.get(src);
-      const [tileU,tileV]=meta?.metersPerTile || (surface?.kind==='prop'?[1.2,1.2]:[2,2]);
+      const [tileU,tileV]=surface?.tile || meta?.metersPerTile || (surface?.kind==='prop'?[1.2,1.2]:[2,2]);
       const [offsetU,offsetV]=meta?.uvOffset || [0,0];
       const uv=portraitUV || points.map(([x,y,z])=>{
         const [u,v]=horizontal ? [x,-z] : [x*normal[2]-z*normal[0],-y];
@@ -77,7 +80,42 @@
         face([point(from,i),point(from,i+1),point(to,i+1),point(to,i)],color);
       }
     }
-    return {batches,faces,box,tube,face,space,conduit};
+    function mound(x,z,width,depth,height,seed){
+      const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+      const gravel={kind:'prop',src:'assets/hideout-materials/loose-aggregate.webp',tile:[.52,.52],fallback:'#736b5f'};
+      const spokes=Array.from({length:21},(_,i)=>({angle:(i+random()*.45)*2*Math.PI/21,r:.89+random()*.22}));
+      const center=[x,.026+height,z];
+      let previous;
+      for(let ring=1;ring<=5;ring++){
+        const t=ring/5;
+        const points=spokes.map(({angle,r})=>{
+          const reach=t*r*(.96+random()*.08);
+          return [x+width*reach*Math.cos(angle),.026+height*Math.pow(1-t,1.55)*(.85+random()*.29),z+depth*reach*Math.sin(angle)];
+        });
+        for(let i=0;i<points.length;i++){
+          const j=(i+1)%points.length;
+          if(previous){
+            face([previous[i],points[j],points[i]],gravel);
+            face([previous[i],previous[j],points[j]],gravel);
+          }else face([center,points[j],points[i]],gravel);
+        }
+        previous=points;
+      }
+      // Loose grit continues beyond the packed core and breaks up its outline.
+      for(let i=0;i<85;i++){
+        const angle=random()*2*Math.PI,reach=.58+random()*.68;
+        const cx=x+Math.cos(angle)*width*reach,cz=z+Math.sin(angle)*depth*reach;
+        const y=.027+height*Math.pow(Math.max(0,1-reach),1.55);
+        const size=.009+random()*.026;
+        const ridge=[cx,y+size*.65,cz];
+        const vertices=Array.from({length:4},(_,k)=>{
+          const bearing=angle+k*1.57;
+          return [cx+Math.cos(bearing)*size,y,cz+Math.sin(bearing)*size*.71];
+        });
+        for(let k=0;k<4;k++)face([ridge,vertices[(k+1)%4],vertices[k]],gravel);
+      }
+    }
+    return {batches,faces,box,tube,face,space,conduit,mound,materials};
   }
   function fitouts(mesh,slot,level,posters){
     const {x,z,dir,id}=slot;
@@ -99,7 +137,12 @@
     };
     const cabinet=(dx,w=1,h=1.7,c=shell)=>{
       box(dx,0,-.35,w,h,.9,c);
-      for(let n=0;n<3;n++){box(dx,.12+n*(h-.2)/3,.112,w-.11,(h-.3)/3,.04,dark);box(dx,.22+n*(h-.2)/3,.146,.23,.055,.04,brass);}
+      for(let n=0;n<3;n++){
+        const y=.12+n*(h-.2)/3;
+        box(dx,y,.112,w-.11,(h-.3)/3,.04,dark);
+        const pull=[[-.115,.14],[-.115,.19],[.115,.19],[.115,.14]].map(([u,v])=>[x+dx+u,y+.12,z+v*dir]);
+        for(let j=1;j<pull.length;j++)mesh.conduit(pull[j-1],pull[j],.015,steel,8);
+      }
     };
     const screen=(dx,y,dz,w=1,h=.65)=>{
       box(dx,y,dz,.15,.25,.14,steel);box(dx,y+.23,dz,w,h,.13,dark);box(dx,y+.3,dz+.07,w-.13,h-.14,.024,'#5d9d86',5);
@@ -111,11 +154,12 @@
     if(!level){
       let seed=Array.from(id).reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),7)>>>0;
       const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
+      mesh.mound(-.2,-.78,1.82,.53,.085,seed);
       // Pieces are hand-sized and concentrated along the back edge. The walk lane stays open.
       for(let j=0;j<10;j++){
         const x=-1.9+3.6*random(),z=-1.12+random()*.95,r=.04+.16*random(),h=.025+r*random();
         const base=Array.from({length:5},(_,k)=>[x+Math.cos(k*1.256+.13)*r,.045,z+Math.sin(k*1.256+.13)*r*.71]);
-        const top=[x+r*.21,h+.05,z],color=['#77796f','#5c5d52','#817c68','#58554d'][j%4];
+        const top=[x+r*.21,h+.05,z],color={kind:'prop',src:'assets/hideout-materials/fracture-face.webp',tile:[.32,.32],fallback:'#746e63'};
         base.forEach((v,k)=>mesh.face([v,top,base[(k+1)%base.length]],color));
       }
       for(let i=0;i<3;i++){
@@ -256,7 +300,9 @@
   // Floor-mounted service floods, one battery marker, and independent candle cups.
   // Each flood aims across its own bay; the lamp does not floodlight the entire wing.
   const workLights=new Set([0,1,3,7,9]);
+  const standHeight=i=>i===0?.10:i%3===0?.82:.32;
   function fixtureAim(i){
+    if(i===0)return [-.10,.14,-.985];
     const [id,,v]=lightSpecs[i],r=area[id],s=Math.sign(v);
     const u=i%2?.57:-.57,across=s*.80;
     return [u*r.cs-across*r.sn,.38,u*r.sn+across*r.cs];
@@ -307,6 +353,13 @@
       space(r.x,r.z,r.a,()=>{
         box(0,-.57,0,r.w,.59,r.d,colors.floor,1);
         box(0,r.h,0,r.w,.18,r.d,colors.ceiling,4);
+        const span=r.w*.77,zRun=r.d*(index%2?.21:-.26);
+        for(let section=0;section<3;section++){
+          const start=-span/2+span*section/3;
+          const point=t=>[start+span*t/3,r.h-.09-.19*4*t*(1-t),zRun+.035*Math.sin(Math.PI*t)];
+          for(let seg=0;seg<6;seg++)mesh.conduit(point(seg/6),point((seg+1)/6),.021,dark,6);
+          box(start,r.h-.13,zRun,.07,.13,.09,steel);
+        }
         if(['fabrication','living','plant','vault','range'].includes(r.id)){
           const count=Math.ceil(r.w/6.2);
           for(let n=0;n<count;n++)arch(r.d,r.h,(-.5+(n+.5)/count)*r.w,index%2?'#58605a':'#666351');
@@ -352,20 +405,35 @@
           box(2.56,1.28,-4.245,.34,.089,.035,'#bfb18e');
           mesh.conduit([2.41,1.59,-4.45],[2.41,3.61,-4.45],.045,steel);
         }else if(r.id==='gate'){
-          const z=-1.72;
-          // Leave a clear passage in the middle of the blast-door surround.
-          for(const side of [-1,1]){
-            box(side*1.17,0,z,.22,2.46,.43,'#58665f');
-            box(side*1.18,.99,z+.24,.25,.15,.08,'#bf985f');
-            box(side*1.17,2.29,z+.22,.36,.21,.12,brass);
+          const z=-1.91, clear=1.04, doorTop=2.27;
+          const raw={kind:'prop',src:'assets/hideout-finishes/ceiling_wallpaper.webp',fallback:'#696860'};
+          const aged=window.hideoutCasingSteel?.()||'#43463f';
+          // A twenty-centimetre partition carries a recessed, folded-steel frame.
+          // The opening is dimensioned from the same centreline as the walk collision.
+          const reach=r.w*.5-.04;
+          for(const s of [-1,1]){
+            const inner=clear+.11, width=reach-inner, cx=s*(inner+width*.5);
+            box(cx,.006,z,width,r.h-.026,.21,colors.walls);
+            box(s*(clear+.052),.012,z,.104,doorTop,.218,raw);
+            box(s*(clear+.018),.012,z,.038,doorTop,.226,aged);
+            box(s*(clear+.074),.012,z+.115,.118,doorTop,.018,aged);
+            box(s*(clear+.075),.012,z-.115,.113,doorTop,.018,aged);
+            box(s*(clear-.003),.012,z-.015,.027,doorTop,.052,'#373c38');
           }
-          box(0,2.45,z,2.56,.24,.42,'#67756a');
-          box(0,2.47,z+.23,.53,.095,.08,'#db9c4c',5);
-          // A folded door leaf and recessed latch hardware stay clear of the opening.
-          box(-1.37,.10,z-.40,.105,2.16,.84,'#58645c');
-          for(const h of [.32,1.9]){tube(-1.32,h,z-.05,.077,.24,'#938571',8);box(-1.41,h+.04,z-.13,.16,.09,.23,steel);}
-          box(1.42,1.05,z+.20,.31,.55,.15,'#54625b');box(1.42,1.31,z+.29,.2,.18,.035,'#778975');
-          for(let n=0;n<6;n++)box(1.35+(n%3)*.071,1.16+Math.floor(n/3)*.055,z+.292,.044,.035,.025,dark);
+          box(0,doorTop+.10,z,2*(clear+.11),r.h-doorTop-.12,.21,colors.walls);
+          box(0,doorTop+.025,z,2*(clear+.11),.08,.211,raw);
+          box(0,doorTop-.010,z,2*clear+.04,.042,.228,aged);
+          box(0,doorTop+.008,z+.115,2*clear+.267,.095,.018,aged);
+          box(0,doorTop+.008,z-.115,2*clear+.26,.085,.018,aged);
+          // Old lever plate faces across the reveal; daylight shows through the keep.
+          box(clear+.002,.914,z+.056,.015,.167,.076,'#72695c');
+          box(clear-.008,.963,z+.057,.006,.064,.038,'#161c19');
+          for(const h of [.935,1.064])
+            mesh.conduit([clear-.006,h,z+.056],[clear-.016,h,z+.056],.007,aged,8);
+          for(const h of [.27,1.75]){
+            box(-clear-.04,h,z-.118,.086,.142,.015,aged);
+            tube(-clear+.001,h+.008,z-.118,.020,.122,aged,10);
+          }
         }else if(r.id==='ramp'){
           // The floor slopes continuously under the transverse anti-slip strips.
           for(let j=0;j<15;j++)box(0,.025,-3.45+j*.49,r.w-.47,.045,.085,'#776f59');
@@ -401,7 +469,14 @@
         const w=Math.min(cell*.72,1.4+random()*1.6);
         if(bareWall){
           wallPatch(x,.03,w,.45+random()*.96,.129,wet);
-          if((index+k)%3===0)wallPatch(x,.25+random()*1.15,w*.65,.4+random()*.73,.131,plaster);
+          const style=(index*7+k*3)%11;
+          const leakHeight=.55+random()*.95;
+          if(style%3!==1)wallPatch(x,e.zone.h-leakHeight,Math.min(cell*.91,w*1.2),leakHeight,.132,wornSurface('drip'));
+          if(style%3===0)wallPatch(x,.08,w,.6+random()*.5,.133,wornSurface('mineral-leak'));
+          if(style%2===0)wallPatch(x,.32+random()*.48,w*.84,1.15,.135,wornSurface('base-paint-crack'));
+          if(style===1||style===5)wallPatch(x,.55+random()*.68,w*.72,.65,.134,wornSurface('broken-render'));
+          if(style===0)wallPatch(x,.48,w*.54,.62,.136,wornSurface('exposed-masonry'));
+          if(style===4||style===8)wallPatch(x,.71,w*.65,.99,.136,wornSurface(style===4?'service-mark-7':'service-mark-1'));
         }
         if(bareFloor)mesh.face([[x-w/2,.037,.16],[x+w/2,.037,.16],[x+w/2,.037,1.25],[x-w/2,.037,1.25]],silt,8,uv);
         if((index+k)%3===1)continue;
@@ -415,21 +490,63 @@
             const dx=Math.cos(angle)*rad,dz=Math.sin(angle)*rad;
             ring.push([cx+dx,.026,cz+dz]);top.push([cx+dx*.72,.032+h*(.58+random()*.42),cz+dz*.68]);
           }
-          for(let q=0;q<5;q++)mesh.face([ring[q],top[q],top[(q+1)%5],ring[(q+1)%5]],'#55544c');
-          mesh.face(top.reverse(),j%3===0?'#928c76':'#76756b');
+          const brokenStone={kind:'prop',src:'assets/hideout-materials/fracture-face.webp',tile:[.27,.27],fallback:'#726f67'};
+          for(let q=0;q<5;q++)mesh.face([ring[q],top[q],top[(q+1)%5],ring[(q+1)%5]],brokenStone);
+          mesh.face(top.reverse(),brokenStone);
         }
       }
     }
+    // A collapsed strip of plaster and masonry at the hall worklight. Large tilted
+    // pieces cast silhouettes across the fine aggregate and expose broken edges.
+    function rubblePile(room,x,z,width,depth,seed){
+      const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+      const concrete={kind:'prop',src:'assets/hideout-finishes/ceiling_concrete.webp',fallback:'#989082'};
+      const stone={kind:'prop',src:'assets/hideout-materials/fracture-face.webp',fallback:'#686155'};
+      const paint={kind:'prop',src:'assets/hideout-finishes/wall_default.webp',fallback:'#849282'};
+      const at=world(room,x,z);
+      space(at.x,at.z,room.a,()=>{
+        mesh.mound(0,0,width*1.08,depth*1.1,.32,seed);
+        for(let i=0;i<194;i++){
+          const angle=rand()*Math.PI*2,dist=Math.sqrt(rand());
+          const cx=Math.cos(angle)*dist*width,cz=Math.sin(angle)*dist*depth;
+          const radius=(i<14?.115+rand()*.18:.018+rand()**2*.12)*(1.06-dist*.38);
+          const height=radius*(.2+rand()*.62),baseY=.028+Math.pow(1-dist,1.8)*.29;
+          const tiltX=(rand()-.5)*.9,tiltZ=(rand()-.5)*1.0;
+          const bottom=[],lip=[],face=[],count=5+Math.floor(rand()*3),rotation=rand()*6.28;
+          for(let v=0;v<count;v++){
+            const a=rotation+(v+rand()*.32)*Math.PI*2/count,r=radius*(.73+rand()*.49);
+            const dx=Math.cos(a)*r,dz=Math.sin(a)*r*.73;
+            const y=Math.max(.036,baseY+height+dx*tiltX+dz*tiltZ);
+            bottom.push([cx+dx*.90,Math.max(.022,y-height-.035),cz+dz*.89]);
+            lip.push([cx+dx,y,cz+dz]);face.push([cx+dx*.89,y+.014,cz+dz*.92]);
+          }
+          for(let v=0;v<count;v++){
+            const k=(v+1)%count;
+            mesh.face([bottom[v],lip[v],lip[k],bottom[k]],stone);
+            mesh.face([lip[v],face[v],face[k],lip[k]],concrete);
+          }
+          mesh.face(face.reverse(),i%7===0?paint:i%3===0?concrete:stone);
+        }
+        for(let i=0;i<3;i++){
+          const u=(rand()-.5)*width,v=(rand()-.45)*depth;
+          mesh.conduit([u,.07,v],[u+.41,.21+i*.05,v+.09],.012,'#79634e');
+          mesh.conduit([u+.41,.21+i*.05,v+.09],[u+.56,.18+i*.05,v+.21],.012,'#79634e');
+        }
+      });
+    }
+    rubblePile(area.hall,-2.05,-3.85,1.65,.74,713);
+    rubblePile(area.fabrication,-3.75,-3.48,1.28,.49,9821);
+    rubblePile(area.plant,3.27,-3.49,1.18,.64,629);
     boundary.forEach((e,index)=>{
       space(e.x,e.z,e.a,()=>{
         const h=e.zone.h;
         edgesOfRoom(e,index);
         box(0,-.02,0,e.w+.025,h+.04,.25,colors.walls,2);
         box(0,.06,.14,e.w,.18,.105,'#5a6259');
-        box(0,1.01,.135,e.w,.07,.035,e.zone.id==='living'?'#817a5f':'#606c67');
+        if(e.zone.id==='plant')mesh.conduit([-e.w*.49,.92,.17],[e.w*.49,.92,.17],.029,steel);
         box(0,h-.13,.12,e.w,.14,.12,'#464f49',4);
-        if(e.w>4.3){
-          const n=Math.floor(e.w/5.8)+1;
+        if(e.w>4.3 && index%3===1){
+          const n=1;
           for(let j=0;j<n;j++){
             const u=e.w*((j+.42)/n-.5);
             box(u,.11,.17,.12,h-.39,.1,'#71786c');
@@ -444,14 +561,30 @@
       const r=area[f.room];
       space(f.x,f.z,r.a,()=>{
         // Permanent bulkhead lanterns provide navigation even before Illumination is built.
-        const support=index%3===0?.82:.32;
+        const support=standHeight(index);
         if(workLights.has(index)){
-          for(const x of [-.14,.14])box(x,0,0,.035,support+.22,.045,'#3e4640');
-          box(0,.025,0,.34,.035,.28,'#313637');
-          box(0,support+.07,0,.32,.21,.12,'#353936');
+          for(const x of [-.17,.17]){
+            box(x,0,0,.037,.038,.33,'#4f4d3f');
+            box(x,.025,0,.028,support+.14,.035,'#706b52');
+            box(x,support+.12,0,.058,.056,.067,'#817858');
+          }
+          box(0,.025,-.12,.34,.035,.035,'#313637');
+          box(0,support+.035,0,.31,.19,.10,'#353936');
           const direction=Math.sign(lightSpecs[index][2]);
-          box(0,support+.10,direction*.068,.245,.145,.016,'#ced6cc',6);
-          for(const x of [-.08,0,.08])box(x,support+.09,direction*.095,.009,.18,.012,'#535854');
+          box(0,support+.063,direction*.056,.255,.143,.016,'#ced6cc',6);
+          for(const x of [-.08,0,.08])box(x,support+.054,direction*.073,.009,.16,.012,'#535854');
+          if(index===0){
+            // Frosted wraparound lens and two end caps on the portable inspection light.
+            box(0,support+.219,0,.27,.029,.102,'#ecf8ec',6);
+            for(const x of [-.143,.143])box(x,support+.192,0,.024,.065,.117,'#514d3d');
+            const lead=[[.15,.06,.04],[.27,.036,.22],[.56,.034,.33],[.83,.034,.22],[1.05,.034,-.10],[1.31,.034,-.31],[1.64,.034,-.32]];
+            for(let j=1;j<lead.length;j++)mesh.conduit(lead[j-1],lead[j],.017,'#302c26',6);
+            // A battery-backed amber telltale marks the opening past the portable lamp.
+            const wire=[[-2.5,r.h-.10,.80],[-1.80,r.h-.24,.82],[-1.25,r.h-.26,.84],[-.5,r.h-.13,.86]];
+            for(let j=1;j<wire.length;j++)mesh.conduit(wire[j-1],wire[j],.011,'#272824',5);
+            tube(-1.25,r.h-.42,.84,.037,.16,'#3a372c');
+            tube(-1.25,r.h-.49,.84,.042,.07,'#f2a04d',8,.046,5);
+          }
         }else if(index===6){
           tube(0,0,0,.09,.13,'#393e37');
           tube(0,.13,0,.046,.25,'#8ae67c',10,.042,5);
@@ -548,10 +681,10 @@
       precision highp float;
       precision highp sampler2D;
       varying vec3 P,N,C; varying float M,depth; varying vec2 UV;
-      uniform float walk,roof,lightMode,night,hasMap,alphaMap,shadowPass,shadowReady,surfaceMetal;
+      uniform float walk,roof,lightMode,night,hasMap,alphaMap,shadowPass,shadowReady,surfaceMetal,hasRelief,defaultFloor;
       uniform vec3 eye;
       uniform vec4 lamps[${fixtures.length}];
-      uniform sampler2D diffuseMap,occlusionMap,shadowMap; uniform vec4 tiling;
+      uniform sampler2D diffuseMap,occlusionMap,shadowMap,reliefMap; uniform vec4 tiling;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float noise(vec2 p){
         vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -611,6 +744,7 @@
       vec3 lampTint(float id,float seed){
         if(lightMode<1.5){
           if(id==6.)return vec3(.14,1.,.065);
+          if(id==0.)return vec3(.91,1.,.94);
           if(flood(id))return mix(vec3(.79,.86,.69),vec3(1.,.79,.53),seed);
           return mix(vec3(1.,.28,.055),vec3(1.,.52,.16),seed);
         }
@@ -621,6 +755,7 @@
       float lampEnergy(float id,float seed){
         if(lightMode<1.5){
           if(id==6.)return 2.75;
+          if(id==0.)return 27.;
           if(flood(id))return 15.+8.*seed;
           return lightMode<.5?.075:2.85+seed*1.3;
         }
@@ -634,7 +769,7 @@
         float falloff=lampEnergy(id,seed)/(.36+d*d);
         if(lightMode<1.5&&flood(id)){
           float beam=dot(-l,normalize(aim(id)));
-          falloff*=.034+.966*smoothstep(.41,.94,beam);
+          falloff*=.022+.978*smoothstep(id==0.?.58:.41,.94,beam);
         }else if(lightMode>=1.5){
           falloff*=.18+.82*smoothstep(-.25,.88,l.y);
         }
@@ -671,7 +806,8 @@
           }
           veil*=max(0.,end-start)*.0015;
         }
-        return lampTint(id,seed)*((exp(-r2*28.)*.07+exp(-r2*220.)*.43)*strength+veil);
+        float lensEdge=id==0.?exp(-r2*105.)*.09:0.;
+        return lampTint(id,seed)*((exp(-r2*28.)*.07+exp(-r2*220.)*.43)*strength+veil+lensEdge);
       }
       void main(){
         if(shadowPass>.5){
@@ -705,10 +841,24 @@
         }
         float rough=clamp(.78-metal*.47+(patina-.5)*.12,.22,.92);
         float ao=contact(P,n);
+        if(hasRelief>.5){
+          // The Unity normal X and Y channels have been unpacked offline.
+          vec3 detail=texture2D(reliefMap,UV).rgb;
+          vec2 xy=detail.rg*2.-1.;
+          vec3 tangent=abs(n.y)>.5?normalize(vec3(1.,0.,0.)-n*n.x):normalize(vec3(n.z,0.,-n.x));
+          vec3 bitangent=abs(n.y)>.5?normalize(cross(n,tangent))*sign(n.y):normalize(cross(n,tangent));
+          n=normalize(n*sqrt(max(.025,1.-dot(xy,xy)))+tangent*xy.x+bitangent*xy.y);
+          rough=clamp(mix(rough,1.-detail.b,.65),.17,.96);
+        }
+        if(defaultFloor>.5){
+          float damp=smoothstep(.49,.72,noise(P.xz*.38)*.66+noise(P.xz*1.9)*.28+noise(P.xz*12.)*.06);
+          rough=mix(rough,.26,damp*.72);
+          base*=1.-.2*damp;
+        }
         vec3 albedo=pow(clamp(base,0.,1.),vec3(2.05));
         vec3 top=mix(vec3(.013,.018,.017),vec3(.059,.064,.057),smoothstep(1.,3.,lightMode));
         vec3 hem=mix(vec3(.0034,.0037,.0028),top,n.y*.42+.51);
-        vec3 radiance=albedo*hem*ao;
+        vec3 radiance=albedo*hem*ao*mix(.65,1.,smoothstep(.1,1.,lightMode));
         for(int i=0;i<${fixtures.length};i++){
           vec4 lamp=lamps[i];vec3 delta=lamp.xyz-P;float d2=dot(delta,delta);
           float weight=1.-smoothstep(44.,144.,d2);
@@ -725,7 +875,7 @@
         if(M>10.5&&M<11.5&&abs(lightMode-3.)<.2)radiance+=vec3(1.55,2.05,1.80);
         if(M>11.5&&abs(lightMode-4.)<.2)radiance+=albedo*2.6;
         // A gentle shoulder preserves the colour in fixtures and lit metal.
-        vec3 mapped=radiance*(1.+radiance*.15)/(1.+radiance);
+        vec3 mapped=radiance/(.96+radiance);
         mapped*=mix(.78,1.,smoothstep(.0,.075,dot(mapped,vec3(.21,.72,.07))));
         vec3 color=pow(clamp(mapped,0.,1.),vec3(1./2.16));
         float haze=(1.-exp(-max(depth-5.,0.)*.014))*walk;
@@ -748,7 +898,7 @@
     for(const [name,size,offset] of [['aP',3,0],['aN',3,3],['aC',3,6],['aM',1,9],['aUV',2,10]]){
       const loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,48,offset*4);
     }
-    const u=Object.fromEntries(['eye','up','right','forward','lens','walk','roof','lightMode','night','tiling','hasMap','diffuseMap','occlusionMap','alphaMap','shadowPass','shadowMap','shadowReady','surfaceMetal','lamps[0]'].map(k=>[k,gl.getUniformLocation(prog,k)]));
+    const u=Object.fromEntries(['eye','up','right','forward','lens','walk','roof','lightMode','night','tiling','hasMap','diffuseMap','occlusionMap','alphaMap','shadowPass','shadowMap','shadowReady','surfaceMetal','defaultFloor','hasRelief','reliefMap','lamps[0]'].map(k=>[k,gl.getUniformLocation(prog,k)]));
     gl.enable(gl.DEPTH_TEST);
     const pending=new Map(),white=gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D,white);
@@ -774,7 +924,7 @@
       [[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]
     ];
     const lightsByMode=Array.from({length:5},(_,mode)=>new Float32Array(fixtures.flatMap((f,i)=>{
-      const r=area[f.room],low=(i%3===0?.82:.32)+.30;
+      const r=area[f.room],low=standHeight(i)+(workLights.has(i)?.13:.22);
       const y=deckHeight(f.z)+(mode>=2?r.h-.80:low)+(mode===3?.60:0);
       const seed=Math.min(.99,(i*37+17)%101/100);
       return [f.x+(mode===3?.65*r.cs:0),y,f.z+(mode===3?.65*r.sn:0),i+seed];
@@ -816,7 +966,7 @@
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
         gl.generateMipmap(gl.TEXTURE_2D);
         entry.texture=tex;redraw();
-      };img.src=src;
+      };img.src=surfaceImage(src);
     }
     return {
       set(mesh){
@@ -834,7 +984,13 @@
         ranges=[];
         const floats=new Float32Array([...mesh.batches.values()].reduce((sum,list)=>sum+list.length,0));
         for(const [src,batch] of mesh.batches){
-          ranges.push({src,first:offset/12,count:batch.length/12,decal:batch[9]>7.5&&batch[9]<9.5});floats.set(batch,offset);offset+=batch.length;load(src);
+          const material=mesh.materials.get(src);
+          const normalChannel=material?.property==='_MainTex0'?'_BumpMap0':'_BumpMap';
+          const propRelief={'assets/hideout-materials/loose-aggregate.webp':'loose-aggregate','assets/hideout-materials/steel.webp':'ceiling_story_01_and_survived','assets/hideout-materials/iron.webp':'ceiling_story_01_and_survived','assets/hideout-materials/wood.webp':'floor_woodplane'};
+          const reliefId=material?.channels?.[normalChannel]?material.id:propRelief[src];
+          const relief=reliefId?'assets/hideout-relief/'+reliefId+'.webp':null;
+          load(relief);
+          ranges.push({src,relief,first:offset/12,count:batch.length/12,decal:batch[9]>7.5&&batch[9]<9.5});floats.set(batch,offset);offset+=batch.length;load(src);
         }
         ranges.sort((a,b)=>Number(a.decal)-Number(b.decal));
         gl.bufferData(gl.ARRAY_BUFFER,floats,gl.STATIC_DRAW);vertexCount=floats.length/12;
@@ -851,11 +1007,15 @@
         gl.uniform1i(u.diffuseMap,0);
         gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,occlusionTex);gl.uniform1i(u.occlusionMap,1);gl.activeTexture(gl.TEXTURE0);
         gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shadowSupported?shadowTex:white);gl.uniform1i(u.shadowMap,2);gl.uniform1f(u.shadowReady,shadowSupported?1:0);gl.activeTexture(gl.TEXTURE0);
-        for(const {src,first,count,decal} of ranges){
+        for(const {src,relief,first,count,decal} of ranges){
           if(decal){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
           const tex=pending.get(src)?.texture;
           gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex||white);
           gl.uniform1f(u.hasMap,tex?1:0);gl.uniform1f(u.alphaMap,src?.startsWith('assets/story/')?1:0);
+          const normalTexture=relief&&pending.get(relief)?.texture;
+          gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,normalTexture||white);
+          gl.uniform1i(u.reliefMap,3);gl.uniform1f(u.hasRelief,normalTexture?1:0);gl.activeTexture(gl.TEXTURE0);
+          gl.uniform1f(u.defaultFloor,src==='assets/hideout-finishes/floor_default.webp'?1:0);
           gl.uniform1f(u.surfaceMetal,src==='assets/hideout-materials/steel.webp'?.69:src==='assets/hideout-materials/iron.webp'?.45:0);
           gl.uniform4f(u.tiling,1,1,0,0);
           gl.drawArrays(gl.TRIANGLES,first,count);
@@ -881,7 +1041,7 @@
       img.onload=()=>{
         if(disposed||patterns.get(src)!==entry)return;
         entry.img=img;entry.pattern=ctx.createPattern(img,src.startsWith('assets/story/')?'no-repeat':'repeat');redraw();
-      };img.src=src;
+      };img.src=surfaceImage(src);
     }
     function texturedTriangle(xy,uv,entry,shade,night,decal){
       const [a,b,c]=uv.map(([u,v])=>[u*entry.img.naturalWidth,v*entry.img.naturalHeight]);
@@ -1039,7 +1199,7 @@
     container.append(viewport);
     let state={built:{},status:{},lighting:'candles',night:false,finishes:{},posters:{}},mode='overview';
     let pictureX=0,pictureY=0;
-    let zoom=1,panX=0,panZ=0,px=1.35,pz=7.5,yaw=-.24,pitch=-.055,width=1,height=1;
+    let zoom=1,panX=0,panZ=0,px=1.85,pz=1.8,yaw=-.79,pitch=-.115,width=1,height=1;
     let meshKey='',camera,nearby,raf=0,previous=0,drawNeeded=true,destroyed=false;
     const materials=new Map();
     let inspection=null,flight=null,finishShot=null;
@@ -1207,7 +1367,7 @@
       if([[.28,0],[-.28,0],[0,.28],[0,-.28]].some(([dx,dz])=>!zones.some(r=>inside(r,x+dx,z+dz))))return false;
       if(inside(area.gate,x,z)){
         const [u,v]=local(area.gate,x,z);
-        if(Math.abs(Math.abs(u)-1.17)<.30&&Math.abs(v+1.72)<.42)return false;
+        if(Math.abs(u)>.83&&Math.abs(v+1.91)<.31)return false;
       }
       if(inside(area.vault,x,z)){
         const [u,v]=local(area.vault,x,z);
