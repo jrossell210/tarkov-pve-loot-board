@@ -1,11 +1,6 @@
 /* Original bunker geometry. Coordinates are metres; the Y axis points up. */
 (() => {
   'use strict';
-  const wings = [
-    ['security','vents','air-filtering-unit','generator','solar-power','illumination','heating','water-collector','booze-generator'],
-    ['workbench','weapon-rack','shooting-range','gear-rack','stash','scav-case','intelligence-center','bitcoin-farm','defective-wall'],
-    ['medstation','lavatory','nutrition-unit','rest-space','library','gym','hall-of-fame','christmas-tree','cultist-circle']
-  ];
   const icons = {
     security:'M5 11h14v10H5z M8 11V8a4 4 0 018 0v3 M12 15v3',
     vents:'M12 12c-7 0-7-7-2-8 3 0 4 4 2 8zm0 0c4-6 10-3 8 2-1 3-5 3-8-2zm0 0c3 6-2 11-6 7-2-3 0-6 6-7z',
@@ -41,7 +36,17 @@
   };
   function meshBuilder(materials){
     const batches = new Map(), faces = [];
+    let transform=null;
+    function space(x,z,angle,draw){
+      const previous=transform,cs=Math.cos(angle),sn=Math.sin(angle);
+      transform=([u,y,v])=>{
+        const wz=z+u*sn+v*cs;
+        return [x+u*cs-v*sn,y+deckHeight(wz),wz];
+      };
+      try{draw();}finally{transform=previous;}
+    }
     function face(points,color,material=0,portraitUV){
+      if(transform)points=points.map(transform);
       const [a,b,c]=points, u=b.map((n,i)=>n-a[i]), v=c.map((n,i)=>n-a[i]);
       const normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
       const len=Math.hypot(...normal)||1; for(let i=0;i<3;i++)normal[i]/=len;
@@ -53,7 +58,7 @@
       const [tileU,tileV]=meta?.metersPerTile || [2,2];
       const [offsetU,offsetV]=meta?.uvOffset || [0,0];
       const uv=portraitUV || points.map(([x,y,z])=>{
-        const [u,v]=horizontal ? [x,-z] : Math.abs(normal[0])>.5 ? [-z*Math.sign(normal[0]),-y] : [x*Math.sign(normal[2]),-y];
+        const [u,v]=horizontal ? [x,-z] : [x*normal[2]-z*normal[0],-y];
         return [u/(tileU||2)+offsetU,v/(tileV||2)-offsetV];
       });
       if(!batches.has(src))batches.set(src,[]);
@@ -80,7 +85,20 @@
       }
       if(tip>0)face(cap.reverse(),color,material);
     }
-    return {batches,faces,box,tube,face};
+    function conduit(from,to,r,color,steps=8){
+      const vector=to.map((n,i)=>n-from[i]),len=Math.hypot(...vector);
+      if(len<.001)return;
+      const d=vector.map(n=>n/len);
+      const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+      let u=cross3(d,Math.abs(d[1])<.85?[0,1,0]:[1,0,0]);const n=Math.hypot(...u);
+      u=u.map(v=>v/n);const v=cross3(d,u);
+      const ring=Array.from({length:steps+1},(_,i)=>u.map((x,k)=>r*(x*Math.cos(i/steps*Math.PI*2)+v[k]*Math.sin(i/steps*Math.PI*2))));
+      for(let i=0;i<steps;i++){
+        const point=(base,j)=>base.map((x,k)=>x+ring[j][k]);
+        face([point(from,i),point(from,i+1),point(to,i+1),point(to,i)],color);
+      }
+    }
+    return {batches,faces,box,tube,face,space,conduit};
   }
   function fitouts(mesh,slot,level,posters){
     const {x,z,dir,id}=slot;
@@ -107,13 +125,32 @@
     const screen=(dx,y,dz,w=1,h=.65)=>{
       box(dx,y,dz,.15,.25,.14,steel);box(dx,y+.23,dz,w,h,.13,dark);box(dx,y+.3,dz+.07,w-.13,h-.14,.024,'#5d9d86',5);
     };
-    // A stripped bay remains identifiable by its plinth and utility connections.
-    box(0,-.01,0,5.4,.09,2.7,'#474b43',1);
-    box(-2.08,.2,-1.12,.36,.51,.24,shell);
-    for(let j=0;j<3;j++)box(-2.16+j*.09,0,-1.12,.035,.22,.04,brass);
+    const heavy=['generator','air-filtering-unit','water-collector','booze-generator','bitcoin-farm','heating'].includes(id);
+    if(heavy)box(0,-.01,-.22,3.86,.09,1.72,'#474b43',1);
+    box(-2.08,.23,-1.12,.26,.39,.18,shell);
+    for(let j=0;j<2;j++)mesh.conduit([-2.16+j*.095,.05,-1.12],[-2.16+j*.095,.37,-1.12],.026,brass);
     if(!level){
-      for(let j=0;j<3;j++)box(-1.1+j*.3,.085,.18-j*.11,.45-j*.07,.055,.16,'#68665a');
-      box(1.8,.09,-.65,.56,.25,.44,'#423e34');
+      let seed=Array.from(id).reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),7)>>>0;
+      const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
+      // Pieces are hand-sized and concentrated along the back edge. The walk lane stays open.
+      for(let j=0;j<10;j++){
+        const x=-1.9+3.6*random(),z=-1.12+random()*.95,r=.04+.16*random(),h=.025+r*random();
+        const base=Array.from({length:5},(_,k)=>[x+Math.cos(k*1.256+.13)*r,.045,z+Math.sin(k*1.256+.13)*r*.71]);
+        const top=[x+r*.21,h+.05,z],color=['#77796f','#5c5d52','#817c68','#58554d'][j%4];
+        base.forEach((v,k)=>mesh.face([v,top,base[(k+1)%base.length]],color));
+      }
+      for(let i=0;i<3;i++){
+        const px=-1.75+random()*3.5,pz=-.75+random()*1.55,a=random()*2.9;
+        mesh.face([[0,0],[.24,0],[.24,.33],[0,.3]].map(([x,z])=>[px+Math.cos(a)*x-Math.sin(a)*z,.047,pz+Math.sin(a)*x+Math.cos(a)*z]).reverse(),
+          i===0?'#a39b7d':'#656455');
+      }
+      const cable=[[-2.07,.23,-1.05],[-1.98,.06,-.89],[-1.71,.065,-.82],[-1.32,.06,-.95],[-.94,.058,-.8],[-.66,.061,-.66]];
+      for(let j=0;j<cable.length-1;j++)mesh.conduit(cable[j],cable[j+1],.021,'#332f28',5);
+      if(['workbench','defective-wall','gym'].includes(id)){
+        crate(1.65,.035,-.8,.64,'#736957');crate(1.72,.52,-.8,.39,'#70604a');
+      }else if(['water-collector','generator','air-filtering-unit'].includes(id)){
+        tube(1.5,.04,-.84,.31,.75,'#695e4a',12);tube(1.5,.18,-.84,.33,.033,dark);tube(1.5,.66,-.84,.33,.04,dark);
+      }
     }else{
       switch(id){
       case 'security':box(0,0,-.62,2.5,2.6,.28,steel);box(0,.1,-.43,2.15,2.35,.13,'#546b62');box(.64,1,-.31,.28,.1,.13,brass);box(0,1.63,-.35,.9,.32,.04,dark);break;
@@ -166,111 +203,239 @@
         {kind:'poster',src,fallback:'#c6baa4'},7,[[.178,.9803],[.822,.9803],[.822,.0197],[.178,.0197]]);
     });
   }
-  const slots = wings.flatMap((ids,row) => ids.map((id,column) => ({
-    id,x:column<5 ? -14+7*column : -10.5+7*(column-5),
-    z:(row-1)*12+(column<5?-2.93:2.93),dir:column<5?1:-1
-  })));
-  const roomColors = ['#a88b5f','#828f82','#87879c'];
-  function environment(mesh,state,materials) {
-    const {box,tube}=mesh;
+  // The service and living wings fan out from a transfer hall. Short connecting
+  // rooms have their own ceiling heights and floor levels.
+  const zones = [
+    // name, centre X/Z, internal width/depth, bearing, ceiling
+    ['hall',0,0,10.6,9.4,.035,4.5],
+    ['fabrication',-13,-5.65,25.6,8.0,.40,3.68],
+    ['range',-23.8,-16.2,8.5,14.8,-.11,4.05],
+    ['living',13.2,-7.35,25.4,8.2,-.55,3.32],
+    ['plant',21.1,-18.9,11.1,9.6,.08,4.4],
+    ['gate',1.25,6.3,5.7,6,.055,2.88],
+    ['ramp',1.15,12.15,3.5,7.5,0,2.95],
+    ['vault',-.4,20.85,19.2,11.2,.065,3.9]
+  ].map(([id,x,z,w,d,a,h])=>({id,x,z,w,d,a,h,cs:Math.cos(a),sn:Math.sin(a)}));
+  const area=Object.fromEntries(zones.map(zone=>[zone.id,zone]));
+  const deckHeight=z=>-1.18*clamp((z-9)/6.1,0,1);
+  const world=(zone,u,v)=>({x:zone.x+u*zone.cs-v*zone.sn,z:zone.z+u*zone.sn+v*zone.cs});
+  const local=(zone,x,z)=>[(x-zone.x)*zone.cs+(z-zone.z)*zone.sn,-(x-zone.x)*zone.sn+(z-zone.z)*zone.cs];
+  function inside(zone,x,z,margin=0){
+    const [u,v]=local(zone,x,z);return Math.abs(u)<zone.w/2+margin&&Math.abs(v)<zone.d/2+margin;
+  }
+  // Slots face into their own room. The long walls, end walls and alcoves are
+  // chosen independently so each station has a clear approach to its equipment.
+  const layout=[
+    ['fabrication','workbench',4.9,'back'],['fabrication','gear-rack',-1.65,'back'],['fabrication','weapon-rack',-8.35,'back'],
+    ['fabrication','intelligence-center',5.8,'front'],['fabrication','scav-case',-.95,'front'],['fabrication','stash',-8.4,'front'],
+    ['range','shooting-range',0,'back'],
+    ['living','heating',-7.7,'back'],['living','medstation',-1.5,'back'],['living','lavatory',5.0,'back'],
+    ['living','nutrition-unit',-6.8,'front'],['living','rest-space',-.2,'front'],['living','library',6.6,'front'],
+    ['living','christmas-tree',0,'right'],
+    ['plant','generator',-2.9,'back'],['plant','vents',3.0,'back'],['plant','water-collector',1.1,'right'],['plant','booze-generator',-.5,'left'],
+    ['hall','illumination',.10,'back'],['hall','defective-wall',1.6,'left'],
+    ['gate','security',.65,'left'],
+    ['vault','solar-power',-6.2,'back'],['vault','air-filtering-unit',6.25,'back'],
+    ['vault','gym',-6.3,'front'],['vault','cultist-circle',0,'front'],['vault','bitcoin-farm',6.25,'front'],['vault','hall-of-fame',.1,'left']
+  ];
+  const slots=layout.map(([room,id,at,edge])=>{
+    const r=area[room],side=edge==='left'||edge==='right';
+    const u=side?(edge==='left'?-1:1)*(r.w/2-1.58):at;
+    const v=side?at:(edge==='back'?-1:1)*(r.d/2-1.58);
+    const angle=r.a+({back:0,front:Math.PI,left:-Math.PI/2,right:Math.PI/2}[edge]);
+    return {id,...world(r,u,v),a:angle,cs:Math.cos(angle),sn:Math.sin(angle)};
+  });
+  const footprints=zones.map(r=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>world(r,u*r.w/2,v*r.d/2)));
+  const cross=(ax,az,bx,bz)=>ax*bz-az*bx;
+  // Keep only outside edges of the union. Overlapping rooms join through real
+  // doorways without hidden walls cutting across a passage.
+  function enclosure(){
+    const edges=[];
+    footprints.forEach((poly,i)=>poly.forEach((p,n)=>{
+      const q=poly[(n+1)%4],dx=q.x-p.x,dz=q.z-p.z,len=Math.hypot(dx,dz),ts=[0,1];
+      footprints.forEach((other,j)=>{if(i===j)return;other.forEach((a,k)=>{
+        const b=other[(k+1)%4],ex=b.x-a.x,ez=b.z-a.z,div=cross(dx,dz,ex,ez);
+        if(Math.abs(div)<.00001)return;
+        const u=cross(a.x-p.x,a.z-p.z,ex,ez)/div,v=cross(a.x-p.x,a.z-p.z,dx,dz)/div;
+        if(u>.00001&&u<.99999&&v>=0&&v<=1)ts.push(u);
+      });});
+      ts.sort((a,b)=>a-b);
+      for(let j=0;j<ts.length-1;j++){
+        const t=(ts[j]+ts[j+1])/2,x=p.x+dx*t,z=p.z+dz*t;
+        if(zones.some((r,h)=>h!==i&&inside(r,x+dz/len*.045,z-dx/len*.045)))continue;
+        if((ts[j+1]-ts[j])*len<.04)continue;
+        edges.push({x,z,a:Math.atan2(dz,dx),w:(ts[j+1]-ts[j])*len,zone:zones[i]});
+      }
+    }));
+    return edges;
+  }
+  const boundary=enclosure();
+  const lightSpecs=[['hall',-2,-2.7],['fabrication',-8,-2.15],['fabrication',3.2,1.95],
+    ['range',2,-3.8],['living',-4,-2.7],['living',6.6,2.8],['plant',-.8,-2.9],
+    ['gate',1.55,1.8],['ramp',1.35,.8],['vault',-4.6,-3.45],['vault',5.8,3.7]];
+  const fixtures=lightSpecs.map(([id,u,v])=>({...world(area[id],u,v),room:id}));
+  function environment(mesh,state,materials){
+    const {box,tube,space}=mesh;
     const colors={walls:'#666761',floor:'#454744',ceiling:'#484c4b'};
     for(const kind of Object.keys(colors)){
-      const defaultSrc='assets/hideout-finishes/'+(kind==='walls'?'wall':kind)+'_default.webp';
-      const src=state.finishes?.[kind] || (materials.has(defaultSrc)?defaultSrc:null);
-      if(typeof src==='string'&&/^assets\/hideout-finishes\/[\w./-]+\.(png|webp|jpg|jpeg)$/i.test(src))
-        colors[kind]={kind,src,fallback:colors[kind]};
-      else if(/^#[\da-f]{6}$/i.test(src||'')) colors[kind]=src;
+      const def='assets/hideout-finishes/'+(kind==='walls'?'wall':kind)+'_default.webp';
+      const src=state.finishes?.[kind]||(materials.has(def)?def:null);
+      if(typeof src==='string'&&/^assets\/hideout-finishes\/[\w./-]+\.(png|webp|jpg|jpeg)$/i.test(src))colors[kind]={kind,src,fallback:colors[kind]};
+      else if(/^#[\da-f]{6}$/i.test(src||''))colors[kind]=src;
     }
-    function decor(kind,wing){
-      const accent=materials.get(colors[kind]?.src)?.accent;
-      if(!accent?.src || !/^assets\/hideout-finishes\/[\w./-]+\.(png|webp)$/i.test(accent.src))return;
-      const [originalW,originalH]=accent.meters||[2,2];
-      const mount=['walls','floor','ceiling'].includes(accent.surface)?accent.surface:kind;
-      const limit=mount==='walls' ? Math.min(1,2.4/originalH,6/originalW) : Math.min(1,6/originalW,3.8/originalH);
-      const w=originalW*limit/2,h=originalH*limit/2,x=[-8.4,-13.6,6.5][wing]+(mount===kind?0:6),z=(wing-1)*12;
-      const image={kind:'decal',src:accent.src,fallback:'#74796c'};
-      let points;
+    function plaques(u,z,h,zoneNum){
+      box(u,h,z,.82,.35,.035,'#3d514e');
+      for(let k=0;k<zoneNum;k++)box(u-.28+k*.12,h+.07,z+.022,.045,.19,.02,'#c7bd97');
+    }
+    function arch(span,height,at,shade){
+      const half=span/2;
+      for(const s of [-1,1]){
+        box(at,.02,s*(half-.20),.27,height-.49,.23,shade);
+        // Chamfer the top corners of each supporting frame.
+        const x=at-.14,z=s*(half-.15),inner=s*(half-.86);
+        mesh.face([[x,height-.74,z],[x,height-.27,inner],[x,height-.02,inner],[x,height-.02,z]],shade);
+        mesh.face([[x+.28,height-.74,z],[x+.28,height-.02,z],[x+.28,height-.02,inner],[x+.28,height-.27,inner]],shade);
+      }
+      box(at,height-.22,0,.3,.20,span-.48,shade,4);
+    }
+    function wallDecor(r,kind,index){
+      const decal=materials.get(colors[kind]?.src)?.accent;if(!decal)return;
+      const mount=decal.surface||kind,[ow,oh]=decal.meters||[2,2];
+      const limit=mount==='walls'?Math.min(1,(r.h-.48)/oh,5.7/ow):Math.min(1,5.9/ow,3.7/oh);
+      const w=ow*limit/2,h=oh*limit/2;
+      const skin={kind:'decal',src:decal.src,fallback:'#717769'};
       if(mount==='walls'){
-        const cy=1.42,cz=z-4.374;
-        points=[[x-w,cy-h,cz],[x+w,cy-h,cz],[x+w,cy+h,cz],[x-w,cy+h,cz]];
+        const edges=boundary.filter(e=>e.zone===r&&e.w>2*w+.35).sort((a,b)=>b.w-a.w);
+        if(!edges.length)return;
+        const e=edges[(mount===kind?0:1)%edges.length],cz=.139,cy=r.h*.52;
+        space(e.x,e.z,e.a,()=>mesh.face([[-w,cy-h,cz],[w,cy-h,cz],[w,cy+h,cz],[-w,cy+h,cz]],skin,8,[[0,1],[1,1],[1,0],[0,0]]));
       }else{
-        const y=mount==='floor'?.056:2.913,sign=mount==='floor'?1:-1;
-        points=[[x-w,y,z+h*sign],[x+w,y,z+h*sign],[x+w,y,z-h*sign],[x-w,y,z-h*sign]];
+        const y=mount==='floor'?.064:r.h-.018,sign=mount==='floor'?1:-1;
+        const dx=index%2?1.5:-1.3;
+        space(r.x,r.z,r.a,()=>mesh.face([[dx-w,y,h*sign],[dx+w,y,h*sign],[dx+w,y,-h*sign],[dx-w,y,-h*sign]],skin,mount==='ceiling'?9:8,[[0,1],[1,1],[1,0],[0,0]]));
       }
-      mesh.face(points,image,mount==='ceiling'?9:8,[[0,1],[1,1],[1,0],[0,0]]);
     }
-    for(let i=0;i<3;i++){
-      const z=(i-1)*12;
-      box(0,-.82,z,37.1,.82,9.7,shell);
-      box(0,-.04,z,36.8,.07,9.42,colors.floor,1);
-      for(const side of [-1,1]){
-        // End walls keep first-person sightlines inside the bunker.
-        box(side*18.45,0,z,.24,side<0?2.92:.72,9.39,colors.walls,2);
-        if(side>0)box(side*18.45,.72,z,.24,2.2,9.39,colors.walls,4);
-        for(const gap of [-5.25,5.25]){
-          if(Math.abs(z+gap)>16.8)continue;
-          box(side*18.45,0,z+gap,.24,.75,1.3,colors.walls,2);
-          box(side*18.45,.75,z+gap,.24,2.2,1.3,colors.walls,4);
+    zones.forEach((r,index)=>{
+      space(r.x,r.z,r.a,()=>{
+        box(0,-.57,0,r.w,.59,r.d,colors.floor,1);
+        box(0,r.h,0,r.w,.18,r.d,colors.ceiling,4);
+        if(['fabrication','living','plant','vault','range'].includes(r.id)){
+          const count=Math.ceil(r.w/6.2);
+          for(let n=0;n<count;n++)arch(r.d,r.h,(-.5+(n+.5)/count)*r.w,index%2?'#58605a':'#666351');
+          for(const side of [-1,1]){
+            const z=side*(r.d/2-.44),start=-r.w/2+.35,end=r.w/2-.35;
+            // Parallel rusted service runs, bolted expansion collars, and bent downpipes.
+            mesh.conduit([start,r.h-.56,z],[end,r.h-.56,z],.112,'#7c664f');
+            mesh.conduit([start,r.h-.36,z-side*.29],[end,r.h-.36,z-side*.29],.074,'#57665f');
+            for(let u=start+1.12;u<end;u+=3.5)mesh.conduit([u,r.h-.56,z],[u+.09,r.h-.56,z],.147,'#766e5e');
+            const tap=start+1.5+(side>0?2.05:0);
+            mesh.conduit([tap,r.h-.55,z],[tap,r.h-1.05,z],.09,'#79634e');
+            mesh.conduit([tap,r.h-1.05,z],[tap,.40,z],.068,'#766c5b');
+            mesh.conduit([tap,.39,z],[tap+.52,.39,z],.07,'#766c5b');
+          }
         }
-        const back=z+side*4.53;
-        // Service bays face the clear central aisle. Low outer walls give the overview a cutaway.
-        box(0,0,back,32.75,side<0?2.65:.51,.28,colors.walls,2);
-        if(side>0)box(0,.51,back,32.75,2.14,.28,colors.walls,4);
-        box(0,2.65,back,32.75,.28,.29,colors.walls,4);
-        box(0,.32,back-side*.16,32.9,.08,.055,roomColors[i]);
-        box(0,2.48,back-side*.18,32.8,.11,.11,'#796a57',side>0?4:0);
-        for(let j=0;j<6;j++){
-          const x=-16.3+j*6.52;
-          box(x,0,back,.27,side<0?2.81:.66,.48,steel);
-          if(side>0)box(x,.66,back,.27,2.15,.48,steel,4);
+        if(r.id==='fabrication'){
+          for(const dx of [-9.1,-1.6,5.2]){box(dx,.035,.5,2.2,.02,.51,'#41473f');for(let j=0;j<9;j++)box(dx-.93+j*.23,.058,.5,.07,.015,.43,'#262c29');}
+          // A trolley rail and suspended hook break the industrial wing's skyline.
+          box(-1,r.h-.56,0,18,.17,.2,'#756650',4);box(2,r.h-.76,0,.5,.23,.35,steel);
+          box(2,1.98,0,.035,.98,.035,dark);box(2.07,1.92,0,.18,.06,.06,brass);
+        }else if(r.id==='range'){
+          const near=-r.d/2+.9;
+          for(const dx of [-2.55,0,2.55]){
+            box(dx,.028,-.75,.11,.01,r.d-3.2,'#887751');
+            for(let j=0;j<3;j++)box(dx,.029,near+3+j*2.5,.72,.012,.07,'#887751');
+          }
+          // Baffles and hanging paper carrier create depth while the range is unbuilt.
+          for(let j=0;j<4;j++)box(0,r.h-.63,near+j*2,6.7,.51,.12,'#4e5650',4);
+          for(const dx of [-2.9,2.9])box(dx,.1,near+.4,.5,1.1,.74,'#575743');
+        }else if(r.id==='plant'){
+          for(let j=0;j<2;j++){tube(-3+j*1.25,.04,2.2,.45,1.53,'#576d68',14);tube(-3+j*1.25,1.57,2.2,.45,.24,'#798780',14,.24);}
+          box(-2.4,1.85,2.2,1.53,.1,.1,'#87745f');
+        }else if(r.id==='hall'){
+          for(const dx of [-2.75,2.75]){box(dx,3.55,0,.32,.25,7.4,steel,4);box(dx,3.79,0,.62,.07,7.45,dark,4);}
+          box(0,.026,1.15,3.2,.028,1.22,'#393f3b');
+          for(let j=0;j<12;j++)box(-1.45+j*.26,.06,1.15,.068,.02,1.12,'#242a28');
+          // A slatted inspection hatch at the junction is visible from the entrance.
+          plaques(-.75,-4.4,2.15,1);
+          // An emergency wall cabinet and striped indicator below the exposed headers.
+          box(2.55,.63,-4.45,.61,.96,.24,'#755247');
+          box(2.55,.69,-4.30,.51,.83,.075,'#956856');
+          box(2.35,1.01,-4.24,.045,.19,.049,steel);
+          box(2.56,1.28,-4.245,.34,.089,.035,'#bfb18e');
+          mesh.conduit([2.41,1.59,-4.45],[2.41,3.61,-4.45],.045,steel);
+        }else if(r.id==='gate'){
+          const z=-1.72;
+          // Leave a clear passage in the middle of the blast-door surround.
+          for(const side of [-1,1]){
+            box(side*1.17,0,z,.22,2.46,.43,'#58665f');
+            box(side*1.18,.99,z+.24,.25,.15,.08,'#bf985f');
+            box(side*1.17,2.29,z+.22,.36,.21,.12,brass);
+          }
+          box(0,2.45,z,2.56,.24,.42,'#67756a');
+          box(0,2.47,z+.23,.53,.095,.08,'#db9c4c',5);
+          // A folded door leaf and recessed latch hardware stay clear of the opening.
+          box(-1.37,.10,z-.40,.105,2.16,.84,'#58645c');
+          for(const h of [.32,1.9]){tube(-1.32,h,z-.05,.077,.24,'#938571',8);box(-1.41,h+.04,z-.13,.16,.09,.23,steel);}
+          box(1.42,1.05,z+.20,.31,.55,.15,'#54625b');box(1.42,1.31,z+.29,.2,.18,.035,'#778975');
+          for(let n=0;n<6;n++)box(1.35+(n%3)*.071,1.16+Math.floor(n/3)*.055,z+.292,.044,.035,.025,dark);
+        }else if(r.id==='ramp'){
+          // The floor slopes continuously under the transverse anti-slip strips.
+          for(let j=0;j<15;j++)box(0,.025,-3.45+j*.49,r.w-.47,.045,.085,'#776f59');
+          for(const side of [-1,1]){
+            box(side*1.49,.91,0,.08,.08,r.d,'#827257');
+            for(const vz of [-3.1,-.5,2.6])box(side*1.49,.02,vz,.08,.9,.08,steel);
+          }
+        }else if(r.id==='vault'){
+          for(const dx of [-5,5])for(const vz of [-1.9,1.9]){
+            box(dx,0,vz,.51,.22,.54,'#79796a');box(dx,.22,vz,.28,3.39,.3,'#68736b');
+            box(dx,1.05,vz,.30,.16,.32,'#ac965e');box(dx,3.61,vz,.59,.28,.6,steel);
+          }
+          box(0,3.62,0,14.2,.2,.3,'#55665f',4);
         }
-      }
-      box(0,2.92,z,36.8,.19,9.4,colors.ceiling,4);
-      for(let j=0;j<5;j++){
-        const x=-14+j*7;
-        box(x,2.68,z,.19,.26,9.08,shell,4);
-        box(x,2.62,z-.9,1.21,.07,.28,'#b0aa91',4);
+      });
+      if(['fabrication','living','vault','range','plant'].includes(r.id))for(const kind of ['walls','floor','ceiling'])wallDecor(r,kind,index);
+    });
+    boundary.forEach((e,index)=>{
+      space(e.x,e.z,e.a,()=>{
+        const h=e.zone.h;
+        box(0,-.02,0,e.w+.025,h+.04,.25,colors.walls,2);
+        box(0,.06,.14,e.w,.18,.105,'#5a6259');
+        box(0,1.01,.135,e.w,.07,.035,e.zone.id==='living'?'#817a5f':'#606c67');
+        box(0,h-.13,.12,e.w,.14,.12,'#464f49',4);
+        if(e.w>4.3){
+          const n=Math.floor(e.w/5.8)+1;
+          for(let j=0;j<n;j++){
+            const u=e.w*((j+.42)/n-.5);
+            box(u,.11,.17,.12,h-.39,.1,'#71786c');
+            box(u,1.2,.25,.28,.46,.12,'#626f67');
+            box(u,1.47,.325,.2,.09,.035,'#2b3936');
+            if(index%3===0)plaques(u+.55,.14,1.75,1+index%3);
+          }
+        }
+      });
+    });
+    for(const [index,f] of fixtures.entries()){
+      const r=area[f.room];
+      space(f.x,f.z,r.a,()=>{
+        // Permanent bulkhead lanterns provide navigation even before Illumination is built.
+        const support=index%3===0?.82:.32;
+        box(0,0,0,.41,support,.34,'#586054');tube(0,support,0,.14,.08,'#8b8066');
+        tube(0,support+.08,0,.09,.26,'#efbd72',8,.075,6);tube(0,support+.35,0,.15,.06,'#685a45');
         if((state.built?.illumination||0)>=2){
-          tube(x,2.53,z-.9,.13,.11,shell,8);
-          tube(x,2.38,z-.9,.12,.16,'#ded3aa',8,.10,10);
+          box(0,r.h-.62,0,.035,.62,.035,dark);tube(0,r.h-.71,0,.3,.14,'#697067',12,.11);
+          tube(0,r.h-.83,0,.105,.12,'#e0c18d',9,.065,10);
         }
         if((state.built?.illumination||0)>=3){
-          box(x,2.59,z+.7,1.42,.11,.32,shell,4);
-          box(x,2.54,z+.64,1.31,.055,.052,'#d5e6e4',11);
-          box(x,2.54,z+.77,1.31,.055,.052,'#d5e6e4',11);
+          box(.65,r.h-.14,0,1.15,.1,.26,steel,4);
+          for(const vz of [-.065,.065])box(.65,r.h-.19,vz,1.04,.056,.04,'#dce8de',11);
         }
         if((state.built?.['christmas-tree']||0)>0){
-          box(x,2.46,z-4.25,6.96,.035,.035,dark);
-          for(let k=0;k<6;k++)tube(x-2.9+k*1.13,2.32+(k%2)*.04,z-4.25,.07,.15,['#d3ae6b','#89a68b','#bc7e70'][k%3],8,.025,12);
+          box(0,r.h-.42,.3,3.4,.035,.035,dark);
+          for(let j=0;j<6;j++)tube(-1.45+j*.58,r.h-.58,.3,.06,.15,['#d3ae6b','#89a68b','#bc7e70'][j%3],8,.03,12);
         }
-        box(x,.038,z,.12,.012,3,'#6b6857');
-        for(const sign of [-1,1]){
-          box(x+.55,.043,z+sign*1.28,.87,.01,.06,roomColors[i]);
-          box(x-1.62,.043,z+sign*1.28,.64,.01,.06,roomColors[i]);
-        }
-      }
-      // Painted bay numbers and service hardware give the aisle a readable rhythm.
-      for(let j=0;j<5;j++){
-        const x=-14+j*7;
-        box(x-2.17,1.28,z-4.34,.9,.45,.06,'#333c37');
-        for(let n=0;n<=i;n++)box(x-2.46+n*.13,1.38,z-4.29,.066,.25,.04,roomColors[i]);
-        box(x+1.85,.1,z-4.17,.36,1.98,.14,'#565e59');
-        for(let n=0;n<3;n++)box(x+1.73,.42+n*.62,z-4.075,.6,.055,.055,brass);
-      }
-      for(const x of [-11.8,0,11.8]){
-        box(x,0,z-4.15,.56,.72,.28,dark);
-        box(x,.46,z-3.97,.39,.17,.09,brass);
-        tube(x,.03,z-3.82,.12,.29,'#a79a77',10);
-        tube(x,.32,z-3.82,.074,.13,'#e9bb79',8,.02,6);
-      }
-      for(const kind of ['walls','floor','ceiling'])decor(kind,i);
+      });
     }
-    for(const x of [-17.35,17.35]){
-      box(x,-.64,0,2.31,.67,25,colors.floor,1);
-      box(x+Math.sign(x)*1.08,.03,0,.18,.68,25,colors.walls,2);
-      for(const z of [-6,6]){box(x,2.91,z,2.24,.14,3.2,colors.ceiling,4);box(x,-.05,z,2.12,.1,2.8,steel,1);}
-    }
-    for(const slot of slots)fitouts(mesh,slot,state.built?.[slot.id]||0,state.posters?.[slot.id]);
+    for(const slot of slots)space(slot.x,slot.z,slot.a,()=>fitouts(mesh,{id:slot.id,x:0,z:0,dir:1},state.built?.[slot.id]||0,state.posters?.[slot.id]));
   }
   function makeGPU(canvas,redraw){
     const gl=canvas.getContext('webgl',{antialias:true,alpha:false,powerPreference:'low-power'});
@@ -318,12 +483,12 @@
           base*=1.-.14*max(edge(coord.x/3.),edge(coord.y/.82));
           base*=.90+.13*hash(floor(coord*2.));
         }
-        float wing=clamp(floor(P.z/12.+.5),-1.,1.)*12.;
         vec2 p=P.xz;
-        vec2 candle=vec2(clamp(floor(p.x/11.8+.5),-1.,1.)*11.8,wing-3.82);
+        vec2 candle=vec2(0.);float nearest=100000.;
+        ${fixtures.map(f=>`{vec2 q=vec2(${f.x.toFixed(3)},${f.z.toFixed(3)});float ds=dot(p-q,p-q);if(ds<nearest){nearest=ds;candle=q;}}`).join('\n')}
         float d=length(p-candle);
         float pool=exp(-.48*d);
-        vec2 lamp=vec2(clamp(floor(p.x/7.+.5),-2.,2.)*7.,wing-.9);
+        vec2 lamp=candle+vec2(.65,0.);
         float diffuse=clamp(.60+.30*N.y+.15*N.z-.1*N.x,.32,1.1);
         vec3 lit=vec3(.28,.32,.33)*diffuse;
         if(lightMode>.5 && lightMode<1.5)lit+=vec3(.28,.22,.13)*diffuse+pool*vec3(1.78,1.08,.38);
@@ -542,13 +707,26 @@
     let renderer;
     try{renderer=makeGPU(canvas,requestDraw);}catch(error){console.warn('Hideout graphics fallback:',error);}
     if(!renderer){const replacement=canvas.cloneNode();canvas.replaceWith(replacement);canvas=replacement;renderer=makeSoftware(canvas,requestDraw);}
+    // Icon centers on the user-supplied stitched hideout view, normalized to image dimensions.
+    const overviewPositions = {
+      'shooting-range':[.296,.249],workbench:[.428,.274],lavatory:[.311,.421],
+      stash:[.445,.552],vents:[.596,.532],security:[.532,.658],
+      'rest-space':[.803,.088],medstation:[.728,.191],heating:[.885,.178],
+      'water-collector':[.642,.323],illumination:[.594,.403],'cultist-circle':[.732,.831]
+    };
+    const photo=document.createElement('img');
+    photo.src='assets/hideout-overview.jpg';
+    photo.alt='Hideout overview with angled room wings, connecting hallway and lower chamber';
+    photo.className='hideout-panorama';
+    viewport.append(photo);
     const overlay=document.createElement('div');overlay.className='bunker-pins';viewport.append(overlay);
     const nav=document.createElement('div');nav.className='bunker-nav';viewport.append(nav);
     const pad=document.createElement('div');pad.className='bunker-pad';viewport.append(pad);
     const interact=document.createElement('button');interact.type='button';interact.className='bunker-interact';interact.hidden=true;viewport.append(interact);
     container.append(viewport);
     let state={built:{},status:{},lighting:'candles',night:false,finishes:{},posters:{}},mode='overview';
-    let zoom=1,panX=0,panZ=0,px=-14,pz=0,yaw=0,pitch=-.08,width=1,height=1;
+    let pictureX=0,pictureY=0;
+    let zoom=1,panX=0,panZ=0,px=1.35,pz=7.5,yaw=-.24,pitch=-.055,width=1,height=1;
     let meshKey='',camera,nearby,raf=0,previous=0,drawNeeded=true,destroyed=false;
     const materials=new Map();
     let inspection=null,flight=null;
@@ -571,7 +749,7 @@
     function requestDraw(){drawNeeded=true;if(!raf&&!destroyed)raf=requestAnimationFrame(tick);}
     function setZoom(z){zoom=clamp(z,.56,5);requestDraw();}
     button(nav,'−','Zoom out',()=>setZoom(zoom/1.24));
-    button(nav,'⌖','Fit entire hideout',()=>{zoom=1;panX=0;panZ=0;requestDraw();});
+    button(nav,'⌖','Fit entire hideout',()=>{zoom=1;panX=0;panZ=0;pictureX=0;pictureY=0;requestDraw();});
     button(nav,'+','Zoom in',()=>setZoom(zoom*1.24));
     for(const [key,label,title] of [['w','↑','Forward'],['a','←','Left'],['s','↓','Back'],['d','→','Right']]){
       const b=button(pad,label,title,()=>{});
@@ -592,7 +770,7 @@
       if(camera && meshKey){
         for(const slot of slots){
           if((state.built?.[slot.id]||0)<=(before[slot.id]||0))continue;
-          const p=viewPoint([slot.x,1.05,slot.z],camera);
+          const p=viewPoint([slot.x,deckHeight(slot.z)+1.05,slot.z],camera);
           if(camera.walk&&p[2]<.2)continue;
           const xy=screenPoint(p,camera);
           const puff=document.createElement('div');puff.className='bunker-build-flash';
@@ -615,16 +793,41 @@
       }
       requestDraw();
     }
+    let hadMouseLock=false;
+    function turn(dx,dy){
+      yaw+=dx*.0028;
+      pitch=clamp(pitch-dy*.0028,-1.30,1.30);
+      requestDraw();
+    }
+    function captureMouse(){
+      if(!matchMedia('(pointer:fine)').matches || !canvas.requestPointerLock)return;
+      try{const pending=canvas.requestPointerLock();pending?.catch(()=>{});}catch{}
+    }
+    on(document,'mousemove',e=>{
+      if(mode!=='walk'||inspection||document.querySelector('dialog[open]'))return;
+      if(document.pointerLockElement===canvas || (!touches.size && canvas.contains(e.target)))turn(e.movementX,e.movementY);
+    });
+    on(document,'pointerlockchange',()=>{
+      const captured=document.pointerLockElement===canvas;
+      if(hadMouseLock&&!captured&&mode==='walk'&&!inspection&&!document.querySelector('dialog[open]')){
+        setMode('overview');callbacks.exit?.();
+      }
+      hadMouseLock=captured;
+    });
     function setMode(value){
       const newMode=value==='walk'?'walk':'overview';
       if(mode!==newMode){keys.clear();touches.clear();dragStart=null;}
-      mode=newMode;viewport.dataset.walk=mode==='walk';overlay.hidden=mode==='walk';nearby=mode==='walk'?locateStation():null;focus();requestDraw();
+      const enteringWalk=newMode==='walk'&&mode!=='walk';
+      mode=newMode;
+      if(enteringWalk)captureMouse();
+      if(mode==='overview'&&document.pointerLockElement===canvas)document.exitPointerLock();
+      viewport.dataset.walk=mode==='walk';overlay.hidden=mode==='walk';nearby=mode==='walk'?locateStation():null;focus();requestDraw();
     }
     function currentCamera(){
       const walk=mode==='walk',a=walk?yaw:.37,e=walk?pitch:-.93;
       const sa=Math.sin(a),ca=Math.cos(a),se=Math.sin(e),ce=Math.cos(e);
       const forward=[sa*ce,se,-ca*ce],right=[ca,0,sa],up=[-sa*se,ce,ca*se];
-      const eye=walk?[px,1.55,pz]:[panX-52*forward[0],.26-52*forward[1],panZ-52*forward[2]];
+      const eye=walk?[px,1.58+deckHeight(pz),pz]:[panX-52*forward[0],.26-52*forward[1],panZ-52*forward[2]];
       const sy=walk?1.46:2*zoom/Math.max(43,50*height/width);
       return {eye,right,up,forward,walk,showRoof:walk,sx:sy*height/width,sy,width,height};
     }
@@ -635,8 +838,8 @@
       return {eye:c.eye.map((n,i)=>n+offset*c.forward[i]),a,e,shift:c.shift||0};
     }
     function stationShot(slot){
-      const side=slot.dir;
-      return {eye:[slot.x+side*.28,1.7,slot.z+side*3.25],a:side>0?-.085:Math.PI-.085,e:-.16,shift:width>=720?-.40:0};
+      const x=slot.x+slot.cs*.28-slot.sn*3.25,z=slot.z+slot.sn*.28+slot.cs*3.25;
+      return {eye:[x,1.70+deckHeight(z),z],a:slot.a-.085,e:-.16,shift:width>=720?-.40:0};
     }
     function makeShotCamera(s){
       const ca=Math.cos(s.a),sa=Math.sin(s.a),ce=Math.cos(s.e),se=Math.sin(s.e),sy=1.46;
@@ -667,6 +870,8 @@
         if(!byId.has(slot.id))continue;
         const dx=slot.x-px,dz=slot.z-pz,dist=Math.hypot(dx,dz);
         if(dist>5.15||dist<.01)continue;
+        // A station in the adjacent wing may be nearby but on the other side of concrete.
+        if([.25,.5,.75].some(t=>!zones.some(r=>inside(r,px+dx*t,pz+dz*t,.01))))continue;
         const aim=(dx*Math.sin(yaw)-dz*Math.cos(yaw))/dist;
         if(aim<.52)continue;
         const score=dist+(1-aim)*5;if(score<best){best=score;candidate=slot;}
@@ -674,37 +879,64 @@
       return candidate;
     }
     function canWalk(x,z){
-      if(Math.abs(x)>18.15||Math.abs(z)>16.7)return false;
-      const wing=clamp(Math.round(z/12),-1,1)*12,offset=Math.abs(z-wing);
-      if(offset>4.2&&!(Math.abs(x)>16.55&&Math.abs(z)<12.5))return false;
+      if([[.28,0],[-.28,0],[0,.28],[0,-.28]].some(([dx,dz])=>!zones.some(r=>inside(r,x+dx,z+dz))))return false;
+      if(inside(area.gate,x,z)){
+        const [u,v]=local(area.gate,x,z);
+        if(Math.abs(Math.abs(u)-1.17)<.30&&Math.abs(v+1.72)<.42)return false;
+      }
+      if(inside(area.vault,x,z)){
+        const [u,v]=local(area.vault,x,z);
+        if(Math.abs(Math.abs(u)-5)<.44&&Math.abs(Math.abs(v)-1.9)<.44)return false;
+      }
+      if(inside(area.plant,x,z)){
+        const [u,v]=local(area.plant,x,z);
+        if([-3,-1.75].some(tx=>Math.hypot(u-tx,v-2.2)<.68))return false;
+      }
       for(const slot of slots){
-        if(Math.abs(x-slot.x)>2.5||Math.abs(z-slot.z)>1.38)continue;
-        if((state.built?.[slot.id]||0)>0 || Math.abs(z-slot.z)<.67)return false;
+        const [u,v]=local(slot,x,z);
+        if(Math.abs(u)>2.16||Math.abs(v)>1.08)continue;
+        if((state.built?.[slot.id]||0)>0)return false;
+        if(['workbench','defective-wall','gym','water-collector','generator','air-filtering-unit'].includes(slot.id)
+          &&Math.abs(u-1.6)<.49&&Math.abs(v+.82)<.48)return false;
       }
       return true;
     }
     function move(dt){
-      const x=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+      const turning=mode==='walk'?(Number(keys.has('arrowright'))-Number(keys.has('arrowleft'))):0;
+      if(turning)yaw+=turning*dt*1.65;
+      const x=Number(keys.has('d')||(mode==='overview'&&keys.has('arrowright')))-Number(keys.has('a')||(mode==='overview'&&keys.has('arrowleft')));
       const z=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));
-      if(!x&&!z)return false;
+      if(!x&&!z)return !!turning;
       const c=currentCamera(),a=mode==='walk'?yaw:.37;
       const v=(mode==='walk'?4.4:12/zoom)*dt/Math.hypot(x,z);
       const dx=(x*c.right[0]+z*Math.sin(a))*v,dz=(x*c.right[2]-z*Math.cos(a))*v;
       if(mode==='walk'){if(canWalk(px+dx,pz))px+=dx;if(canWalk(px,pz+dz))pz+=dz;}
-      else{panX=clamp(panX+dx,-22,22);panZ=clamp(panZ+dz,-20,20);}
+      else{pictureX-=x*dt*width*.55;pictureY+=z*dt*height*.55;}
       return true;
     }
     function render(){
-      camera=visibleCamera(performance.now());renderer.draw(camera,state);
-      if(inspection){interact.hidden=true;return;}
-      if(mode==='overview'){
+      const overhead=mode==='overview'&&!inspection;
+      photo.hidden=!overhead;
+      viewport.dataset.panorama=String(overhead);
+      camera=visibleCamera(performance.now());
+      if(overhead){
+        const scale=Math.min(width/1536,height/1024)*zoom;
+        const w=1536*scale,h=1024*scale;
+        pictureX=clamp(pictureX,-w*.48,w*.48);pictureY=clamp(pictureY,-h*.48,h*.48);
+        const left=(width-w)/2+pictureX,top=(height-h)/2+pictureY;
+        Object.assign(photo.style,{width:w+'px',height:h+'px',left:left+'px',top:top+'px',
+          filter:state.night?'grayscale(1) sepia(1) saturate(4) hue-rotate(55deg) brightness(1.55)':({bulbs:'brightness(1.38)',tubes:'brightness(1.60)',decor:'brightness(1.24) saturate(1.2)',candles:'brightness(1.12)'}[state.lighting]||'none')});
         interact.hidden=true;
         for(const {b,slot} of markers.values()){
-          const p=screenPoint(viewPoint([slot.x,2.65,slot.z],camera),camera);
-          b.hidden=p[0]<-10||p[1]<-10||p[0]>width+10||p[1]>height+10;
-          b.style.left=p[0].toFixed(1)+'px';b.style.top=p[1].toFixed(1)+'px';
+          const anchor=overviewPositions[slot.id];
+          if(!anchor){b.hidden=true;continue;}
+          const x=left+anchor[0]*w,y=top+anchor[1]*h;
+          b.hidden=x<0||y<0||x>width||y>height;
+          b.style.left=x+'px';b.style.top=y+'px';
         }
       }else{
+        renderer.draw(camera,state);
+        if(inspection){interact.hidden=true;return;}
         nearby=locateStation();
         interact.hidden=!nearby;
         if(nearby)interact.textContent=byId.get(nearby.id).name+' · Interact [E]';
@@ -729,11 +961,9 @@
       if(touches.size===2&&mode==='overview'){
         const [a,b]=[...touches.values()],dist=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchDistance>1)setZoom(zoom*dist/pinchDistance);pinchDistance=dist;moved=true;return;
       }
-      if(mode==='walk'){yaw+=dx*.005;pitch=clamp(pitch-dy*.004,-1.15,1.15);}
+      if(mode==='walk'){if(document.pointerLockElement!==canvas)turn(dx*1.6,dy*1.6);}
       else{
-        const c=currentCamera(),factor=2/(height*c.sy),horiz=dy*factor/Math.sin(.93);
-        panX=clamp(panX-dx*factor*c.right[0]+horiz*Math.sin(.37),-22,22);
-        panZ=clamp(panZ-dx*factor*c.right[2]-horiz*Math.cos(.37),-20,20);
+        pictureX+=dx;pictureY+=dy;
       }
       requestDraw();
     });

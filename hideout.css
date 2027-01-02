@@ -66,3 +66,10 @@ footer{margin:16px 0}footer span{margin-inline:8px}
   #panel{margin:auto clamp(24px,4vw,70px) auto auto;width:min(470px,36vw);max-height:min(84dvh,860px)}
   #panel::backdrop{background:linear-gradient(90deg,#05090816,#05090835 57%,#050908b8)}
 }
+.hideout-panorama{position:absolute;max-width:none;pointer-events:none;user-select:none}
+.bunker-viewport[data-panorama=true]{background:#000}
+.bunker-viewport[data-panorama=true] canvas{opacity:0}
+.bunker-viewport[data-panorama=true] .bunker-pin{border:0;background:transparent;box-shadow:none;color:#f3ebd6;border-radius:50%;min-width:22px;min-height:22px}
+.bunker-viewport[data-panorama=true] .bunker-pin>svg{opacity:0}
+.bunker-viewport[data-panorama=true] .bunker-pin em{bottom:-2px;right:-4px}
+.bunker-viewport[data-panorama=true] .bunker-pin:hover,.bunker-viewport[data-panorama=true] .bunker-pin:focus-visible{outline:1px solid #d7c69c;box-shadow:0 0 12px #d7c69c77}

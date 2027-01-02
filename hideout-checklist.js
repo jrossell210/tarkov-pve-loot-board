@@ -133,7 +133,7 @@ async function start() {
     el('walk').textContent = mode === 'walk' ? 'Return to overview' : 'Enter hideout';
     el('walk').setAttribute('aria-pressed', mode === 'walk');
     el('mode-hint').textContent = mode === 'walk'
-      ? 'WASD to move · Approach a station to interact · Esc for overview'
+      ? 'WASD to move · Mouse or ← → to turn · E to interact · Esc for overview'
       : 'WASD to pan · Scroll to zoom · Select a station';
   }
   function openStation(id) {
