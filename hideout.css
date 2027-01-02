@@ -66,13 +66,25 @@ footer{margin:16px 0}footer span{margin-inline:8px}
   #panel{margin:auto clamp(24px,4vw,70px) auto auto;width:min(470px,36vw);max-height:min(84dvh,860px)}
   #panel::backdrop{background:linear-gradient(90deg,#05090816,#05090835 57%,#050908b8)}
 }
-.hideout-panorama{position:absolute;max-width:none;pointer-events:none;user-select:none}
+.hideout-panorama{position:absolute;max-width:none;pointer-events:none;user-select:none;background:url(assets/hideout-overview.jpg) 0 0/100% 100% no-repeat}
+.hideout-panorama>span{position:absolute;background-image:inherit;background-repeat:no-repeat;mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 100%)}
+#station-name{display:flex;align-items:center;gap:10px}
+#station-name img{width:48px;height:48px;object-fit:contain;border-radius:6px;background:#171b19}
 .bunker-viewport[data-panorama=true]{background:#000}
 .bunker-viewport[data-panorama=true] canvas{opacity:0}
-.bunker-viewport[data-panorama=true] .bunker-pin{border:0;background:transparent;box-shadow:none;color:#f3ebd6;border-radius:50%;min-width:22px;min-height:22px}
-.bunker-viewport[data-panorama=true] .bunker-pin>svg{opacity:0}
-.bunker-viewport[data-panorama=true] .bunker-pin em{bottom:-2px;right:-4px}
-.bunker-viewport[data-panorama=true] .bunker-pin:hover,.bunker-viewport[data-panorama=true] .bunker-pin:focus-visible{outline:1px solid #d7c69c;box-shadow:0 0 12px #d7c69c77}
+.bunker-viewport[data-panorama=true] .bunker-pin{
+  width:clamp(26px,3.4vw,42px);height:clamp(26px,3.4vw,42px);padding:2px;
+  isolation:isolate;border:0;background:transparent;box-shadow:none;border-radius:5px;
+  filter:drop-shadow(0 0 3px var(--tone))
+}
+.bunker-viewport[data-panorama=true] .bunker-pin::before{
+  content:'';position:absolute;inset:0;z-index:-1;background:#101311;
+  clip-path:polygon(50% 0,94% 24%,94% 76%,50% 100%,6% 76%,6% 24%)
+}
+.bunker-pin>img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.bunker-pin[data-status=locked]>img{opacity:.68}
+.bunker-viewport[data-panorama=true] .bunker-pin em{bottom:-1px;right:-2px}
+.bunker-viewport[data-panorama=true] .bunker-pin:is(:hover,:focus-visible){outline:1px solid #d7c69c;box-shadow:0 0 10px #d7c69c66}
 
 /* Use the whole browser window as the hideout stage. */
 body[data-view=scene]{overflow:hidden;background:#060807}
@@ -88,6 +100,4 @@ body[data-view=scene]:has(.hc-editing) .mast,body[data-view=scene]:has(.hc-editi
 body[data-view=shopping] main{width:100%;max-width:none;min-height:100dvh;padding:clamp(12px,2vw,28px)}
 body[data-view=shopping] #basket{max-width:none;min-height:calc(100dvh - 135px)}
 
-.bunker-viewport[data-panorama=true] .planner-pin{width:clamp(19px,2.1vw,30px);height:clamp(19px,2.1vw,30px);min-width:0;min-height:0;background:#131713ec;color:#dfd9c4;border:1px solid #71644d;border-radius:33%;box-shadow:0 1px 6px #000;padding:3px}
-.bunker-viewport[data-panorama=true] .planner-pin>svg{opacity:1}
 body[data-view=scene] .bunker-interact{bottom:70px}

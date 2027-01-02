@@ -1,33 +1,6 @@
 /* Original bunker geometry. Coordinates are metres; the Y axis points up. */
 (() => {
   'use strict';
-  const icons = {
-    security:'M5 11h14v10H5z M8 11V8a4 4 0 018 0v3 M12 15v3',
-    vents:'M12 12c-7 0-7-7-2-8 3 0 4 4 2 8zm0 0c4-6 10-3 8 2-1 3-5 3-8-2zm0 0c3 6-2 11-6 7-2-3 0-6 6-7z',
-    'air-filtering-unit':'M4 5h16v14H4z M7 8h10 M7 12h10 M7 16h10',
-    generator:'M14 2L5 14h6l-1 8 9-13h-6z', 'solar-power':'M4 7h16l-3 10H2z M9 7l-3 10 M15 7l-3 10 M3 12h15 M9 18v3h6',
-    illumination:'M8 15c0-2-3-3-3-7a7 7 0 0114 0c0 4-3 5-3 7z M9 18h6 M10 21h4',
-    heating:'M12 2c1 5 7 6 7 13a7 7 0 01-14 0c0-4 3-6 4-8 0 4 2 5 3 5 2-3 1-7 0-10z',
-    'water-collector':'M12 2s-7 9-7 13a7 7 0 0014 0c0-4-7-13-7-13z',
-    'booze-generator':'M9 3h6 M10 3v7l-5 8q-1 3 3 3h8q4 0 3-3l-5-8V3 M8 16h8',
-    workbench:'M4 12h16v3H4z M6 15v6 M18 15v6 M8 11V6h6V4h4v5h-5v2',
-    'weapon-rack':'M4 20V4 M20 20V4 M4 8h16 M4 16h16 M8 6v4 M16 14v4',
-    'shooting-range':'M12 3a9 9 0 100 18 9 9 0 000-18z M12 8a4 4 0 100 8 4 4 0 000-8z M12 1v5 M12 18v5 M1 12h5 M18 12h5',
-    'gear-rack':'M12 8q4-1 2-4-2-3-4 0 M12 8v2L3 16v2h18v-2l-9-6',
-    stash:'M3 7l9-4 9 4-9 5z M3 7v10l9 5 9-5V7 M12 12v10',
-    'scav-case':'M3 8h18v12H3z M8 8V5h8v3 M3 12h18 M10 12v3h4v-3',
-    'intelligence-center':'M3 4h18v13H3z M12 17v4 M7 21h10 M6 8h5 M6 11h8',
-    'bitcoin-farm':'M4 3h16v18H4z M7 7h5 M7 12h5 M7 17h5 M16 7h1 M16 12h1 M16 17h1',
-    'defective-wall':'M2 5h20v14H2z M6 5v6h7 M2 13h6 M18 5l-4 5 3 3-5 6',
-    medstation:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',lavatory:'M4 12h16q0 7-8 7t-8-7z M10 19l-1 3h7l-2-3 M16 12V5h-4v2',
-    'nutrition-unit':'M4 11h16v4a5 5 0 01-5 5H9a5 5 0 01-5-5z M2 11h20 M8 7V4 M12 8V3 M16 7V4',
-    'rest-space':'M3 18v-9h4v4h14v7 M3 17h18 M9 13V8h9l3 5',
-    library:'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1z M12 6v14',
-    gym:'M2 11v2 M5 7v10 M8 5v14 M8 12h8 M16 5v14 M19 7v10 M22 11v2',
-    'hall-of-fame':'M7 4h10v5c0 7-10 7-10 0z M7 6H3q0 6 5 6 M17 6h4q0 6-5 6 M12 14v5 M8 21h8',
-    'christmas-tree':'M12 2L6 9h3l-5 6h4l-4 4h16l-4-4h4l-5-6h3z M12 19v3',
-    'cultist-circle':'M12 2l10 18H2z M12 8l4 8H8z'
-  };
   const shell = '#434a47', steel = '#657275', dark = '#242c2b', timber = '#826549', brass = '#aa8357';
   const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
   const rgb = hex => {
@@ -934,9 +907,27 @@
       'solar-power':[.651,.73],'air-filtering-unit':[.735,.71],
       gym:[.675,.885],'bitcoin-farm':[.786,.886],'hall-of-fame':[.614,.812]
     };
-    const photo=document.createElement('img');
-    photo.src='assets/hideout-overview.jpg';
-    photo.alt='Hideout overview with angled room wings, connecting hallway and lower chamber';
+    const photo=document.createElement('div');
+    photo.setAttribute('role','img');
+    photo.setAttribute('aria-label','Hideout overview with angled room wings, connecting hallway and lower chamber');
+    // Cover the baked-in badges with feathered samples from the adjoining wall or
+    // floor. Live, zoom-independent markers are drawn over this background.
+    const bakedMarkers=[
+      [456,252,381,299],[659,277,734,322],[478,433,415,383],
+      [683,568,749,553],[916,547,996,521],[817,678,750,676],
+      [1236,91,1181,147],[1118,193,1165,132],[1358,182,1308,248],
+      [987,329,1041,263],[913,414,990,421],[1126,855,1206,848]
+    ];
+    for(const [x,y,sampleX,sampleY] of bakedMarkers){
+      const patch=document.createElement('span'), size=76;
+      patch.style.left=((x-size/2)/1536*100)+'%';
+      patch.style.top=((y-size/2)/1024*100)+'%';
+      patch.style.width=(size/1536*100)+'%';
+      patch.style.height=(size/1024*100)+'%';
+      patch.style.backgroundSize=(1536/size*100)+'% '+(1024/size*100)+'%';
+      patch.style.backgroundPosition=((sampleX-size/2)/(1536-size)*100)+'% '+((sampleY-size/2)/(1024-size)*100)+'%';
+      photo.append(patch);
+    }
     photo.className='hideout-panorama';
     viewport.append(photo);
     const overlay=document.createElement('div');overlay.className='bunker-pins';viewport.append(overlay);
@@ -958,12 +949,14 @@
       const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);parent.append(b);on(b,'click',fn);return b;
     };
     function focus(){viewport.focus({preventScroll:true});}
-    function open(id){keys.clear();callbacks.open?.(id);}
+    function open(id){if(!state.visibleStations?.[id])return;keys.clear();callbacks.open?.(id);}
     for(const slot of slots){
       const station=byId.get(slot.id);if(!station)continue;
-      const b=document.createElement('button');b.type='button';b.className='bunker-pin';b.dataset.station=slot.id;if(plannerPins[slot.id])b.classList.add('planner-pin');
+      const b=document.createElement('button');b.type='button';b.className='bunker-pin';b.dataset.station=slot.id;
       const badge=document.createElement('em');badge.setAttribute('aria-hidden','true');
-      b.append(svg(icons[slot.id]),badge);overlay.append(b);
+      const img=document.createElement('img');img.alt='';img.draggable=false;
+      img.src='assets/station-icons/'+slot.id+'-icon.png';
+      b.hidden=true;b.append(img,badge);overlay.append(b);
       on(b,'click',()=>open(slot.id));markers.set(slot.id,{b,badge,slot,station});
     }
     function requestDraw(){drawNeeded=true;if(!raf&&!destroyed)raf=requestAnimationFrame(tick);}
@@ -1097,7 +1090,7 @@
     function locateStation(){
       let candidate=null,best=Infinity;
       for(const slot of slots){
-        if(!byId.has(slot.id))continue;
+        if(!state.visibleStations?.[slot.id])continue;
         const dx=slot.x-px,dz=slot.z-pz,dist=Math.hypot(dx,dz);
         if(dist>5.15||dist<.01)continue;
         // A station in the adjacent wing may be nearby but on the other side of concrete.
@@ -1159,7 +1152,7 @@
         interact.hidden=true;
         for(const {b,slot} of markers.values()){
           const anchor=overviewPositions[slot.id]||plannerPins[slot.id];
-          if(!anchor){b.hidden=true;continue;}
+          if(!anchor || !state.visibleStations?.[slot.id]){b.hidden=true;continue;}
           const x=left+anchor[0]*w,y=top+anchor[1]*h;
           b.hidden=x<0||y<0||x>width||y>height;
           b.style.left=x+'px';b.style.top=y+'px';

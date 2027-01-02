@@ -102,14 +102,21 @@ async function start() {
   let previewLighting = null;
   function updateWorld() {
     state.status = {};
+    const visibleStations = {};
     for (const station of stations) {
       const job = jobFor(station);
+      const first = station.levels.find(stage => stage.level === 1);
+      // Trader and skill requirements remain editable inside an available station.
+      visibleStations[station.id] = !!(builtLevel(station) || job || first?.requires.every(text => {
+        const requirement = prerequisite(text);
+        return !requirement.station || requirement.met;
+      }));
       let status = builtLevel(station) ? 'built' : 'locked';
       if (job ? job.end <= Date.now() : ready(nextStage(station))) status = 'ready';
       state.status[station.id] = status;
     }
     controls?.update();
-    scene?.update(previewLighting ? {...state, lighting:previewLighting} : state);
+    scene?.update({...state, visibleStations, lighting:previewLighting || state.lighting});
   }
   function setMode(value) {
     mode = value;
@@ -222,6 +229,10 @@ async function start() {
     const detail = el('detail');
     const title = node('h2',station.name);
     title.id = 'station-name';
+    const stationImage = node('img');
+    stationImage.alt = '';
+    stationImage.src = 'assets/station-icons/' + station.id + '-icon.png';
+    title.prepend(stationImage);
     const phase = node('p',labelFor(station));
     phase.className = 'phase';
     phase.dataset.status = state.status?.[station.id] || 'locked';
