@@ -51,7 +51,40 @@
     if(level>=2)place(mesh,'radio',1.19,.733,-.72,.84,-.12);
     if(level>=3)place(mesh,'carton',.58,1.834,-.58,.75,-.13);
     if(level>=4)place(mesh,'clock',-.29,1.834,-.58,.97,.16);
+    if(level>=2)canvasBag(mesh,-.95,1.834,-.59,.72,.37,.32);
   };
+  function canvasBag(mesh,x,y,z,width,height,depth){
+    const fabric={kind:'prop',src:'assets/hideout-materials/repair-ticking.webp',fallback:'#635a49'};
+    const webbing={kind:'prop',src:'assets/hideout-materials/repair-webbing.webp',fallback:'#5b5244'};
+    const profile=[[0,.78],[.12,.98],[.54,1],[.83,.88],[1,.61]];
+    const points=profile.map(([h,r],row)=>Array.from({length:24},(_,i)=>{
+      const a=i*Math.PI/12,c=Math.cos(a),s=Math.sin(a);
+      const fold=1+.047*Math.sin(5*a+.8*row)+.023*Math.cos(9*a-row);
+      return [x+.5*width*Math.sign(c)*Math.pow(Math.abs(c),.56)*r*fold,
+        y+height*h*(1+.034*Math.sin(3*a)),z+.5*depth*Math.sign(s)*Math.pow(Math.abs(s),.72)*r*fold];
+    }));
+    for(let row=1;row<points.length;row++)for(let i=0;i<24;i++){
+      const j=(i+1)%24;
+      const normal=(r,k)=>{
+        const p=points[r][k],v=[(p[0]-x)/(width*width),(profile[r][0]-.45)/height,(p[2]-z)/(depth*depth)];
+        return v.map(c=>c/Math.hypot(...v));
+      };
+      mesh.face([points[row-1][i],points[row][i],points[row][j],points[row-1][j]],fabric,0,
+        [[i/24,profile[row-1][0]],[i/24,profile[row][0]],[(i+1)/24,profile[row][0]],[(i+1)/24,profile[row-1][0]]],
+        [normal(row-1,i),normal(row,i),normal(row,j),normal(row-1,j)]);
+    }
+    mesh.face(points[4].slice().reverse(),fabric);
+    for(let i=0;i<24;i++)mesh.conduit(points[3][i],points[3][(i+1)%24],.004,webbing,6);
+    mesh.conduit([x-width*.19,y+height+.002,z],[x+width*.20,y+height+.002,z],.005,'#555653',8);
+    mesh.conduit([x+width*.16,y+height+.004,z],[x+width*.20,y+height+.006,z+.022],.006,'#aa8357',8);
+    for(const side of [-1,1]){
+      const path=[[-.26,.68],[-.23,1.06],[-.13,1.21],[.13,1.21],[.21,1.05],[.24,.68]];
+      for(let i=1;i<path.length;i++){
+        const pt=(p,k)=>[x+p[0]*width+k*.013,y+p[1]*height,z+side*depth*(.74-.34*p[1])];
+        mesh.face([pt(path[i-1],-1),pt(path[i-1],1),pt(path[i],1),pt(path[i],-1)],webbing);
+      }
+    }
+  }
   window.dressServiceShelf=(mesh,room,x,y,wall)=>{
     if(!model('radio'))return;
     const wood={kind:'prop',src:'assets/hideout-materials/wood.webp',fallback:'#76634c'};
@@ -100,11 +133,15 @@
       place(mesh,'carton',x-.33,base+.108,z+.03,.75,-.095);
       place(mesh,'carton',x+.25,base+.108,z+.01,.68,.075);
       place(mesh,'books',x-.36,base+.385,z+.025,.99,-.055);
+      canvasBag(mesh,x+.13,base+.385,z+.085,.54,.21,.26);
+      place(mesh,'books',x-.32,base+.669,z-.055,.78,.045);
       place(mesh,'radio',x+.19,base+.669,z+.025,.98,.12);
       place(mesh,'clock',x-.33,base+.959,z+.117,1.08,-.16);
       const thickness=window.hideoutShelfModels.volume.size[0];
       for(let i=0;i<3;i++)place(mesh,'volume',x+.31-i*.010,base+.959+i*thickness,z+.071+i*.006,1,[.15,.08,.19][i],true);
       place(mesh,'carton',x+.28,base+1.280,z+.012,.82,-.08);
+      canvasBag(mesh,x-.28,base+1.280,z+.075,.51,.26,.28);
+      place(mesh,'carton',x-.30,base+window.hideoutShelfModels.shelf.size[1],z-.02,.96,.10);
       place(mesh,'books',x+.12,base+1.659,z+.013,1.06,.06);
       place(mesh,'volume',x-.361,base+1.659,z+.08,1,-.305,true);
       const metal={kind:'prop',src:'assets/hideout-materials/steel.webp',fallback:'#7c817c',tile:[.47,.47]};

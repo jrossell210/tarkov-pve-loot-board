@@ -598,7 +598,16 @@
           crate(.82,.49,.28,.70,.29,.52,true);
         }
         if(level>=4){
-          crate(-.98,1.835,-.61,.82,.42,.49,true);
+          // Narrow repair locker caps the left rack. Its door stands ajar over the aisle.
+          plank(-1.74,.046,-.61,.52,1.91,.64,'green',dark);
+          plank(-1.74,1.96,-.61,.55,.052,.66,'iron',steel);
+          plank(-1.74,.17,-.279,.44,1.70,.022,'iron',dark);
+          for(const h of [.49,.88,1.30])plank(-1.74,h,-.24,.40,.027,.13,'ply',oak);
+          const hinge=[-2.01,-.24],angle=.79;
+          const leaf=(u,h,d)=>[hinge[0]+u*Math.cos(angle)-d*Math.sin(angle),h,hinge[1]+u*Math.sin(angle)+d*Math.cos(angle)];
+          face([leaf(0,.13,0),leaf(.48,.13,0),leaf(.48,1.92,0),leaf(0,1.92,0)],patina.iron);
+          for(const h of [1.58,1.63,1.68,1.73])conduit(leaf(.10,h,.005),leaf(.38,h,.005),.009,steel,6);
+          wire([leaf(.395,.97,.005),leaf(.395,.97,.045),leaf(.395,1.09,.045),leaf(.395,1.09,.005)],.012,brass);
           plank(.86,1.285,-.61,.72,.25,.40,'green',dark);
           wire([[.67,1.53,-.61],[.67,1.60,-.61],[.99,1.60,-.61],[.99,1.53,-.61]],.015,rubber);
         }

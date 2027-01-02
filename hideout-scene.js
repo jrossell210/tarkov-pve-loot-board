@@ -553,6 +553,22 @@
           }
           pipe([-2.97,.20,2.2],[-2.97,.20,1.62],.067);
           pipe([-2.97,.20,1.62],[-1.61,.20,1.62],.067);
+          // A pressure dial tees off the return. Its face looks into the access aisle.
+          const gx=-2.69,gy=1.34,gz=1.53;
+          pipe([gx,.20,1.62],[gx,gy-.095,1.62],.018,brass);
+          pipe([gx,gy,1.66],[gx,gy,gz],.102,oxide);
+          mesh.conduit([gx,gy,gz],[gx,gy,gz-.009],.089,'#c2bba4',36);
+          const dial=(angle,r)=>[gx+r*Math.sin(angle),gy+r*Math.cos(angle),gz-.014];
+          for(let j=0;j<=16;j++){
+            const a=(j/16-.5)*4.5;
+            pipe(dial(a,j%4===0?.059:.069),dial(a,.077),.0028,dark);
+          }
+          pipe(dial(-.81,0),dial(-.81,.059),.0038,'#754532');
+          for(const xx of [-2.82,-2.15]){
+            pipe([xx,.20,1.62],[xx+.035,.20,1.62],.101,oxide);
+            box(xx,.035,1.62,.18,.045,.20,girders);
+            pipe([xx,.079,1.62],[xx,.153,1.62],.029,steel);
+          }
         }else if(r.id==='hall'){
           for(const dx of [-2.75,2.75]){
             beam(dx,3.55,0,7.45,false,.31,.32);
@@ -1011,7 +1027,7 @@
           falloff*=.022+.978*smoothstep(id==0.?.58:.41,.94,beam);
         }else if(lightMode<1.5&&id==6.){
           float beam=dot(-l,normalize(aim(id)));
-          falloff*=mix(.07,1.,smoothstep(-.22,.84,beam))*(1.-smoothstep(.65,2.85,d));
+          falloff*=mix(.025,1.,smoothstep(.52,.93,beam))*(1.-smoothstep(.48,2.25,d));
         }else if(lightMode>=1.5){
           falloff*=.18+.82*smoothstep(-.25,.88,l.y);
         }
