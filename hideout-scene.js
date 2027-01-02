@@ -253,6 +253,14 @@
     ['range',2,-3.8],['living',-4,-2.7],['living',6.6,2.8],['plant',-.8,-2.9],
     ['gate',1.55,1.8],['ramp',1.35,.8],['vault',-4.6,-3.45],['vault',5.8,3.7]];
   const fixtures=lightSpecs.map(([id,u,v])=>({...world(area[id],u,v),room:id}));
+  // Floor-mounted service floods, one battery marker, and independent candle cups.
+  // Each flood aims across its own bay; the lamp does not floodlight the entire wing.
+  const workLights=new Set([0,1,3,7,9]);
+  function fixtureAim(i){
+    const [id,,v]=lightSpecs[i],r=area[id],s=Math.sign(v);
+    const u=i%2?.57:-.57,across=s*.80;
+    return [u*r.cs-across*r.sn,.38,u*r.sn+across*r.cs];
+  }
   function environment(mesh,state,materials){
     mesh.occlusionKey=JSON.stringify(state.built||{});
     const {box,tube,space}=mesh;
@@ -375,9 +383,47 @@
       });
       if(['fabrication','living','vault','range','plant'].includes(r.id))for(const kind of ['walls','floor','ceiling'])wallDecor(r,kind,index);
     });
+    // Local wear stays on exposed construction. Applied cosmetic finishes keep
+    // their catalogue appearance, while chips and loose rubble remain on the floor.
+    const wornSurface=name=>({kind:'decal',src:'assets/hideout-materials/'+name+'.webp',fallback:'#72695a'});
+    const wet=wornSurface('damp-seam'),plaster=wornSurface('spalled-plaster'),silt=wornSurface('silt');
+    const bareWall=!state.finishes?.walls || String(state.finishes.walls).endsWith('/wall_default.webp');
+    const bareFloor=!state.finishes?.floor || String(state.finishes.floor).endsWith('/floor_default.webp');
+    function edgesOfRoom(e,index){
+      if(e.w<1.2)return;
+      let seed=6701+index*179;
+      const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+      const uv=[[0,1],[1,1],[1,0],[0,0]];
+      const wallPatch=(x,y,w,h,z,skin)=>mesh.face([[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],skin,8,uv);
+      const groups=Math.max(1,Math.floor(e.w/3.4));
+      for(let k=0;k<groups;k++){
+        const cell=e.w/groups, x=(k+.3+random()*.4)*cell-e.w/2;
+        const w=Math.min(cell*.72,1.4+random()*1.6);
+        if(bareWall){
+          wallPatch(x,.03,w,.45+random()*.96,.129,wet);
+          if((index+k)%3===0)wallPatch(x,.25+random()*1.15,w*.65,.4+random()*.73,.131,plaster);
+        }
+        if(bareFloor)mesh.face([[x-w/2,.037,.16],[x+w/2,.037,.16],[x+w/2,.037,1.25],[x-w/2,.037,1.25]],silt,8,uv);
+        if((index+k)%3===1)continue;
+        // Jagged masonry fragments with separate fractured top and side planes.
+        for(let j=0;j<12;j++){
+          const cx=x+(random()-.5)*w, cz=.22+random()**2*.91;
+          const r=.017+random()**2*.095, h=r*(.25+random()*.65), a=random()*6.28;
+          const ring=[],top=[];
+          for(let q=0;q<5;q++){
+            const angle=a+q*1.257,rad=r*(.7+random()*.48);
+            const dx=Math.cos(angle)*rad,dz=Math.sin(angle)*rad;
+            ring.push([cx+dx,.026,cz+dz]);top.push([cx+dx*.72,.032+h*(.58+random()*.42),cz+dz*.68]);
+          }
+          for(let q=0;q<5;q++)mesh.face([ring[q],top[q],top[(q+1)%5],ring[(q+1)%5]],'#55544c');
+          mesh.face(top.reverse(),j%3===0?'#928c76':'#76756b');
+        }
+      }
+    }
     boundary.forEach((e,index)=>{
       space(e.x,e.z,e.a,()=>{
         const h=e.zone.h;
+        edgesOfRoom(e,index);
         box(0,-.02,0,e.w+.025,h+.04,.25,colors.walls,2);
         box(0,.06,.14,e.w,.18,.105,'#5a6259');
         box(0,1.01,.135,e.w,.07,.035,e.zone.id==='living'?'#817a5f':'#606c67');
@@ -399,8 +445,22 @@
       space(f.x,f.z,r.a,()=>{
         // Permanent bulkhead lanterns provide navigation even before Illumination is built.
         const support=index%3===0?.82:.32;
-        box(0,0,0,.41,support,.34,'#586054');tube(0,support,0,.14,.08,'#8b8066');
-        tube(0,support+.08,0,.09,.26,'#efbd72',8,.075,6);tube(0,support+.35,0,.15,.06,'#685a45');
+        if(workLights.has(index)){
+          for(const x of [-.14,.14])box(x,0,0,.035,support+.22,.045,'#3e4640');
+          box(0,.025,0,.34,.035,.28,'#313637');
+          box(0,support+.07,0,.32,.21,.12,'#353936');
+          const direction=Math.sign(lightSpecs[index][2]);
+          box(0,support+.10,direction*.068,.245,.145,.016,'#ced6cc',6);
+          for(const x of [-.08,0,.08])box(x,support+.09,direction*.095,.009,.18,.012,'#535854');
+        }else if(index===6){
+          tube(0,0,0,.09,.13,'#393e37');
+          tube(0,.13,0,.046,.25,'#8ae67c',10,.042,5);
+        }else{
+          box(0,0,0,.28,support,.26,'#443c32');
+          tube(0,support,0,.10,.035,'#453e35');
+          tube(0,support+.035,0,.051,.125,'#c8af84',10,.045);
+          tube(0,support+.16,0,.014,.063,'#ffd882',8,.002,6);
+        }
         if((state.built?.illumination||0)>=2){
           box(0,r.h-.62,0,.035,.62,.035,dark);tube(0,r.h-.71,0,.3,.14,'#697067',12,.11);
           tube(0,r.h-.83,0,.105,.12,'#e0c18d',9,.065,10);
@@ -488,8 +548,9 @@
       precision highp float;
       precision highp sampler2D;
       varying vec3 P,N,C; varying float M,depth; varying vec2 UV;
-      uniform float walk,roof,lightMode,night,hasMap,alphaMap,shadowPass,shadowReady;
+      uniform float walk,roof,lightMode,night,hasMap,alphaMap,shadowPass,shadowReady,surfaceMetal;
       uniform vec3 eye;
+      uniform vec4 lamps[${fixtures.length}];
       uniform sampler2D diffuseMap,occlusionMap,shadowMap; uniform vec4 tiling;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float noise(vec2 p){
@@ -532,7 +593,7 @@
           if(d.z>=0.){p=d.xy/a.z;face=4.;}
           else{p=vec2(-d.x,d.y)/a.z;face=5.;}
         }
-        vec2 pixel=1./vec2(960.,1760.);
+        vec2 pixel=1./vec2(960.,${(fixtures.length*160).toFixed(1)});
         vec2 uv=(vec2(face,floor(light.w))*160.+clamp((p*.5+.5)*160.,vec2(2.5),vec2(157.5)))*pixel;
         vec2 m=(moments(uv)*2.+moments(uv+pixel*vec2(1.2,.6))+moments(uv+pixel*vec2(-1.2,-.6))+
           moments(uv+pixel*vec2(-.6,1.2))+moments(uv+pixel*vec2(.6,-1.2)))/6.;
@@ -542,38 +603,75 @@
         float probability=variance/(variance+delta*delta);
         return mix(.10,1.,smoothstep(.17,.94,probability));
       }
-      vec3 lampTint(float seed){
-        if(lightMode<.5)return mix(vec3(.70,.90,.96),vec3(1.,.67,.34),step(.51,seed));
-        if(lightMode<1.5)return mix(vec3(1.,.44,.15),vec3(1.,.72,.38),seed);
+      bool flood(float id){return id==0.||id==1.||id==3.||id==7.||id==9.;}
+      vec3 aim(float id){
+        ${fixtures.map((_,i)=>'if(id=='+i+'.)return vec3('+fixtureAim(i).map(v=>v.toFixed(5)).join(',')+');').join('\n')}
+        return vec3(0.,1.,0.);
+      }
+      vec3 lampTint(float id,float seed){
+        if(lightMode<1.5){
+          if(id==6.)return vec3(.14,1.,.065);
+          if(flood(id))return mix(vec3(.79,.86,.69),vec3(1.,.79,.53),seed);
+          return mix(vec3(1.,.28,.055),vec3(1.,.52,.16),seed);
+        }
         if(lightMode<2.5)return mix(vec3(1.,.68,.35),vec3(1.,.84,.60),seed);
         if(lightMode<3.5)return mix(vec3(.63,.90,.92),vec3(.91,.97,.82),seed);
         return mix(vec3(.36,.89,.65),vec3(1.,.50,.24),step(.47,seed));
       }
-      float lampEnergy(float seed){
-        float power=lightMode<.5 ? 1.2+1.8*step(.51,seed) : lightMode<1.5 ? 8.2 : lightMode<2.5 ? 18. : lightMode<3.5 ? 25. : 10.;
+      float lampEnergy(float id,float seed){
+        if(lightMode<1.5){
+          if(id==6.)return 2.75;
+          if(flood(id))return 15.+8.*seed;
+          return lightMode<.5?.075:2.85+seed*1.3;
+        }
+        float power=lightMode<2.5?12.:lightMode<3.5?18.:7.;
         return power*(.70+.65*seed);
       }
       vec3 illuminate(vec4 lamp,vec3 n,vec3 v,vec3 albedo,float metal,float rough){
         vec3 delta=lamp.xyz-P;float d=max(length(delta),.065);vec3 l=delta/d;
         float ndl=max(0.,dot(n,l));
-        float seed=fract(lamp.w);float falloff=lampEnergy(seed)/(1.2+d*d);
+        float seed=fract(lamp.w),id=floor(lamp.w);
+        float falloff=lampEnergy(id,seed)/(.36+d*d);
+        if(lightMode<1.5&&flood(id)){
+          float beam=dot(-l,normalize(aim(id)));
+          falloff*=.034+.966*smoothstep(.41,.94,beam);
+        }else if(lightMode>=1.5){
+          falloff*=.18+.82*smoothstep(-.25,.88,l.y);
+        }
         if(falloff<.018)return vec3(0.);
         float transmit=visibility(lamp,n,ndl);
         float broad=max(0.,dot(n,l)*.45+.55);
         vec3 h=normalize(l+v);float ndh=max(0.,dot(n,h)),vdh=max(0.,dot(v,h));
-        float shine=mix(78.,10.,rough);
+        float shine=mix(144.,6.,rough*rough);
         vec3 fresnel=mix(vec3(.035),albedo*.49+.12,metal);
         fresnel+=(1.-fresnel)*pow(1.-vdh,5.);
         vec3 glossy=fresnel*pow(ndh,shine)*(shine*.105+.32)*ndl;
-        vec3 bounce=albedo*(.04+.045*broad)*mix(.35,1.,transmit);
-        return lampTint(seed)*falloff*((albedo*ndl*(1.-metal*.35)+glossy)*transmit+bounce);
+        vec3 bounce=albedo*(.011+.022*broad)*mix(.22,1.,transmit);
+        return lampTint(id,seed)*falloff*((albedo*ndl*(1.-metal*.35)+glossy)*transmit+bounce);
       }
       vec3 glow(vec4 lamp,vec3 v){
         vec3 e=lamp.xyz-eye;float ray=dot(e,-v);
         if(ray<=.03||ray>length(P-eye)+.12)return vec3(0.);
         float r2=dot(e+v*ray,e+v*ray);
         float seed=fract(lamp.w);
-        return lampTint(seed)*(exp(-r2*31.)*.10+exp(-r2*180.)*.20)*min(1.,lampEnergy(seed)*.15);
+        float id=floor(lamp.w),strength=min(1.,lampEnergy(id,seed)*.15);
+        if(lightMode<1.5&&flood(id))strength*=.08+.92*smoothstep(-.1,.85,dot(normalize(-e),normalize(aim(id))));
+        float veil=0.;
+        if(lightMode<1.5&&flood(id)&&r2<8.){
+          // Approximate a short dusty shaft. Integrate only the part before the
+          // first visible solid surface so a closed doorway occludes the beam.
+          vec3 axis=normalize(aim(id));
+          float start=max(.05,ray-2.8),end=min(length(P-eye),ray+2.8);
+          for(int k=0;k<4;k++){
+            vec3 samplePos=eye-v*mix(start,end,(float(k)+.5)*.25)-lamp.xyz;
+            float along=dot(samplePos,axis);
+            float radial=length(samplePos-axis*along);
+            veil+=smoothstep(.12,.44,along)*(1.-smoothstep(1.,3.,along))*
+              (1.-smoothstep(.08,.19+max(along,0.)*.28,radial));
+          }
+          veil*=max(0.,end-start)*.0015;
+        }
+        return lampTint(id,seed)*((exp(-r2*28.)*.07+exp(-r2*220.)*.43)*strength+veil);
       }
       void main(){
         if(shadowPass>.5){
@@ -591,13 +689,13 @@
           if(M>7.5)st=clamp(st,.0005,.9995);
           vec4 texel=texture2D(diffuseMap,st);
           if(M>7.5){opacity=texel.a;if(opacity<.01)discard;}
-          base=mix(base,texel.rgb,alphaMap>.5?texel.a:1.);
+          base=mix(base,texel.rgb,alphaMap>.5?texel.a:(surfaceMetal>.0?.68:1.));
         }
         vec3 n=normalize(N),view=normalize(eye-P);
         vec2 surface=abs(n.y)>.6?P.xz:vec2(dot(P.xz,vec2(n.z,-n.x)),P.y);
         // Existing finishes retain their authored markings. Wear is confined to bare pieces.
         float neutral=1.-smoothstep(.06,.145,max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b)));
-        float metal=M<.5&&hasMap<.5?neutral*smoothstep(.08,.32,base.g)*.78:0.;
+        float metal=surfaceMetal>0.?surfaceMetal:(M<.5&&hasMap<.5?neutral*smoothstep(.08,.32,base.g)*.78:0.);
         float patina=noise(surface*1.65+vec2(2.3,5.4))*.68+noise(surface*6.6)*.32;
         if(hasMap<.5&&M<4.5){
           base*=.92+.12*patina;
@@ -608,32 +706,30 @@
         float rough=clamp(.78-metal*.47+(patina-.5)*.12,.22,.92);
         float ao=contact(P,n);
         vec3 albedo=pow(clamp(base,0.,1.),vec3(2.05));
-        vec3 top=mix(vec3(.12,.155,.175),vec3(.21,.24,.246),clamp(lightMode/3.,0.,1.));
-        vec3 hem=mix(vec3(.048,.046,.041),top,n.y*.42+.51);
+        vec3 top=mix(vec3(.013,.018,.017),vec3(.059,.064,.057),smoothstep(1.,3.,lightMode));
+        vec3 hem=mix(vec3(.0034,.0037,.0028),top,n.y*.42+.51);
         vec3 radiance=albedo*hem*ao;
-        vec4 first=vec4(0.),second=vec4(0.);
-        float best=1.e5,next=1.e5;
-        ${fixtures.map((f,i)=>{
-          const r=area[f.room],base=deckHeight(f.z),low=base+(i%3===0?.82:.32)+.30,high=base+r.h-.80;
-          const seed=((i*37+17)%101/100).toFixed(3);
-          return `{vec3 pos=vec3(${f.x.toFixed(3)},mix(${low.toFixed(3)},${high.toFixed(3)},step(1.5,lightMode)),${f.z.toFixed(3)});
-            if(lightMode>2.5&&lightMode<3.5)pos+=vec3(${(.65*r.cs).toFixed(3)},.60,${(.65*r.sn).toFixed(3)});
-            float ds=dot(P-pos,P-pos)/(${(.7+Number(seed)*.65).toFixed(3)});vec4 lamp=vec4(pos,${(i+Math.min(.99,Number(seed))).toFixed(3)});
-            if(ds<best){second=first;next=best;first=lamp;best=ds;}else if(ds<next){second=lamp;next=ds;}}`;
-        }).join('\n')}
-        radiance+=illuminate(first,n,view,albedo,metal,rough)+illuminate(second,n,view,albedo,metal,rough);
+        for(int i=0;i<${fixtures.length};i++){
+          vec4 lamp=lamps[i];vec3 delta=lamp.xyz-P;float d2=dot(delta,delta);
+          float weight=1.-smoothstep(44.,144.,d2);
+          if(weight>0.)radiance+=weight*illuminate(lamp,n,view,albedo,metal,rough);
+          if(walk>.5&&d2<81.)radiance+=glow(lamp,view);
+        }
         // The emergency indicators have their own low-power circuit.
         if(M>4.5&&M<5.5)radiance+=albedo*.64;
-        if(M>5.5&&M<6.5)radiance+=mix(vec3(.52,.25,.095),vec3(2.24,1.04,.37),step(.5,lightMode));
+        if(M>5.5&&M<6.5){
+          bool lens=base.b>.57;
+          radiance+=lens?vec3(1.3,1.33,1.02):vec3(2.5,1.28,.29)*step(.5,lightMode);
+        }
         if(M>9.5&&M<10.5&&abs(lightMode-2.)<.2)radiance+=vec3(2.45,1.72,.82);
         if(M>10.5&&M<11.5&&abs(lightMode-3.)<.2)radiance+=vec3(1.55,2.05,1.80);
         if(M>11.5&&abs(lightMode-4.)<.2)radiance+=albedo*2.6;
-        if(walk>.5)radiance+=glow(first,view)+glow(second,view);
         // A gentle shoulder preserves the colour in fixtures and lit metal.
         vec3 mapped=radiance*(1.+radiance*.15)/(1.+radiance);
+        mapped*=mix(.78,1.,smoothstep(.0,.075,dot(mapped,vec3(.21,.72,.07))));
         vec3 color=pow(clamp(mapped,0.,1.),vec3(1./2.16));
         float haze=(1.-exp(-max(depth-5.,0.)*.014))*walk;
-        color=mix(color,vec3(.095,.119,.121),haze*.28);
+        color=mix(color,vec3(.07,.078,.064),haze*.33);
         if(night>.5){
           float l=dot(albedo*(.37+.58*ao)+radiance,vec3(.23,.58,.19));
           float response=sqrt(l/(l+.27));
@@ -652,7 +748,7 @@
     for(const [name,size,offset] of [['aP',3,0],['aN',3,3],['aC',3,6],['aM',1,9],['aUV',2,10]]){
       const loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,48,offset*4);
     }
-    const u=Object.fromEntries(['eye','up','right','forward','lens','walk','roof','lightMode','night','tiling','hasMap','diffuseMap','occlusionMap','alphaMap','shadowPass','shadowMap','shadowReady'].map(k=>[k,gl.getUniformLocation(prog,k)]));
+    const u=Object.fromEntries(['eye','up','right','forward','lens','walk','roof','lightMode','night','tiling','hasMap','diffuseMap','occlusionMap','alphaMap','shadowPass','shadowMap','shadowReady','surfaceMetal','lamps[0]'].map(k=>[k,gl.getUniformLocation(prog,k)]));
     gl.enable(gl.DEPTH_TEST);
     const pending=new Map(),white=gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D,white);
@@ -677,6 +773,12 @@
       [[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]],
       [[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]
     ];
+    const lightsByMode=Array.from({length:5},(_,mode)=>new Float32Array(fixtures.flatMap((f,i)=>{
+      const r=area[f.room],low=(i%3===0?.82:.32)+.30;
+      const y=deckHeight(f.z)+(mode>=2?r.h-.80:low)+(mode===3?.60:0);
+      const seed=Math.min(.99,(i*37+17)%101/100);
+      return [f.x+(mode===3?.65*r.cs:0),y,f.z+(mode===3?.65*r.sn:0),i+seed];
+    })));
     function bakeShadows(mode){
       const key=fieldKey+'|'+mode;
       if(!shadowSupported||key===shadowKey)return;
@@ -685,10 +787,8 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER,shadowTarget);gl.disable(gl.BLEND);gl.disable(gl.DITHER);gl.depthMask(true);
       gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(u.shadowPass,1);gl.uniform1f(u.walk,1);gl.uniform4f(u.lens,1,1,0,0);
-      fixtures.forEach((f,i)=>{
-        const room=area[f.room],low=(i%3===0?.82:.32)+.30,high=room.h-.80;
-        const y=deckHeight(f.z)+(mode>=2?high:low);
-        gl.uniform3f(u.eye,f.x+(mode===3?.65*room.cs:0),y+(mode===3?.60:0),f.z+(mode===3?.65*room.sn:0));
+      fixtures.forEach((_,i)=>{
+        const lamps=lightsByMode[mode];gl.uniform3f(u.eye,lamps[i*4],lamps[i*4+1],lamps[i*4+2]);
         cubeAxes.forEach(([forward,right,up],face)=>{
           gl.viewport(face*tileSize,i*tileSize,tileSize,tileSize);
           gl.uniform3fv(u.forward,forward);gl.uniform3fv(u.right,right);gl.uniform3fv(u.up,up);
@@ -747,6 +847,7 @@
         gl.uniform1f(u.roof,camera.showRoof?1:0);
         gl.uniform1f(u.walk,camera.walk?1:0);gl.uniform1f(u.night,state.night?1:0);
         gl.uniform1f(u.lightMode,mode);
+        gl.uniform4fv(u['lamps[0]'],lightsByMode[mode]);
         gl.uniform1i(u.diffuseMap,0);
         gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,occlusionTex);gl.uniform1i(u.occlusionMap,1);gl.activeTexture(gl.TEXTURE0);
         gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shadowSupported?shadowTex:white);gl.uniform1i(u.shadowMap,2);gl.uniform1f(u.shadowReady,shadowSupported?1:0);gl.activeTexture(gl.TEXTURE0);
@@ -755,6 +856,7 @@
           const tex=pending.get(src)?.texture;
           gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex||white);
           gl.uniform1f(u.hasMap,tex?1:0);gl.uniform1f(u.alphaMap,src?.startsWith('assets/story/')?1:0);
+          gl.uniform1f(u.surfaceMetal,src==='assets/hideout-materials/steel.webp'?.69:src==='assets/hideout-materials/iron.webp'?.45:0);
           gl.uniform4f(u.tiling,1,1,0,0);
           gl.drawArrays(gl.TRIANGLES,first,count);
         }
