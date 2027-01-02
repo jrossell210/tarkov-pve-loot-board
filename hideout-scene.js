@@ -11,11 +11,15 @@
   for (const [material, colors] of Object.entries({
     steel:[shell,steel,dark,'#58665f','#67756a','#464f49','#55665f','#58605a','#57665f','#41473f','#262c29','#4e5650','#576d68','#798780'],
     iron:[brass,'#666351','#7c664f','#766e5e','#79634e','#766c5b','#756650','#87745f'],
-    wood:[timber]
-  })) for(const color of colors) propMaterials.set(color,{kind:'prop',src:'assets/hideout-materials/'+material+'.webp',fallback:color});
+    wood:[timber,'#5e4c3b','#736957','#70604a','#866e4b','#75604b'],
+    // Exposed structural trims, service doors, switchboxes and equipment chassis.
+    // Map the original paint colours to the same worn stock used on fabricated steel.
+    painted:['#5a6259','#71786c','#626f67','#2b3936','#575743','#546b62','#a9884f','#456077','#606957','#363c39','#849d93','#657e75','#68736b','#755247','#956856','#3d514e','#695e4a','#657d80','#9daca5','#91a39c','#9aa292','#a7aca0','#827257','#ac965e','#777363','#443c32','#474b43','#776f59','#664b37','#997250']
+  })) for(const color of colors) propMaterials.set(color,{kind:'prop',src:'assets/hideout-materials/'+(material==='painted'?'steel':material)+'.webp',fallback:color});
   function surfaceImage(src){
     return src==='assets/hideout-finishes/wall_default.webp'?'assets/hideout-materials/aged-wall.webp':src;
   }
+  const rubbleHeights=atob('fH6CgImPeXh6f3iJfoN7gJefh4GBlq+ZeIqLmIt4c3SBeW2Cm4OPiIeSipKbjIKBfYWPdW5xcHiLg3eAcXuFgoaPjX+BnbCmqJ+Ng4OEeXtwfnhtcXqZpIeBh4mQjHt7b3l6hmVaZ3SCc3Vybmd+g5aQf5CRiqSystDDnX96gXl2goFoaHSFlIp7gH+Ggnd0dXyJlHRdZ4x9c3p9gWR2mcSeoal3cZC8rpOtln99gXd1b2dra4GEmqmBfotuc3Zrf4uTeWpda5mTdHiNiHGAnq2auKJyg4B2kXJffXBmgYhsXFxzgnWHwJaCZGNMZ3NtcW1iWndSa4WLiIWPfXqEenSTp+qxfGFPkJRoY1lcdYh8XVZ8kGaRpo1kWF9XW3FyZ1l0YmRTaYCMjoFvdo6ShMCtlMKilJd5fHBwW0lzh2VcVlRjeIR9bIJrf39gbXdxa19cXVRdanWDhH5ycXyMi8Kcj4F6goqdj5eQaFhccl9PUk9WbIKFcW98h3xnaGdxa2lVbF9fb3OAmH14bnF6g3yTmGh+ioOMn5ODel9ef3FYVl5xbGSFfXBzdnd5a2lqbmdXWExsbnB8lZCFfIqJjZWNgnmRfINwlIWGcGBsVFpiZG5we3ZpbG5nbm6Cd3dydnZlRXqEanlogYp6fYSepJp/Zn+RcV+FfHV+bl5XWltcZ2d3j5B8dWVhZm9/iHJ3bGdsanSCiYd7kHBueYqUhnZ9amF4bXiHc3WBfGZgZGlta4SLl4F2ZmltbHOBjXVzYmd0cVVnc2tzhnhpbZGRk6B2cYVpbGNtaHRsc3RsYXB+e5ducHGNgmdzd3lqZGxtaYKHgW5jgZJsZ2BfcH2esKSOXXGOiGdYU2BhZ11qbGhsen1kmaqPj35kgn9ubXN0dHFylXtqkY19Z11neXSIj46glF9th3ZTWl5gcGxjcn1/eHlsgZhtdp94h3x+gHltdXRomJV6cm5qdHF3dYJyfX2JjXuGY2BPVGRZbmpcaXZrdneGbmZ9gXh9gX97dnx4hnxyh6KMc21yfnhtboaFgpJyb3uCkXdhYGdWdGBdbnN0gHOJe3V9eoR1fol/eX+AhYGOaIeEdXt8goJ4cniCkoFxc3lsb4R+emt1eY17goyEgYl6gX14f3dvf4mHgoCDgYV8bnWJoKZ+jpeBdYGNmYqBgnpod2t/kHtyb3d8eHKLmpWQgXh6fWxhdX+Kf4CBfY+NlYeQr55zh5mLhHmGjYiDkYBmZltWfHtvXmBqdH2tkml+em5re5OGfXiEeXyBgIeglINse398hHyIfpe2kX6CmJGJc2dpbmJjUWt3cH2Qf3t5c3pqcqSkeX54e4FzdoSdm4WAaXJsaWN0e5yzin+HmaKNf29zcWdTR3eOmH6DjHZ1b3htiZKJhn2Ag4N4fHh7jIGChHtbXVZri5qTnZmMl56khoZgWXNZV3tmjYx8e3Zma2Fpe356gXqBhYmAdXZ5cX2GfmFTVFZ/lZF/k5ePgoKGh2VdZmxeaXqHem14ZYJ7eH5vZ36Ad4GHiIF3aWhncHpmjGtPS190hnR0Z3Z6hnB7bmd7cGt+bHR/gpuWX4Sbo7lzcoZ0e4CDgntubWJZYV5dV1hLSG+Ab2BybWZubm+QdlVmWWNxd39rc5OOgKKfmbOLgnJqc3qIiH91dolxVWBgVE5cXWxzZF9sbHdranJzZ1hRU2CBgI+VaZycg6DEr4yAf4BoaIqRjoaBfZ+AYVlFS1JtbFlVW19YbqVzZWJchW1TVmqakYuVjJGadorIt4Rmj7WFgJqPfYaAdWxyZDl/eoeKfWpvdW5oYm1+Z1dxaGRUXXmUjo14foaAioGAiItvjpWHmKWOin1wf2Z0ZW93gbKUgFt5nXt4bWV5clNnaHJrYXOMe4Bxi3yDg4F6hKB/sLWIg4yIjJB8eHptcmpWY2VneUxpelxxaGleW15wcmxubWtfZm58e4OBd4aIoKuFlJ+Jh3t/fH99cW5ndV9ifHNueHuUfFdgYWNsX155bGB9cl1ZY3V0hoF9n5F7gXl9gIeRlpeAd3JuZ25zXmFsf355d32NiHFtYG2AbW9baW6MVlhpan10ipOJjXyEdnSAhouYqZ+EfHRxcWZcVmVtcn17f351eXl2ZmZiXWtma21wXmFsg4F0dISBiXp5dX18gpadmoGJiIV5cnFjWG9ygIh+e397dHF1a2lpcVhRW2mDg2x5jpR9cHF3eXR4iId8iJ2Zg4iSi4N3dG1gYW5qgXqIgnqAd3FsdnB7h1xUaXN1eX5+h5B4eHh1c4KVjI+AjaOcg4eKiYB5b2xyZV1td4WHgHZuY2V0fndvbWVda3p5hIF/h5iEe3x5f36Bfn+EgISHfn+GgXR3a4p/dH94coSFd21oYHV3fHl1amFdcYqWlIGXoJSUcXl6fpaTjY+NhHlwcnt7gXJxe5STfIiEeIWBdm1pcIN6hoaId2dsgZ+tlHuNlHtkbnt3eoqRj5GKg3ptcX1xc3qCeYiBdYSGfHeHgHBkamdvg5OOgnqDjI+Whnt+fXl1fH93d4KJjIuJi4CEf3pscH+Ei36FqqOehn2PenZucHV3e42VgXt6eXR8g4KIiIJ/fYF8fouPiIGIhnt5eHaIaWtysqKMqaiOcoSJl5WDfn+CeoiCeHNlVGVxeIKMioeIjIN7g4uPinyAkHh9hYp4dG5yg5mDpa1/m5qJrqmEgZSbdHeCfHtjU2ZucoKEgo6UioiDgoiCfICCh4+LeneMlHV2d3eTlZCVuJ2RmqGZmIt/kXWIfHxvZG98en6ag4eMhoWFiZGLfHuQgop+eIpzbIGLiJCai5muqp6SmKWykWOAjXyJgHhrcHdwd4CacnaIkXx3gIWGgX99jJihcHmBfYSOhpaaoaaot7iaj4+mjnZucoZ+fHmAg4B+fYJuVW6Fi393dXppe4mNkpq6h5Olm4uTf4iemqGcoLGXkYuGfYN+gYF+iYaCc5KniJKHeHd8gIWEeYFrjImKjp2toaGnl4yNg4CLjJ2afoGLi4t3hIx8gJOYkZB1ZoWTfY+NhoGFh5KDgpFvh3R+jI+Wnpyek4CB');
   function meshBuilder(materials){
     const batches = new Map(), faces = [];
     let transform=null;
@@ -80,39 +84,32 @@
         face([point(from,i),point(from,i+1),point(to,i+1),point(to,i)],color);
       }
     }
+    // Height samples from the same two-metre Poly Haven rubble scan as the colour and normal maps.
     function mound(x,z,width,depth,height,seed){
-      const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-      const gravel={kind:'prop',src:'assets/hideout-materials/loose-aggregate.webp',tile:[.52,.52],fallback:'#736b5f'};
-      const spokes=Array.from({length:21},(_,i)=>({angle:(i+random()*.45)*2*Math.PI/21,r:.89+random()*.22}));
-      const center=[x,.026+height,z];
-      let previous;
-      for(let ring=1;ring<=5;ring++){
-        const t=ring/5;
-        const points=spokes.map(({angle,r})=>{
-          const reach=t*r*(.96+random()*.08);
-          return [x+width*reach*Math.cos(angle),.026+height*Math.pow(1-t,1.55)*(.85+random()*.29),z+depth*reach*Math.sin(angle)];
-        });
-        for(let i=0;i<points.length;i++){
-          const j=(i+1)%points.length;
-          if(previous){
-            face([previous[i],points[j],points[i]],gravel);
-            face([previous[i],previous[j],points[j]],gravel);
-          }else face([center,points[j],points[i]],gravel);
-        }
-        previous=points;
+      const scan=rubbleHeights;
+      const mat={kind:'prop',src:'assets/hideout-materials/masonry-debris.webp',fallback:'#746e60'};
+      const u0=(seed%997)/997,v0=(seed%541)/541;
+      const cols=Math.max(12,Math.ceil(width*32)),rows=Math.max(7,Math.ceil(depth*32));
+      const grid=[];
+      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+        const a=2*i/cols-1,b=2*j/rows-1,dx=a*width,dz=b*depth;
+        const u=u0+dx/1.18,v=v0-dz/1.18;
+        const tx=Math.floor((u-Math.floor(u))*48),ty=Math.floor((v-Math.floor(v))*48);
+        const chip=scan.charCodeAt(tx+48*ty)/255,theta=Math.atan2(b,a);
+        const reach=Math.hypot(a,b)+.053*Math.sin(theta*5+u0*9)+.085*Math.sin(theta*3+v0*12);
+        // Intersect the floor naturally at the perimeter; the high fragments extend beyond the dust.
+        const bed=height*Math.pow(Math.max(0,1-reach),1.3);
+        const relief=(chip-.42)*Math.min(.29,height*2.3);
+        const y=.026+bed+relief-Math.max(0,reach-.65)*.30;
+        grid.push({p:[x+dx,y,z+dz],uv:[u,v]});
       }
-      // Loose grit continues beyond the packed core and breaks up its outline.
-      for(let i=0;i<85;i++){
-        const angle=random()*2*Math.PI,reach=.58+random()*.68;
-        const cx=x+Math.cos(angle)*width*reach,cz=z+Math.sin(angle)*depth*reach;
-        const y=.027+height*Math.pow(Math.max(0,1-reach),1.55);
-        const size=.009+random()*.026;
-        const ridge=[cx,y+size*.65,cz];
-        const vertices=Array.from({length:4},(_,k)=>{
-          const bearing=angle+k*1.57;
-          return [cx+Math.cos(bearing)*size,y,cz+Math.sin(bearing)*size*.71];
-        });
-        for(let k=0;k<4;k++)face([ridge,vertices[(k+1)%4],vertices[k]],gravel);
+      function triangle(a,b,c){
+        if(Math.max(a.p[1],b.p[1],c.p[1])<=.02)return;
+        face([a.p,b.p,c.p],mat,0,[a.uv,b.uv,c.uv]);
+      }
+      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+        const k=i+j*(cols+1),a=grid[k],b=grid[k+1],c=grid[k+cols+1],d=grid[k+cols+2];
+        triangle(a,c,b);triangle(b,c,d);
       }
     }
     return {batches,faces,box,tube,face,space,conduit,mound,materials};
@@ -136,10 +133,15 @@
       for(const n of [0,1,2])box(dx+.04*w+n*.052*w,y+.44*w,dz+.382*w,.021*w,.09*w,.012*w,'#403e35');
     };
     const cabinet=(dx,w=1,h=1.7,c=shell)=>{
-      box(dx,0,-.35,w,h,.9,c);
+      // Recessed kick plate and rolled lip give the sheet-metal carcass a silhouette.
+      box(dx,.018,-.35,w-.065,.07,.84,dark);
+      box(dx,h,-.35,w+.026,.027,.926,steel);
+      box(dx,.076,-.35,w,h-.076,.9,c);
       for(let n=0;n<3;n++){
         const y=.12+n*(h-.2)/3;
         box(dx,y,.112,w-.11,(h-.3)/3,.04,dark);
+        box(dx,y+.025,.141,w-.16,.012,.018,steel);
+        box(dx+w*.30,y+(h-.3)*.20,.14,.104,.044,.018,brass);
         const pull=[[-.115,.14],[-.115,.19],[.115,.19],[.115,.14]].map(([u,v])=>[x+dx+u,y+.12,z+v*dir]);
         for(let j=1;j<pull.length;j++)mesh.conduit(pull[j-1],pull[j],.015,steel,8);
       }
@@ -150,23 +152,16 @@
     const heavy=['generator','air-filtering-unit','water-collector','booze-generator','bitcoin-farm','heating'].includes(id);
     if(heavy)box(0,-.01,-.22,3.86,.09,1.72,'#474b43',1);
     box(-2.08,.23,-1.12,.26,.39,.18,shell);
+    box(-2.08,.25,-1.017,.224,.34,.018,dark);
+    box(-2.08,.266,-1.003,.206,.30,.016,steel);
+    for(const u of [-.084,.084])for(const v of [.287,.55])
+      mesh.conduit([-2.08+u,v,-.996],[-2.08+u,v,-.983],.011,brass,6);
+    box(-2.08,.371,-.984,.075,.072,.021,dark);
     for(let j=0;j<2;j++)mesh.conduit([-2.16+j*.095,.05,-1.12],[-2.16+j*.095,.37,-1.12],.026,brass);
     if(!level){
       let seed=Array.from(id).reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),7)>>>0;
       const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
       mesh.mound(-.2,-.78,1.82,.53,.085,seed);
-      // Pieces are hand-sized and concentrated along the back edge. The walk lane stays open.
-      for(let j=0;j<10;j++){
-        const x=-1.9+3.6*random(),z=-1.12+random()*.95,r=.04+.16*random(),h=.025+r*random();
-        const base=Array.from({length:5},(_,k)=>[x+Math.cos(k*1.256+.13)*r,.045,z+Math.sin(k*1.256+.13)*r*.71]);
-        const top=[x+r*.21,h+.05,z],color={kind:'prop',src:'assets/hideout-materials/fracture-face.webp',tile:[.32,.32],fallback:'#746e63'};
-        base.forEach((v,k)=>mesh.face([v,top,base[(k+1)%base.length]],color));
-      }
-      for(let i=0;i<3;i++){
-        const px=-1.75+random()*3.5,pz=-.75+random()*1.55,a=random()*2.9;
-        mesh.face([[0,0],[.24,0],[.24,.33],[0,.3]].map(([x,z])=>[px+Math.cos(a)*x-Math.sin(a)*z,.047,pz+Math.sin(a)*x+Math.cos(a)*z]).reverse(),
-          i===0?'#a39b7d':'#656455');
-      }
       const cable=[[-2.07,.23,-1.05],[-1.98,.06,-.89],[-1.71,.065,-.82],[-1.32,.06,-.95],[-.94,.058,-.8],[-.66,.061,-.66]];
       for(let j=0;j<cable.length-1;j++)mesh.conduit(cable[j],cable[j+1],.021,'#332f28',5);
       if(['workbench','defective-wall','gym'].includes(id)){
@@ -180,11 +175,23 @@
       case 'vents':case 'air-filtering-unit':
         box(0,.1,-.04,3.5,1.28,1.22,steel);for(const dx of [-1,.25,1]){box(dx,.3,.6,.8,.86,.06,dark);for(let j=0;j<6;j++)box(dx,.36+j*.12,.65,.69,.04,.04,steel);}
         tube(-1.04,1.38,0,.34,.88,shell);tube(.95,1.38,0,.39,.52,shell);break;
-      case 'generator':box(0,.12,0,3.65,.24,1.55,dark);box(-.65,.36,0,1.85,1.23,1.18,'#a9884f');for(let j=0;j<7;j++)box(-1.36+j*.21,.6,.62,.1,.59,.04,dark);box(1.05,.36,0,1.12,.98,1.1,steel);tube(1.28,1.34,0,.12,.73,dark);break;
+      case 'generator':box(0,.12,0,3.65,.24,1.55,dark);box(-.65,.36,0,1.85,1.23,1.18,'#a9884f');for(let j=0;j<7;j++)box(-1.36+j*.21,.6,.62,.1,.59,.04,dark);box(1.05,.36,0,1.12,.98,1.1,steel);tube(1.28,1.34,0,.12,.73,dark);
+        for(const u of [-1.29,-.13]){
+          box(u,.401,-.03,.045,1.18,1.22,brass);
+          box(u,1.59,-.02,.17,.035,.42,steel);
+        }
+        for(let j=0;j<9;j++)box(.63+j*.105,.53,.558,.041,.57,.054,dark);
+        box(1.01,1.12,.564,.45,.13,.038,shell);break;
       case 'solar-power':for(const dx of [-1,1]){box(dx,0,0,.16,1.06,.2,steel);box(dx,1,0,1.9,.1,1.97,'#456077');for(let j=0;j<4;j++)box(dx-.75+j*.5,1.105,0,.025,.015,1.93,steel);}break;
       case 'illumination':box(0,0,-.35,2.8,1.7,.48,shell);for(const dx of [-.8,0,.8]){box(dx,.5,-.06,.45,.8,.1,dark);box(dx,.72,.015,.28,.13,.08,brass);}box(0,2,-.2,2.1,.09,.14,'#eadba9',5);break;
       case 'heating':tube(0,0,0,.65,1.24,'#664b37');tube(0,1.2,0,.23,1.45,steel);box(0,.3,.58,.64,.42,.08,'#e7a05e',5);crate(1.4,.08,0,.85);break;
-      case 'water-collector':case 'booze-generator':for(const dx of [-.95,.95]){tube(dx,.06,0,.6,1.46,id==='booze-generator'?'#997250':'#657d80');tube(dx,1.52,0,.61,.24,brass,12,.23);tube(dx,1.76,0,.12,.32,steel);}box(0,1.98,0,1.95,.1,.1,steel);break;
+      case 'water-collector':case 'booze-generator':for(const dx of [-.95,.95]){tube(dx,.06,0,.6,1.46,id==='booze-generator'?'#997250':'#657d80');tube(dx,1.52,0,.61,.24,brass,12,.23);tube(dx,1.76,0,.12,.32,steel);}mesh.conduit([-.95,1.98,0],[.95,1.98,0],.052,steel,10);
+        for(const dx of [-.95,.95]){
+          for(const y of [.29,1.24])tube(dx,y,0,.616,.050,steel,24);
+          mesh.conduit([dx,.51,.46],[dx,.51,.84],.047,brass,10);
+          mesh.conduit([dx,.51,.84],[dx,.61,.84],.038,brass,9);
+          mesh.conduit([dx-.099,.62,.84],[dx+.099,.62,.84],.018,dark,9);
+        }break;
       case 'workbench':bench(3.8);box(0,1.2,-.5,3.45,1.12,.12,'#606957');
         for(let j=0;j<6;j++){
           const pos=-1.22+j*.48;
@@ -200,13 +207,31 @@
       case 'stash':case 'scav-case':case 'hall-of-fame':for(let j=0;j<3;j++)crate(-1.34+j*1.34,.08,0,1.25,id==='hall-of-fame'?'#866e4b':timber);crate(-.8,.99,-.04,.94);if(id==='hall-of-fame')tube(.5,1,0,.23,.69,brass,8,.34);break;
       case 'intelligence-center':bench();screen(-.62,1.18,0);screen(.65,1.18,0);box(0,1.18,.4,.8,.04,.25,steel);break;
       case 'bitcoin-farm':for(const dx of [-1,0,1]){cabinet(dx,.91,2,dark);for(let j=0;j<5;j++)box(dx-.23,.35+j*.31,.155,.15,.045,.035,'#7cba9a',5);}break;
-      case 'defective-wall':for(let j=0;j<4;j++)box(-1.35+j*.85,0,-.8,.82,1.48+j*.22,.4,'#7f7765');break;
+      case 'defective-wall':{
+        const masonry={kind:'prop',src:'assets/hideout-materials/fracture-face.webp',tile:[.42,.42],fallback:'#74695c'};
+        for(let tier=0;tier<8;tier++)for(let j=0;j<7;j++){
+          if(tier>4 && j<2+(tier-5))continue;
+          const n=tier*7+j,u=-1.58+j*.47+(tier%2)*.18;
+          box(u,.026+tier*.19,-.83+.022*Math.sin(n),.447,.176,.27+.043*Math.cos(n),masonry);
+        }
+        break;
+      }
       case 'medstation':bench(3.5,'#9daca5');cabinet(-1.7,.7,1.86,'#849d93');box(.55,1.19,0,.79,.52,.39,'#b8b9a1');box(.55,1.37,.21,.33,.09,.04,'#a45e4b');box(.55,1.25,.21,.09,.33,.04,'#a45e4b');break;
       case 'lavatory':cabinet(-.78,1.5,.91,'#91a39c');tube(-.78,.91,0,.45,.18,'#b2b9a7',12,.56);tube(.95,0,0,.28,.55,'#9aa292',12,.5);box(.95,.43,-.37,.78,.66,.3,'#a7aca0');break;
       case 'nutrition-unit':bench(3.5,steel);for(const dx of [-.92,.1]){tube(dx,1.18,0,.27,.32,steel);tube(dx,1.5,0,.29,.06,dark);}cabinet(1.74,.78,1.89,'#657e75');break;
-      case 'rest-space':box(0,.21,0,3.24,.39,1.4,timber);box(0,.6,0,3.12,.28,1.31,'#687a68');box(-1.06,.89,0,.66,.19,1.13,'#ada38c');box(.82,.89,0,1.44,.1,1.33,'#6a6256');break;
+      case 'rest-space':
+        for(const u of [-1.48,1.48])for(const v of [-.59,.59])tube(u,.026,v,.047,.51,dark,12);
+        for(const side of [-1,1])box(0,.43,side*.61,3.16,.087,.049,steel);
+        for(let j=0;j<9;j++)box(-1.39+j*.35,.49,0,.19,.042,1.24,timber);
+        // Quilted mattress and blanket are draped over this sprung frame by the dressing pass.
+        if(!window.dressHideoutEnvironment)box(0,.54,0,3.12,.2,1.31,'#687a68');
+        break;
       case 'library':for(let j=0;j<4;j++)box(0,.13+j*.55,-.1,3.4,.1,.74,timber);for(const dx of [-1.67,1.67])box(dx,0,-.1,.14,1.99,.76,timber);for(let j=0;j<11;j++)box(-1.38+j*.26,.24+(j%3)*.55,-.12,.18,.39,.48,['#78806a','#786456','#595f66'][j%3]);break;
-      case 'gym':bench(2.3,'#574f46',.6);for(const dx of [-1.6,1.6]){box(dx,.06,-.25,.12,1.5,.15,steel);box(dx,1.17,-.25,.31,.55,.56,dark);}box(0,1.39,-.25,3.57,.1,.1,steel);break;
+      case 'gym':bench(2.3,'#574f46',.6);for(const dx of [-1.6,1.6]){box(dx,.06,-.25,.12,1.5,.15,steel);box(dx,1.17,-.25,.31,.55,.56,dark);}mesh.conduit([-1.80,1.48,-.25],[1.80,1.48,-.25],.027,steel,12);
+        for(const side of [-1,1])for(let j=0;j<3;j++){
+          const u=side*(1.10+j*.085);
+          mesh.conduit([u,1.48,-.25],[u+.061,1.48,-.25],.21-j*.025,dark,16);
+        }break;
       case 'christmas-tree':tube(0,0,0,.15,.52,timber);for(let j=0;j<3;j++)tube(0,.31+j*.62,0,1.12-j*.25,1.06,'#496b56',9,.04);break;
       case 'cultist-circle':for(let j=0;j<9;j++){const a=j*2*Math.PI/9;tube(1.35*Math.cos(a),.08,.78*Math.sin(a),.12,.27+(j%2)*.09,'#c8b192');tube(1.35*Math.cos(a),.35+(j%2)*.09,.78*Math.sin(a),.045,.09,'#ffc77a',6,0,5);}break;
       }
@@ -388,7 +413,23 @@
           }
           // Baffles and hanging paper carrier create depth while the range is unbuilt.
           for(let j=0;j<4;j++)box(0,r.h-.63,near+j*2,6.7,.51,.12,'#4e5650',4);
-          for(const dx of [-2.9,2.9])box(dx,.1,near+.4,.5,1.1,.74,'#575743');
+          for(const dx of [-2.9,2.9]){
+            const z=near+.4;
+            // Range carrier-control locker. Clamps and a removable rear cover read from both sides.
+            box(dx,.033,z,.44,.078,.67,dark);
+            box(dx,.11,z,.5,1.065,.74,'#575743');
+            box(dx,1.175,z,.535,.041,.77,steel);
+            for(const side of [-1,1]){
+              const f=z+side*.379;
+              box(dx,.18,f,.446,.91,.019,dark);
+              box(dx,.199,f+side*.011,.418,.873,.018,steel);
+              for(let j=0;j<5;j++)box(dx,.31+j*.046,f+side*.025,.276,.017,.028,dark);
+              for(const y of [.26,.94])tube(dx-.2,y,f+side*.022,.013,.075,brass,8);
+              mesh.conduit([dx+.15,.71,f],[dx+.15,.71,f+side*.074],.011,steel,7);
+              mesh.conduit([dx+.15,.71,f+side*.074],[dx+.15,.83,f+side*.074],.011,steel,7);
+              mesh.conduit([dx+.15,.83,f+side*.074],[dx+.15,.83,f],.011,steel,7);
+            }
+          }
         }else if(r.id==='plant'){
           for(let j=0;j<2;j++){tube(-3+j*1.25,.04,2.2,.45,1.53,'#576d68',14);tube(-3+j*1.25,1.57,2.2,.45,.24,'#798780',14,.24);}
           box(-2.4,1.85,2.2,1.53,.1,.1,'#87745f');
@@ -480,58 +521,16 @@
         }
         if(bareFloor)mesh.face([[x-w/2,.037,.16],[x+w/2,.037,.16],[x+w/2,.037,1.25],[x-w/2,.037,1.25]],silt,8,uv);
         if((index+k)%3===1)continue;
-        // Jagged masonry fragments with separate fractured top and side planes.
-        for(let j=0;j<12;j++){
-          const cx=x+(random()-.5)*w, cz=.22+random()**2*.91;
-          const r=.017+random()**2*.095, h=r*(.25+random()*.65), a=random()*6.28;
-          const ring=[],top=[];
-          for(let q=0;q<5;q++){
-            const angle=a+q*1.257,rad=r*(.7+random()*.48);
-            const dx=Math.cos(angle)*rad,dz=Math.sin(angle)*rad;
-            ring.push([cx+dx,.026,cz+dz]);top.push([cx+dx*.72,.032+h*(.58+random()*.42),cz+dz*.68]);
-          }
-          const brokenStone={kind:'prop',src:'assets/hideout-materials/fracture-face.webp',tile:[.27,.27],fallback:'#726f67'};
-          for(let q=0;q<5;q++)mesh.face([ring[q],top[q],top[(q+1)%5],ring[(q+1)%5]],brokenStone);
-          mesh.face(top.reverse(),brokenStone);
-        }
+        mesh.mound(x,.47,w*.5,.42,.055,seed);
       }
     }
     // A collapsed strip of plaster and masonry at the hall worklight. Large tilted
     // pieces cast silhouettes across the fine aggregate and expose broken edges.
     function rubblePile(room,x,z,width,depth,seed){
-      const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-      const concrete={kind:'prop',src:'assets/hideout-finishes/ceiling_concrete.webp',fallback:'#989082'};
-      const stone={kind:'prop',src:'assets/hideout-materials/fracture-face.webp',fallback:'#686155'};
-      const paint={kind:'prop',src:'assets/hideout-finishes/wall_default.webp',fallback:'#849282'};
       const at=world(room,x,z);
       space(at.x,at.z,room.a,()=>{
-        mesh.mound(0,0,width*1.08,depth*1.1,.32,seed);
-        for(let i=0;i<194;i++){
-          const angle=rand()*Math.PI*2,dist=Math.sqrt(rand());
-          const cx=Math.cos(angle)*dist*width,cz=Math.sin(angle)*dist*depth;
-          const radius=(i<14?.115+rand()*.18:.018+rand()**2*.12)*(1.06-dist*.38);
-          const height=radius*(.2+rand()*.62),baseY=.028+Math.pow(1-dist,1.8)*.29;
-          const tiltX=(rand()-.5)*.9,tiltZ=(rand()-.5)*1.0;
-          const bottom=[],lip=[],face=[],count=5+Math.floor(rand()*3),rotation=rand()*6.28;
-          for(let v=0;v<count;v++){
-            const a=rotation+(v+rand()*.32)*Math.PI*2/count,r=radius*(.73+rand()*.49);
-            const dx=Math.cos(a)*r,dz=Math.sin(a)*r*.73;
-            const y=Math.max(.036,baseY+height+dx*tiltX+dz*tiltZ);
-            bottom.push([cx+dx*.90,Math.max(.022,y-height-.035),cz+dz*.89]);
-            lip.push([cx+dx,y,cz+dz]);face.push([cx+dx*.89,y+.014,cz+dz*.92]);
-          }
-          for(let v=0;v<count;v++){
-            const k=(v+1)%count;
-            mesh.face([bottom[v],lip[v],lip[k],bottom[k]],stone);
-            mesh.face([lip[v],face[v],face[k],lip[k]],concrete);
-          }
-          mesh.face(face.reverse(),i%7===0?paint:i%3===0?concrete:stone);
-        }
-        for(let i=0;i<3;i++){
-          const u=(rand()-.5)*width,v=(rand()-.45)*depth;
-          mesh.conduit([u,.07,v],[u+.41,.21+i*.05,v+.09],.012,'#79634e');
-          mesh.conduit([u+.41,.21+i*.05,v+.09],[u+.56,.18+i*.05,v+.21],.012,'#79634e');
-        }
+        mesh.mound(0,0,width,depth,.23,seed);
+        mesh.mound(-width*.65,depth*.63,width*.55,depth*.38,.048,seed+73);
       });
     }
     rubblePile(area.hall,-2.05,-3.85,1.65,.74,713);
@@ -563,22 +562,51 @@
         // Permanent bulkhead lanterns provide navigation even before Illumination is built.
         const support=standHeight(index);
         if(workLights.has(index)){
-          for(const x of [-.17,.17]){
-            box(x,0,0,.037,.038,.33,'#4f4d3f');
-            box(x,.025,0,.028,support+.14,.035,'#706b52');
-            box(x,support+.12,0,.058,.056,.067,'#817858');
-          }
-          box(0,.025,-.12,.34,.035,.035,'#313637');
-          box(0,support+.035,0,.31,.19,.10,'#353936');
           const direction=Math.sign(lightSpecs[index][2]);
-          box(0,support+.063,direction*.056,.255,.143,.016,'#ced6cc',6);
-          for(const x of [-.08,0,.08])box(x,support+.054,direction*.073,.009,.16,.012,'#535854');
+          const casing={kind:'prop',src:'assets/hideout-materials/iron.webp',fallback:'#655746',tile:[.42,.42]};
+          const alloy={kind:'prop',src:'assets/hideout-materials/steel.webp',fallback:'#bcbfb5',tile:[.52,.52]};
+          const rubber='#262c29',pivot=support+.145;
+          const rod=(points,radius,finish)=>{for(let j=1;j<points.length;j++)mesh.conduit(points[j-1],points[j],radius,finish,8);};
+          // The finned casting tilts independently of its pivoting floor yoke.
+          const head=(x,y,z)=>[x,pivot+y*.982+z*.189,direction*(z*.982-y*.189)];
+          const ring=(w,h,z,cut)=>[
+            [-w+cut,-h],[w-cut,-h],[w,-h+cut],[w,h-cut],
+            [w-cut,h],[-w+cut,h],[-w,h-cut],[-w,-h+cut]
+          ].map(([x,y])=>head(x,y,z));
+          const frontFace=(points,material)=>mesh.face(direction===1?points:points.slice().reverse(),material);
+          const bridge=(a,b,material)=>a.forEach((p,j)=>{
+            const k=(j+1)%a.length;frontFace([p,a[k],b[k],b[j]],material);
+          });
+          const back=ring(.145,.083,-.10,.022),rim=ring(.197,.122,.04,.023);
+          const gasket=ring(.177,.101,.047,.020),bell=ring(.159,.086,.043,.016);
+          const socket=ring(.097,.033,-.016,.009);
+          frontFace(back.slice().reverse(),casing);
+          bridge(back,rim,casing);bridge(rim,gasket,casing);bridge(gasket,bell,rubber);
+          bridge(bell,socket,alloy);frontFace(socket,alloy);
+          // Ceramic end sockets support a narrow, visible quartz tube inside the reflector.
+          for(const side of [-1,1]){
+            box(side*.110,pivot-.019,direction*.005,.028,.038,.037,'#b3aba0');
+            for(const y of [-.095,.095]){
+              const at=head(side*.168,y,.049);
+              mesh.conduit(at,[at[0],at[1],at[2]+direction*.005],.008,alloy,6);
+            }
+            const x=side*.215;
+            rod([[x,.044,-.159],[x,.038,-.137],[x,.038,.131],[x,.044,.158]],.017,casing);
+            for(const z of [-.119,.105])mesh.conduit([x,.04,z-.027],[x,.04,z+.027],.021,rubber);
+            rod([[x,.043,-.102],[x,.065,-.08],[x,pivot-.038,.014],[x,pivot,0]],.013,casing);
+            mesh.conduit([side*.19,pivot,0],[side*.223,pivot,0],.020,alloy);
+          }
+          rod([[-.215,.047,-.159],[-.195,.043,-.18],[.195,.043,-.18],[.215,.047,-.159]],.017,casing);
+          const bulb=head(0,0,.008);
+          box(0,bulb[1]-.008,bulb[2],.194,.016,.018,'#e8dbca',6);
+          for(const x of [-.102,-.034,.034,.102]){
+            rod([head(x,-.106,.046),head(x,-.086,.061),head(x,.086,.061),head(x,.106,.046)],.0036,alloy);
+          }
+          for(let j=-3;j<=3;j++)rod([head(j*.033,-.061,-.089),head(j*.033,-.041,-.114),head(j*.033,.057,-.114)],.007,casing);
+          rod([head(-.091,.080,-.060),head(-.091,.135,-.06),head(-.071,.153,-.06),head(.071,.153,-.06),head(.091,.135,-.06),head(.091,.080,-.06)],.010,rubber);
+          const lead=[head(.13,-.066,-.079),[.19,.107,-.093],[.18,.05,-.145],[.31,.039,-.20],[.48,.035,-.18],[.64,.035,-.23]];
+          rod(lead,.009,rubber);
           if(index===0){
-            // Frosted wraparound lens and two end caps on the portable inspection light.
-            box(0,support+.219,0,.27,.029,.102,'#ecf8ec',6);
-            for(const x of [-.143,.143])box(x,support+.192,0,.024,.065,.117,'#514d3d');
-            const lead=[[.15,.06,.04],[.27,.036,.22],[.56,.034,.33],[.83,.034,.22],[1.05,.034,-.10],[1.31,.034,-.31],[1.64,.034,-.32]];
-            for(let j=1;j<lead.length;j++)mesh.conduit(lead[j-1],lead[j],.017,'#302c26',6);
             // A battery-backed amber telltale marks the opening past the portable lamp.
             const wire=[[-2.5,r.h-.10,.80],[-1.80,r.h-.24,.82],[-1.25,r.h-.26,.84],[-.5,r.h-.13,.86]];
             for(let j=1;j<wire.length;j++)mesh.conduit(wire[j-1],wire[j],.011,'#272824',5);
@@ -589,10 +617,28 @@
           tube(0,0,0,.09,.13,'#393e37');
           tube(0,.13,0,.046,.25,'#8ae67c',10,.042,5);
         }else{
-          box(0,0,0,.28,support,.26,'#443c32');
-          tube(0,support,0,.10,.035,'#453e35');
-          tube(0,support+.035,0,.051,.125,'#c8af84',10,.045);
-          tube(0,support+.16,0,.014,.063,'#ffd882',8,.002,6);
+          // A patched ammunition tin supports the drip tray; folded seams and spring
+          // latches remain visible from either side of the candle.
+          box(0,.026,0,.27,support-.028,.22,shell);
+          box(0,support-.034,0,.286,.034,.237,steel);
+          for(const side of [-1,1]){
+            box(0,.031,side*.112,.266,.018,.012,steel);
+            box(side*.139,support-.073,0,.010,.061,.041,brass);
+            mesh.conduit([side*.146,support-.04,-.026],[side*.146,support-.04,.026],.007,steel);
+          }
+          tube(0,support,0,.091,.014,steel,20,.105);
+          tube(0,support+.014,0,.099,.008,'#aea082',20,.095);
+          tube(0,support+.022,0,.044,.121,'#c5af85',16,.046);
+          tube(0,support+.143,0,.046,.012,'#bfa374',16,.039);
+          for(let j=0;j<4;j++){
+            const a=j*1.65+.35,x=.044*Math.sin(a),z=.044*Math.cos(a);
+            const low=support+.055+.018*j;
+            tube(x,low,z,.003,.012,'#c8b58d',7,.006);
+            tube(x,low+.012,z,.006,support+.145-low-.012,'#c8b58d',7,.004);
+          }
+          tube(0,support+.152,0,.003,.018,'#3d3128',6);
+          tube(0,support+.167,0,.007,.018,'#ffcc78',9,.013,6);
+          tube(0,support+.185,0,.013,.039,'#ffd882',9,.001,6);
         }
         if((state.built?.illumination||0)>=2){
           box(0,r.h-.62,0,.035,.62,.035,dark);tube(0,r.h-.71,0,.3,.14,'#697067',12,.11);
@@ -986,7 +1032,7 @@
         for(const [src,batch] of mesh.batches){
           const material=mesh.materials.get(src);
           const normalChannel=material?.property==='_MainTex0'?'_BumpMap0':'_BumpMap';
-          const propRelief={'assets/hideout-materials/loose-aggregate.webp':'loose-aggregate','assets/hideout-materials/steel.webp':'ceiling_story_01_and_survived','assets/hideout-materials/iron.webp':'ceiling_story_01_and_survived','assets/hideout-materials/wood.webp':'floor_woodplane'};
+          const propRelief={'assets/hideout-materials/masonry-debris.webp':'masonry-debris','assets/hideout-materials/loose-aggregate.webp':'loose-aggregate','assets/hideout-materials/steel.webp':'ceiling_story_01_and_survived','assets/hideout-materials/iron.webp':'ceiling_story_01_and_survived','assets/hideout-materials/wood.webp':'floor_woodplane'};
           const reliefId=material?.channels?.[normalChannel]?material.id:propRelief[src];
           const relief=reliefId?'assets/hideout-relief/'+reliefId+'.webp':null;
           load(relief);

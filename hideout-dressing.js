@@ -304,41 +304,7 @@
       for(const h of [.12,.57])tube(a,y+h,z+.035,.023,.107,patina.iron,8);
     }
     function rubble(x,z,seed,count){
-      mesh.mound(x,z,.84,.31,.052,seed);
-      const next=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
-      for(let i=0;i<count;i++){
-        const cx=x+(next()-.5)*1.5,cz=z+(next()-.5)*.45;
-        const w=.032+next()*.11,d=w*(.32+next()*.48),h=.016+next()*.06,angle=next()*6.28;
-        const foot=[],shoulder=[],crown=[],n=7+Math.floor(next()*3);
-        const coarse=next()>.77;
-        for(let j=0;j<n;j++){
-          const a=angle+(j+.28*next())*Math.PI*2/n;
-          const r=.7+next()*.3,dx=Math.cos(a)*r*w,dz=Math.sin(a)*r*d;
-          const bevel=.75+next()*.17,cap=.44+next()*.22;
-          foot.push([cx+dx*.92,.034,cz+dz*.92]);
-          shoulder.push([cx+dx*bevel,.041+h*(.24+next()*.23),cz+dz*bevel]);
-          crown.push([cx+dx*cap+.07*w,.041+h*(.59+next()*.24),cz+dz*cap]);
-        }
-        const apex=[cx+w*(next()-.5)*.15,.039+h*(.84+.14*next()),cz+d*.1];
-        const mat={kind:'prop',src:'assets/hideout-finishes/ceiling_wallpaper.webp',fallback:'#817b6c'};
-        const offset=next()*.7,shade=coarse?'#625e55':'#8a8579';
-        function chip(poly){
-          // Millimetre-scale exposed aggregate, using a local continuous sample per chip.
-          const uv=poly.map(([x,y,z])=>[offset+(x-cx)*1.7,.13+((z-cz)*1.6+y*.55)]);
-          face(poly,mat,0,uv);
-        }
-        for(let j=0;j<n;j++){
-          const k=(j+1)%n;
-          chip([foot[j],shoulder[j],shoulder[k],foot[k]]);
-          chip([shoulder[j],crown[j],crown[k],shoulder[k]]);
-          chip([crown[j],apex,crown[k]]);
-          if(coarse&&j%3===0){
-            const [a,b,c]=[crown[j],shoulder[j],crown[k]];
-            const p=[(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3+.001,(a[2]+b[2]+c[2])/3];
-            face([p,[p[0]+.004,p[1]+.001,p[2]+.002],[p[0]+.002,p[1],p[2]-.003]],shade);
-          }
-        }
-      }
+      mesh.mound(x,z,.84,.31,.07,seed);
     }
     function fixture(x,y,z){
       box(x,y+.24,z-.10,.34,.095,.29,'#555c51');
@@ -508,6 +474,34 @@
       tube(8.64,.05,-2.54,.107,.31,'#8d9790',11);
       tube(8.64,.36,-2.54,.104,.045,dark,11);
     });
+    if(state.built?.['rest-space']){
+      const station=slots.find(s=>s.id==='rest-space');
+      if(station)space(station.x,station.z,station.a,()=>{
+        // Rounded welted cushions with a depressed centre and irregular stitched edge.
+        const fabric=linen();
+        function cushion(x,y,z,w,d,h){
+          const edge=u=>Math.sign(u)*Math.pow(Math.abs(u),.31);
+          const ring=(radius,height)=>Array.from({length:36},(_,i)=>{
+            const a=i*Math.PI/18;
+            return [x+edge(Math.cos(a))*w*.5*radius,y+h*height+.006*Math.sin(a*7),z+edge(Math.sin(a))*d*.5*radius];
+          });
+          const bands=[ring(.92,0),ring(.995,.21),ring(1,.65),ring(.965,.83),ring(.69,.99),ring(.22,.94)];
+          const uv=pt=>[(pt[0]-x)/w+.5,(pt[2]-z)/d+.5+(pt[1]-y)*.08];
+          function textile(points){face(points,fabric,0,points.map(uv));}
+          for(let j=1;j<bands.length;j++){
+            for(let i=0;i<36;i++){
+              const k=(i+1)%36;
+              textile([bands[j-1][i],bands[j][i],bands[j][k],bands[j-1][k]]);
+            }
+          }
+          textile(bands.at(-1).slice().reverse());
+          wire([...bands[2],bands[2][0]],.007,'#695e4e',5);
+        }
+        cushion(0,.535,0,3.10,1.32,.23);
+        cushion(-1.02,.765,-.024,.72,1.04,.17);
+        cloth(.67,.77,.643,1.38,1.23,.22);
+      });
+    }
     if(state.built?.security){
       const station=slots.find(s=>s.id==='security');
       if(station)space(station.x,station.z,station.a,()=>{
