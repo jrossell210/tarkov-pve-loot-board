@@ -129,3 +129,7 @@ dialog{width:min(1020px,94vw);max-height:85dvh;border:1px solid #738078;backgrou
 .lab-card .hidden-control{position:absolute;left:calc(35% - 25px);top:4px;font:18px/1 Bender,sans-serif;color:var(--muted);background:#171e20cc;width:24px;height:24px}
 .hidden-control:hover,.hidden-control:focus-visible{color:var(--amber);background:#171e20}
 @media(max-width:540px){#board{height:calc(100dvh - var(--header))}#board .items{max-height:none}.panelbar .ticker{min-width:0}.panelbar select{max-width:43%}}
+
+.controls nav{grid-row:2 / 4;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:4% 2%}
+.controls nav :is(button,a,#quests){position:static;display:grid;place-items:center;align-self:stretch;justify-self:stretch;box-sizing:border-box;width:100%;min-width:0;height:100%;margin:0;padding:0 3px;border:0;border-radius:30px;background-color:#40474433;color:#eee;box-shadow:inset 2px 2px 3px #111b,inset -2px -2px 2px #eee8;font:inherit;text-transform:uppercase;text-align:center;text-decoration:none;white-space:normal;line-height:1}
+.controls nav :is([aria-pressed=true],[aria-current=page]){background-color:#10131199}

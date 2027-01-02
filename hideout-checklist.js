@@ -10,7 +10,7 @@ async function start() {
   const response = await fetch('assets/hideout-checklist.json');
   if (!response.ok) throw Error();
   const stations = await response.json();
-  let level = 1;
+  state.built ||= {};
   let shopping = false;
   const starter = ['water-collector','workbench','medstation','lavatory','generator','security','heating','illumination','vents'];
   const rank = s => starter.includes(s.id) ? starter.indexOf(s.id) : starter.length;
@@ -29,44 +29,93 @@ async function start() {
   }
   el('browse').onclick = () => showView(false);
   el('shopping').onclick = () => showView(true);
-  const levels = [...new Set(stations.flatMap(s => s.levels.map(l => l.level)))].sort((a,b) => a-b);
-  for (const n of levels) {
-    const button = node('button', 'Level ' + n);
-    button.dataset.level = n;
-    button.onclick = () => {level = n; gallery();};
-    el('tiers').append(button);
-  }
+  // Positions refer to the merged image; stations outside these views use the directory.
+  const pins = {
+    'shooting-range':[29.6,24.9,'◎'],workbench:[42.8,27.4,'⚒'],lavatory:[31.1,42.1,'WC'],
+    stash:[44.5,55.2,'▣'],vents:[59.6,53.2,'✤'],security:[53.2,65.8,'⚿'],
+    'rest-space':[80.3,8.8,'☾'],medstation:[72.8,19.1,'✚'],heating:[88.5,17.8,'♨'],
+    'water-collector':[64.2,32.3,'☂'],illumination:[59.4,40.3,'☼'],'cultist-circle':[73.2,83.1,'ϟ']
+  };
+  const panel = el('panel');
+  el('close').onclick = () => panel.close();
   function gallery() {
-    for (const button of el('tiers').children) button.setAttribute('aria-pressed', Number(button.dataset.level) === level);
     el('gallery').replaceChildren();
+    el('overview').querySelectorAll('button').forEach(button => button.remove());
     for (const station of stations) {
-      const stage = station.levels.find(s => s.level === level);
-      if (!stage) continue;
-      const card = node('article'), heading = node('header'), list = node('ul');
-      card.className = 'station';
-      const track = node('button');
-      function updateTrack() {
-        const active = state.targets[station.id] === level;
-        track.textContent = active ? '✓ Tracking' : '+ Track';
-        track.setAttribute('aria-pressed', active);
-        track.setAttribute('aria-label', (active ? 'Untrack ' : 'Track ') + station.name + ' level ' + level);
-      }
-      updateTrack();
-      track.className = 'track';
-      track.onclick = () => {state.targets[station.id] = state.targets[station.id] === level ? 0 : level; updateTrack(); render(); save();};
-      heading.append(node('h2',station.name),track); card.append(heading,list);
-      for (const item of stage.needs) {
-        const row = node('li'), description = node('div');
-        row.className = 'material';
-        description.append(node('strong',item.name));
-        if (item.fir) description.append(node('br'),node('small','Found in raid'));
-        const amount = node('span','×' + item.qty.toLocaleString()); amount.className = 'amount';
-        row.append(icon(item.id),description,amount); list.append(row);
-      }
-      if (!stage.needs.length) card.append(node('p','No materials required.'));
-      if (stage.requires.length) card.append(node('p','Requires ' + stage.requires.join(', ')));
-      el('gallery').append(card);
+      const built = state.built[station.id] || 0;
+      const status = built ? 'Level ' + built : 'Locked';
+      const open = () => {
+        stationPanel(station, station.levels.find(stage => stage.level > built) || station.levels.at(-1));
+        panel.showModal();
+      };
+      const choice = node('button');
+      choice.className = 'station-choice';
+      choice.append(node('span',station.name),node('small',status));
+      choice.onclick = open;
+      el('gallery').append(choice);
+      const pin = pins[station.id];
+      if (!pin) continue;
+      const button = node('button',pin[2]);
+      button.className = 'pin' + (built ? ' built' : '');
+      button.style.left = pin[0] + '%'; button.style.top = pin[1] + '%';
+      button.title = station.name + ' · ' + status;
+      button.setAttribute('aria-label',button.title);
+      button.onclick = open;
+      el('overview').append(button);
     }
+  }
+  function stationPanel(station, stage) {
+    const detail = el('detail');
+    const built = state.built[station.id] || 0;
+    const next = station.levels.find(row => row.level > built);
+    const title = node('h2',station.name);
+    title.id = 'station-name';
+    const status = node('small',built ? 'Built · Level ' + built : 'Locked');
+    const select = node('select');
+    select.setAttribute('aria-label',station.name + ' upgrade level');
+    for (const row of station.levels) select.add(new Option('Level ' + row.level,row.level,false,row === stage));
+    select.onchange = () => stationPanel(station,station.levels.find(row => row.level === Number(select.value)));
+    const list = node('ul');
+    detail.replaceChildren(title,status,node('br'),select,list);
+    for (const item of stage.needs) {
+      const row = node('li'), label = node('div');
+      row.className = 'material';
+      label.append(node('strong',item.name));
+      if (item.fir) label.append(node('br'),node('small','Found in raid'));
+      const have = Number(state.have[item.id + (item.fir ? '-fir' : '')]) || 0;
+      const amount = node('span',Math.min(have,item.qty).toLocaleString() + ' / ' + item.qty.toLocaleString());
+      amount.className = 'amount';
+      row.append(icon(item.id),label,amount);
+      list.append(row);
+    }
+    if (!stage.needs.length) detail.append(node('p','No materials required.'));
+    if (stage.requires.length) detail.append(node('p','Requires ' + stage.requires.join(', ')));
+    if (stage.seconds) detail.append(node('p','Construction time · ' + (stage.seconds % 3600 === 0 ? stage.seconds / 3600 + ' h' : Math.ceil(stage.seconds / 60) + ' min')));
+    if (stage.products.length) {
+      const crafts = node('details');
+      crafts.append(node('summary','Crafts unlocked (' + stage.products.length + ')'));
+      for (const name of stage.products) crafts.append(node('p',name));
+      detail.append(crafts);
+    }
+    const actions = node('div'); actions.className = 'actions';
+    const tracked = state.targets[station.id] === stage.level;
+    const track = node('button',tracked ? 'Untrack materials' : 'Track materials');
+    track.className = 'track';
+    track.onclick = () => {state.targets[station.id] = tracked ? 0 : stage.level; save(); render(); stationPanel(station,stage);};
+    const build = node('button',stage.level <= built ? 'Built' : 'Mark level ' + stage.level + ' built');
+    build.className = 'track'; build.disabled = stage !== next;
+    build.onclick = () => {
+      state.built[station.id] = stage.level;
+      if (tracked) state.targets[station.id] = 0;
+      save(); gallery(); render(); stationPanel(station,station.levels.find(row => row.level > stage.level) || stage);
+    };
+    actions.append(track,build);
+    if (built) {
+      const undo = node('button','Undo last level'); undo.className = 'track';
+      undo.onclick = () => {state.built[station.id] = station.levels.filter(row => row.level < built).at(-1)?.level || 0; save(); gallery(); stationPanel(station,stage);};
+      actions.append(undo);
+    }
+    detail.append(actions);
   }
   gallery();
   showView(false);
