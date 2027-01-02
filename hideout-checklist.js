@@ -10,17 +10,66 @@ async function start() {
   const response = await fetch('assets/hideout-checklist.json');
   if (!response.ok) throw Error();
   const stations = await response.json();
-  for (const station of stations) {
-    const label = node('label', station.name);
-    const select = node('select');
-    select.setAttribute('aria-label', station.name);
-    select.add(new Option('Skip this station', ''));
-    for (const stage of station.levels) select.add(new Option('Build level ' + stage.level, stage.level));
-    select.value = state.targets[station.id] || '';
-    select.onchange = () => { state.targets[station.id] = Number(select.value); render(); save(); };
-    label.append(select); el('stations').append(label);
+  let level = 1;
+  let shopping = false;
+  const starter = ['water-collector','workbench','medstation','lavatory','generator','security','heating','illumination','vents'];
+  const rank = s => starter.includes(s.id) ? starter.indexOf(s.id) : starter.length;
+  stations.sort((a,b) => rank(a)-rank(b) || a.name.localeCompare(b.name));
+  function icon(id) {
+    const img = node('img');
+    img.className = 'item-icon'; img.alt = ''; img.loading = 'lazy'; img.width = img.height = 56;
+    img.src = 'assets/hideout-icons/' + id + '.webp';
+    return img;
   }
-  el('picker').open = !Object.values(state.targets).some(Boolean);
+  function showView(value) {
+    shopping = value;
+    el('catalog').hidden = shopping; el('basket').hidden = !shopping;
+    el('browse').setAttribute('aria-pressed', !shopping);
+    el('shopping').setAttribute('aria-pressed', shopping);
+  }
+  el('browse').onclick = () => showView(false);
+  el('shopping').onclick = () => showView(true);
+  const levels = [...new Set(stations.flatMap(s => s.levels.map(l => l.level)))].sort((a,b) => a-b);
+  for (const n of levels) {
+    const button = node('button', 'Level ' + n);
+    button.dataset.level = n;
+    button.onclick = () => {level = n; gallery();};
+    el('tiers').append(button);
+  }
+  function gallery() {
+    for (const button of el('tiers').children) button.setAttribute('aria-pressed', Number(button.dataset.level) === level);
+    el('gallery').replaceChildren();
+    for (const station of stations) {
+      const stage = station.levels.find(s => s.level === level);
+      if (!stage) continue;
+      const card = node('article'), heading = node('header'), list = node('ul');
+      card.className = 'station';
+      const track = node('button');
+      function updateTrack() {
+        const active = state.targets[station.id] === level;
+        track.textContent = active ? '✓ Tracking' : '+ Track';
+        track.setAttribute('aria-pressed', active);
+        track.setAttribute('aria-label', (active ? 'Untrack ' : 'Track ') + station.name + ' level ' + level);
+      }
+      updateTrack();
+      track.className = 'track';
+      track.onclick = () => {state.targets[station.id] = state.targets[station.id] === level ? 0 : level; updateTrack(); render(); save();};
+      heading.append(node('h2',station.name),track); card.append(heading,list);
+      for (const item of stage.needs) {
+        const row = node('li'), description = node('div');
+        row.className = 'material';
+        description.append(node('strong',item.name));
+        if (item.fir) description.append(node('br'),node('small','Found in raid'));
+        const amount = node('span','×' + item.qty.toLocaleString()); amount.className = 'amount';
+        row.append(icon(item.id),description,amount); list.append(row);
+      }
+      if (!stage.needs.length) card.append(node('p','No materials required.'));
+      if (stage.requires.length) card.append(node('p','Requires ' + stage.requires.join(', ')));
+      el('gallery').append(card);
+    }
+  }
+  gallery();
+  showView(false);
   el('missing').checked = !!state.missing;
   el('missing').onchange = () => { state.missing = el('missing').checked; render(); save(); };
   function render() {
@@ -36,11 +85,12 @@ async function start() {
       prereqs.append(node('p', target + ' · ' + (stage.requires.join(', ') || 'No station, skill or trader prerequisite listed')));
       for (const item of stage.needs) {
         const id = item.id + (item.fir ? '-fir' : '');
-        if (!totals.has(id)) totals.set(id, {id, name:item.name, fir:item.fir, qty:0, uses:[]});
+        if (!totals.has(id)) totals.set(id, {id, iconId:item.id, name:item.name, fir:item.fir, qty:0, uses:[]});
         const entry = totals.get(id);
         entry.qty += item.qty; entry.uses.push(target + ' ×' + item.qty.toLocaleString());
       }
     }
+    el('shopping').textContent = count ? 'My shopping list (' + count + ')' : 'My shopping list';
     el('prereqs').hidden = !count;
     el('list').replaceChildren();
     let outstanding = 0;
@@ -59,10 +109,11 @@ async function start() {
       function setHave(value) { state.have[entry.id] = value; render(); save(); }
       input.onchange = () => setHave(Math.max(0, Math.floor(Number(input.value) || 0)));
       check.onchange = () => setHave(check.checked ? entry.qty : 0);
-      label.append(input); row.append(check,info,label); el('list').append(row);
+      const amount = node('span', '×' + entry.qty.toLocaleString()); amount.className = 'amount'; info.querySelector('strong').append(amount);
+      label.append(input); row.append(check,icon(entry.iconId),info,label); el('list').append(row);
     }
-    el('status').textContent = count ? count + (count === 1 ? ' upgrade' : ' upgrades') + ' · ' + outstanding + ' item types left' : 'Select a station level above to start your list.';
+    el('status').textContent = count ? count + (count === 1 ? ' upgrade' : ' upgrades') + ' · ' + outstanding + ' item types left' : 'Use + Track on an upgrade to add its materials.';
   }
   render();
 }
-start().catch(() => { el('status').textContent = 'Could not load the checklist. Refresh to try again.'; });
+start().catch(() => { el('basket').hidden = false; el('status').textContent = 'Could not load the checklist. Refresh to try again.'; });
