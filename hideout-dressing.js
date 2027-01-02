@@ -497,6 +497,7 @@
     });
     inRoom('hall',()=>{
       ragTable(-2.95,-3.91);
+      window.dressServiceShelf?.(mesh,'hall',-2.51,1.89,-4.56);
       rubble(-3.30,-3.49,876123,37);
       fixture(-3.88,1.92,-4.23);
       // Surface-mounted joint box and a sagging textile-insulated feed.
@@ -507,6 +508,7 @@
     });
     inRoom('fabrication',()=>{
       trolley(8.35,-2.63);
+      window.dressServiceShelf?.(mesh,'fabrication',8.37,1.54,-3.86);
       coil(9.52,-3.05,.38,3);
       // A folded hand truck rests against the bulkhead, away from the station footprint.
       for(const x of [-11.73,-11.11]){
@@ -526,6 +528,7 @@
     });
     inRoom('living',()=>{
       window.drawHideoutRepairCorner?.(mesh,contact);
+      window.dressServiceShelf?.(mesh,'living',-4.83,1.34,-3.96);
       crate(9.07,.04,-3.21,.83,.55,.61,true);
       cloth(9.16,.65,-2.88,.57,.49,.25);
       tube(8.64,.05,-2.54,.107,.31,'#8d9790',11);

@@ -52,6 +52,45 @@
     if(level>=3)place(mesh,'carton',.58,1.834,-.58,.75,-.13);
     if(level>=4)place(mesh,'clock',-.29,1.834,-.58,.97,.16);
   };
+  window.dressServiceShelf=(mesh,room,x,y,wall)=>{
+    if(!model('radio'))return;
+    const wood={kind:'prop',src:'assets/hideout-materials/wood.webp',fallback:'#76634c'};
+    const iron={kind:'prop',src:'assets/hideout-materials/iron.webp',fallback:'#595950'};
+    const depth=.42,front=wall+depth;
+    for(const offset of [-.59,.59]){
+      const u=x+offset;
+      mesh.box(u,y-.33,wall+.035,.054,.37,.042,iron);
+      mesh.box(u,y-.034,wall+.222,.054,.034,.40,iron);
+      mesh.conduit([u,y-.30,wall+.058],[u,y-.04,front-.05],.017,iron,8);
+    }
+    mesh.box(x,y,wall+.22,1.53,.042,depth,wood);
+    const top=y+.042;
+    if(room==='hall'){
+      place(mesh,'radio',x-.32,top,wall+.22,1.02,-.075);
+      place(mesh,'volume',x+.40,top,wall+.25,.90,.14,true);
+      const cable=[[x-.52,top+.10,wall+.18],[x-.78,y+.02,wall+.20],[x-.81,y-.36,wall+.16],
+        [x-.74,y-.62,wall+.12],[x-.53,y-.70,wall+.08],[x-.32,y-.65,wall+.08],[x-.21,y-.52,wall+.09]];
+      for(let j=1;j<cable.length;j++)mesh.conduit(cable[j-1],cable[j],.009,'#242c2b',7);
+      mesh.box(x-.21,y-.53,wall+.06,.089,.134,.072,iron);
+    }else if(room==='living'){
+      place(mesh,'books',x-.28,top,wall+.20,.77,.02);
+      place(mesh,'clock',x+.38,top,wall+.29,.93,-.20);
+    }else{
+      place(mesh,'carton',x-.26,top,wall+.20,.79,.046);
+      place(mesh,'volume',x+.38,top,wall+.24,.84,-.18,true);
+      // Spare belts hang over two return hooks under the stock shelf.
+      mesh.conduit([x-.48,y-.12,wall+.16],[x+.49,y-.12,wall+.16],.017,iron,12);
+      for(const [dx,drop,radius] of [[-.31,.36,.069],[-.25,.32,.064],[.18,.41,.081]]){
+        const cx=x+dx,cz=wall+.19;
+        mesh.conduit([cx,y-.12,wall+.15],[cx,y-.12,cz+.045],.012,iron,10);
+        const rim=(i,side)=>{
+          const a=i*Math.PI/16;
+          return [cx+radius*Math.sin(a)+.025*(1-Math.cos(a)),y-.12-drop*(1-Math.cos(a))*.50,cz+side*.013+.014*Math.sin(2*a)];
+        };
+        for(let i=0;i<32;i++)mesh.face([rim(i,-1),rim(i+1,-1),rim(i+1,1),rim(i,1)],'#332f28');
+      }
+    }
+  };
   window.dressVaultShelf=(mesh,room)=>{
     if(!room||!model('shelf'))return;
     mesh.space(room.x,room.z,room.a,()=>{
